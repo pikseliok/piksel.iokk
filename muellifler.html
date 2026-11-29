@@ -176,6 +176,27 @@ body.img-zoomed .qw-scroll{filter:blur(8px);pointer-events:none}
 body.dark .qw-bar{background:rgba(0,5,33,.78);border-top-color:rgba(108,162,249,.22)}
 .qw-bar .pager{margin:0}
 .pg-ellipsis{color:var(--accent);font-size:18px;font-weight:700;line-height:1}
+.qw-line{display:flex;align-items:center;gap:8px;min-width:0}
+.qw-line .qw-name{flex:0 1 auto;min-width:0}
+.qw-info-btn{flex:0 0 auto;width:20px;height:20px;border:1.6px solid currentColor;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;cursor:pointer;transition:transform .25s ease}
+.qw-info-btn:hover{transform:scale(1.1)}
+.qw-info-btn:active{transform:scale(.9)}
+.qw-types{display:flex;flex-wrap:nowrap;gap:10px;padding:8px;border-radius:40px}
+.qw-type{flex:1 1 0;height:45px;padding:0 14px;border:0;border-radius:40px;background:var(--navb);color:var(--accent);font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .3s ease,color .3s ease,transform .25s ease,box-shadow .3s ease}
+.qw-type:hover{transform:translateY(-2px)}
+.qw-type:active{transform:scale(.97)}
+.qw-type.sel{background:var(--c1);color:var(--fg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.68),inset 0 0 16px rgba(184,213,255,.42)}
+body.dark .qw-type.sel{box-shadow:inset 0 0 0 1px rgba(108,162,249,.9),inset 0 0 18px rgba(108,162,249,.34)}
+.qw-info{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,7,44,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
+.qw-info.open{opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s}
+.qw-info-card{width:min(100%,420px);border-radius:28px;padding:24px 22px;text-align:center;font-size:17px;font-weight:500;line-height:1.5;color:var(--accent);background-color:rgba(184,213,255,.38);transform:scale(.94) translateY(10px);transition:transform .4s cubic-bezier(.18,.8,.24,1)}
+body.dark .qw-info-card{background-color:rgba(0,5,33,.4)}
+.qw-info.open .qw-info-card{transform:none}
+@media (max-width:700px){
+.qw-types{padding:6px;gap:6px;border-radius:30px}
+.qw-type{height:38px;padding:0 8px;font-size:13px}
+.qw-info-card{font-size:15px;padding:20px 18px;border-radius:24px}
+}
 .pg-ph{visibility:hidden}
 /* sual kartları (Sual axtarışı ilə eyni) */
 .qw-list .q-card{width:100%;border-radius:28px;padding:20px 22px;background:var(--c1);color:var(--fg);word-wrap:break-word;overflow-wrap:break-word;cursor:pointer}
@@ -264,11 +285,14 @@ body.dark .qw-list .act-btn:hover{background:rgba(0,5,33,.2)}
 <!-- Müəllifin sualları pəncərəsi -->
 <div class="qwin" id="qwin" aria-hidden="true" role="dialog" aria-label="Müəllifin sualları">
 <div class="qw-scroll" id="qwScroll"><div class="qw-in">
-<div class="qw-head glass"><div class="qw-ttl"><div class="qw-name" id="qwName"></div><div class="qw-sub" id="qwSub"></div></div><button class="qw-x" type="button" id="qwClose" aria-label="Bağla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="qw-head glass"><div class="qw-ttl"><div class="qw-line"><div class="qw-name" id="qwName"></div><button class="qw-info-btn" type="button" id="qwInfoBtn" aria-label="Məlumat">i</button></div><div class="qw-sub" id="qwSub"></div></div><button class="qw-x" type="button" id="qwClose" aria-label="Bağla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="qw-types glass" id="qwTypes"></div>
 <div class="qw-list" id="qwList"></div>
 </div></div>
 <div class="qw-bar" id="qwBar"><div class="pager" id="qwPager"></div></div>
 </div>
+
+<div class="qw-info" id="qwInfo" aria-hidden="true" role="dialog" aria-label="Məlumat"><div class="qw-info-card glass">Müəllif suallarına Sual axtarışı bölməsində də baxa bilərsiniz.</div></div>
 
 <script>document.write('<script src="'+(location.protocol==="file:"?"./suallar-data.js":"/suallar-data.js")+'"><\/script>');</script>
 <script>
@@ -639,6 +663,33 @@ ${authBlock}</div>`;
   qwBar.style.display=pages>1?"":"none";
 }
 
+const QTYPES=[{key:"nhn",label:"Nə? Harada? Nə Zaman?"},{key:"xemse",label:"Xəmsə"},{key:"breyn",label:"Breyn Rinq"},{key:"ferdi",label:"Fərdi Oyun"}];
+const qwTypes=document.getElementById("qwTypes"),qwInfo=document.getElementById("qwInfo");
+QTYPES.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="qw-type sel";b.dataset.key=t.key;b.style.flexGrow=t.label.length;b.setAttribute("aria-pressed","true");b.textContent=t.label;qwTypes.appendChild(b)});
+function applyQwFilter(){QW.list=QW.all.filter(x=>!QTYPES.some(t=>t.key===x.p.type)||QW.types.has(x.p.type))}
+function syncQwTypes(){[...qwTypes.children].forEach(b=>{const on=QW.types.has(b.dataset.key);b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)})}
+function fitQwTypes(){
+  const bs=[...qwTypes.children];
+  bs.forEach(b=>b.style.fontSize="");
+  let fs=parseFloat(getComputedStyle(bs[0]).fontSize);
+  while(qwTypes.scrollWidth>qwTypes.clientWidth+.5&&fs>8){fs-=.5;bs.forEach(b=>b.style.fontSize=fs+"px")}
+}
+window.addEventListener("resize",()=>{clearTimeout(window._qft);window._qft=setTimeout(fitQwTypes,120)});
+document.fonts&&document.fonts.ready.then(fitQwTypes);
+qwTypes.addEventListener("click",e=>{
+  const b=e.target.closest(".qw-type");if(!b)return;
+  const k=b.dataset.key;
+  if(QW.types.has(k)){if(QW.types.size<2)return;QW.types.delete(k)}else QW.types.add(k);
+  syncQwTypes();applyQwFilter();QW.page=1;
+  qwList.style.minHeight=qwList.offsetHeight+"px";
+  renderQw();
+  smoothTop(qwScroll,500,()=>{qwList.style.minHeight=""});
+});
+function openInfo(){qwInfo.classList.add("open");qwInfo.setAttribute("aria-hidden","false")}
+function closeInfo(){qwInfo.classList.remove("open");qwInfo.setAttribute("aria-hidden","true")}
+document.getElementById("qwInfoBtn").addEventListener("click",openInfo);
+qwInfo.addEventListener("click",closeInfo);
+
 function openQw(idx){
   const au=authors[idx];if(!au)return;
   QW.au=au;QW.page=1;
@@ -649,19 +700,22 @@ function openQw(idx){
     if(x.t!==y.t)return String(y.t).localeCompare(String(x.t),undefined,{numeric:true});
     return isGrp(x.p)?x.qi-y.qi:y.qi-x.qi;
   });
-  QW.list=arr;
+  QW.all=arr;
+  QW.types=new Set(QTYPES.map(t=>t.key));
+  syncQwTypes();applyQwFilter();
   qwList.style.minHeight="";
   renderQw();
   qwScroll.scrollTop=0;
+  requestAnimationFrame(fitQwTypes);
   qw.classList.add("open");qw.setAttribute("aria-hidden","false");
   document.documentElement.classList.add("qlock");
   try{history.pushState({qw:1},"")}catch(e){}
 }
-function hideQw(){removeZoom();qw.classList.remove("open");qw.setAttribute("aria-hidden","true");document.documentElement.classList.remove("qlock")}
+function hideQw(){closeInfo();removeZoom();qw.classList.remove("open");qw.setAttribute("aria-hidden","true");document.documentElement.classList.remove("qlock")}
 function closeQw(){if(!qw.classList.contains("open"))return;if(history.state&&history.state.qw)history.back();else hideQw()}
 window.addEventListener("popstate",()=>{if(qw.classList.contains("open"))hideQw()});
 document.getElementById("qwClose").addEventListener("click",closeQw);
-document.addEventListener("keydown",e=>{if("Escape"===e.key){closeShare();closeQw()}});
+document.addEventListener("keydown",e=>{if("Escape"===e.key){if(qwInfo.classList.contains("open")){closeInfo();return}closeShare();closeQw()}});
 
 function smoothTop(el,ms,done){
   const from=el.scrollTop;
