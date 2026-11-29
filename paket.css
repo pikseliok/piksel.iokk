@@ -179,3 +179,28 @@ footer{background:var(--c1);color:var(--fg);min-height:110px;padding:20px 20px 9
 .act-group{margin-left:auto}
 @media (max-width:420px){.battle-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1001px){.side{max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none}.side::-webkit-scrollbar{display:none}}
+
+/* =====================================================================
+   FƏRDİ OYUN PAKETİ (mövzulu paketlər): tur > (döyüş) > mövzu
+   Mövzu düymələri bütün cihazlarda yalnız alt-alta düzülür.
+   ===================================================================== */
+.topic-list{display:flex;flex-direction:column;gap:7px;padding:0 4px;margin-top:0;max-height:0;opacity:0;overflow:hidden;transform:translateY(-8px);transition:max-height .55s cubic-bezier(.22,.8,.25,1),opacity .4s ease,transform .55s cubic-bezier(.22,.8,.25,1),margin-top .45s ease,padding .45s ease}
+.tour-group.open .topic-list{max-height:2400px;opacity:1;transform:none;margin-top:7px;padding:0 4px 4px}
+.topic-btn{display:block;width:100%;min-height:40px;padding:9px 12px;border-radius:13px;border:0;background:var(--soft);color:var(--fg);font-size:var(--pr);font-weight:700;line-height:1.3;text-align:left;cursor:pointer;transition:background .35s ease,color .35s ease,transform .25s ease}
+.topic-btn.active{background:var(--fg);color:var(--c1)}
+.tour-group.open .topic-btn{animation:topicIn .45s cubic-bezier(.34,1.4,.64,1) backwards;animation-delay:calc(.1s + var(--n,0) * .05s)}
+@keyframes topicIn{from{opacity:0;transform:translateY(12px) scale(.94)}}
+@media (hover:hover){.topic-btn:not(.active):hover{transform:translateY(-2px)}}
+.topic-btn:active{transform:scale(.97)}
+.topic-btn:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.round-label{font-size:calc(var(--pr) - 2px);font-weight:700;line-height:1.3;padding:6px 4px 0;opacity:.82}
+.round-label:first-child{padding-top:2px}
+
+/* mövzu başlığı (ayrıca çərçivə) */
+.topic-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.topic-info{min-width:0}
+.topic-card .game-title{margin-bottom:0}
+.topic-head .act-group{margin-left:auto}
+
+/* cavab panelində sualı kopyalama sırası */
+.copy-row{display:flex;justify-content:flex-end}
