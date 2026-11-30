@@ -6,6 +6,7 @@ const PACKAGE_ROOT = "admin/packages/";
 const TEMPLATE_PATH = "admin/package-template.html";
 const SEARCH_PATH = "suallar-data.js";
 const CATALOG_PATH = "published-packages.js";
+const NOTIFICATIONS_PATH = "notifications.json";
 const DEFAULT_PACKAGE_ICON = "https://i.ibb.co/3mjVHt5R/Yeni-Proje-2.png";
 const RESERVED_IDS = new Set(["admin", "index", "paketler", "muellifler"]);
 
@@ -415,7 +416,7 @@ function parsePackageFiles(env, entries) {
   );
 }
 
-async function commitFiles(env, snapshot, changes) {
+async function commitFiles(env, snapshot, changes, message = "Update public question package via admin CMS") {
   const tree = await github(env, "/git/trees", {
     method: "POST",
     body: JSON.stringify({
@@ -431,7 +432,7 @@ async function commitFiles(env, snapshot, changes) {
   const commit = await github(env, "/git/commits", {
     method: "POST",
     body: JSON.stringify({
-      message: "Update public question package via admin CMS",
+      message,
       tree: tree.sha,
       parents: [snapshot.headSha],
     }),
@@ -492,6 +493,39 @@ async function removePackage(env, id) {
   return commitFiles(env, snapshot, changes);
 }
 
+async function readNotifications(env, snapshot) {
+  const entry = entryFor(snapshot.entries, NOTIFICATIONS_PATH);
+  if (!entry) return [];
+  let parsed;
+  try { parsed = JSON.parse(await readBlob(env, entry.sha)); } catch { throw new HttpError(500, "Bildirişlər faylı oxunmadı."); }
+  if (!Array.isArray(parsed)) throw new HttpError(500, "Bildirişlər faylının formatı düzgün deyil.");
+  return parsed;
+}
+function validateNotification(input, previous) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new HttpError(400, "Bildiriş məlumatları düzgün formatda deyil.");
+  const id = safeText(input.id, "Bildiriş ID-si", 100, true);
+  if (!/^notification-[a-z0-9-]{5,90}$/.test(id)) throw new HttpError(400, "Bildiriş ID-si düzgün deyil.");
+  const title = safeText(input.title, "Başlıq", 200, true);
+  const body = safeText(input.body, "Mətn", 4_000, true);
+  const type = safeText(input.type, "Növ", 20, true);
+  if (!["elan", "turnir", "yenilik", "umumi"].includes(type)) throw new HttpError(400, "Bildiriş növü tanınmadı.");
+  if (typeof input.active !== "boolean") throw new HttpError(400, "Bildirişin aktiv/deaktiv statusu seçilməlidir.");
+  return { id, title, body, type, active: input.active, createdAt: previous?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+}
+async function saveNotification(env, input) {
+  const snapshot = await getRepositoryTree(env); const notifications = await readNotifications(env, snapshot);
+  const previous = notifications.find((item) => item.id === input?.id); const notification = validateNotification(input, previous);
+  const next = notifications.filter((item) => item.id !== notification.id).concat(notification);
+  const commit = await commitFiles(env, snapshot, [{ path: NOTIFICATIONS_PATH, content: `${JSON.stringify(next, null, 2)}\n` }], "Publish site notification via admin CMS");
+  return { commit, notification };
+}
+async function removeNotification(env, id) {
+  if (!/^notification-[a-z0-9-]{5,90}$/.test(id)) throw new HttpError(400, "Bildiriş ID-si düzgün deyil.");
+  const snapshot = await getRepositoryTree(env); const notifications = await readNotifications(env, snapshot);
+  if (!notifications.some((item) => item.id === id)) throw new HttpError(404, "Belə bildiriş tapılmadı.");
+  const next = notifications.filter((item) => item.id !== id);
+  return commitFiles(env, snapshot, [{ path: NOTIFICATIONS_PATH, content: `${JSON.stringify(next, null, 2)}\n` }], "Delete site notification via admin CMS");
+}
 async function parseRequestBody(request) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
   if (contentLength > MAX_BODY_BYTES) throw new HttpError(413, "Paket məlumatları çox böyükdür.");
@@ -515,8 +549,26 @@ async function route(request, env) {
     return new Response(null, { status: 204 });
   }
   assertOrigin(request, env);
+  if (request.method === "GET" && url.pathname === "/api/public/notifications") {
+    const snapshot = await getRepositoryTree(env);
+    const notifications = await readNotifications(env, snapshot);
+    const active = notifications.filter((item) => item.active === true).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return response({ notifications: active }, 200, { "Cache-Control": "public, max-age=60, s-maxage=60" });
+  }
   await authenticate(request, env);
 
+  if (request.method === "GET" && url.pathname === "/api/notifications") {
+    const snapshot = await getRepositoryTree(env); const notifications = await readNotifications(env, snapshot);
+    return response({ notifications: notifications.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }, 200);
+  }
+  if (request.method === "POST" && url.pathname === "/api/notifications") {
+    const result = await saveNotification(env, await parseRequestBody(request));
+    return response({ ok: true, commit: result.commit, notification: result.notification }, 201);
+  }
+  const deleteNotificationMatch = /^\/api\/notifications\/(notification-[a-z0-9-]+)$/.exec(url.pathname);
+  if (request.method === "DELETE" && deleteNotificationMatch) {
+    const commit = await removeNotification(env, deleteNotificationMatch[1]); return response({ ok: true, commit }, 200);
+  }
   if (request.method === "GET" && url.pathname === "/api/packages") {
     const snapshot = await getRepositoryTree(env);
     const packages = await parsePackageFiles(env, snapshot.entries);
