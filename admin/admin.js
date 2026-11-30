@@ -6,6 +6,15 @@
   const loginStatus = document.getElementById("loginStatus");
   const cmsStatus = document.getElementById("cmsStatus");
   const packageList = document.getElementById("packageList");
+  const packagesPanel = document.getElementById("packagesPanel");
+  const notificationsPanel = document.getElementById("notificationsPanel");
+  const notificationsTab = document.getElementById("notificationsTab");
+  const packagesTab = document.getElementById("packagesTab");
+  const notificationList = document.getElementById("notificationList");
+  const notificationForm = document.getElementById("notificationForm");
+  const notificationStatus = document.getElementById("notificationsStatus");
+  const notificationEditorTitle = document.getElementById("notificationEditorTitle");
+  const deleteNotificationButton = document.getElementById("deleteNotification");
   const sectionsElement = document.getElementById("sections");
   const form = document.getElementById("packageForm");
   const editorTitle = document.getElementById("editorTitle");
@@ -15,6 +24,8 @@
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let token = "";
   let packages = [];
+  let notifications = [];
+  let editingNotificationId = "";
   let editingId = "";
   let draft = createDraft();
 
@@ -262,6 +273,7 @@
     token = credential;
     try {
       await loadPackages();
+      await loadNotifications();
       await hidePanel(loginPanel);
       resetForm();
       showPanel(cmsPanel);
@@ -330,6 +342,58 @@
     showPanel(loginPanel);
   });
 
+  function setAdminTab(name) {
+    const showNotifications = name === "notifications";
+    packagesPanel.hidden = showNotifications;
+    notificationsPanel.hidden = !showNotifications;
+    packagesTab.classList.toggle("is-active", !showNotifications);
+    notificationsTab.classList.toggle("is-active", showNotifications);
+    packagesTab.setAttribute("aria-selected", String(!showNotifications));
+    notificationsTab.setAttribute("aria-selected", String(showNotifications));
+  }
+  function renderNotifications() {
+    notificationList.replaceChildren();
+    if (!notifications.length) {
+      const empty = document.createElement("p"); empty.className = "muted"; empty.textContent = "Hələ bildiriş yaradılmayıb."; notificationList.append(empty); return;
+    }
+    notifications.forEach((item) => {
+      const row = document.createElement("div"); row.className = "notification-admin-item";
+      const select = document.createElement("button"); select.type = "button"; select.className = "notification-admin-select"; select.setAttribute("aria-current", item.id === editingNotificationId ? "true" : "false");
+      const title = document.createElement("strong"); title.textContent = item.title;
+      const meta = document.createElement("small"); meta.textContent = `${item.type.toUpperCase()} · ${item.active ? "Aktiv" : "Deaktiv"}`; select.append(title, meta); select.addEventListener("click", () => fillNotification(item));
+      const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = item.active ? "button button-small button-danger" : "button button-small button-secondary"; toggle.textContent = item.active ? "Deaktiv et" : "Dərc et";
+      toggle.addEventListener("click", async () => { toggle.disabled = true; setStatus(notificationStatus, item.active ? "Bildiriş deaktiv edilir…" : "Bildiriş dərc olunur…"); try { const result = await api("/api/notifications", { method: "POST", body: JSON.stringify({ ...item, active: !item.active }) }); await loadNotifications(); setStatus(notificationStatus, `${item.active ? "Deaktiv edildi" : "Dərc edildi"}. Commit: ${result.commit.slice(0, 7)}`, "success"); } catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { toggle.disabled = false; } });
+      row.append(select, toggle); notificationList.append(row);
+    });
+  }
+  function fillNotification(item) {
+    editingNotificationId = item.id; notificationForm.elements.title.value = item.title; notificationForm.elements.body.value = item.body; notificationForm.elements.type.value = item.type; notificationForm.elements.active.checked = item.active;
+    notificationEditorTitle.textContent = "Bildirişi redaktə et"; deleteNotificationButton.hidden = false; renderNotifications(); setStatus(notificationStatus, "");
+  }
+  function resetNotificationForm() {
+    editingNotificationId = ""; notificationForm.reset(); notificationForm.elements.active.checked = true; notificationEditorTitle.textContent = "Yeni bildiriş"; deleteNotificationButton.hidden = true; renderNotifications(); setStatus(notificationStatus, "");
+  }
+  async function loadNotifications() {
+    setStatus(notificationStatus, "Bildirişlər yüklənir…"); const data = await api("/api/notifications"); notifications = Array.isArray(data.notifications) ? data.notifications : []; renderNotifications(); setStatus(notificationStatus, "");
+  }
+  function createNotificationId() { return `notification-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; }
+  packagesTab.addEventListener("click", () => setAdminTab("packages")); notificationsTab.addEventListener("click", () => setAdminTab("notifications"));
+  document.getElementById("newNotification").addEventListener("click", () => { resetNotificationForm(); setAdminTab("notifications"); notificationForm.elements.title.focus(); });
+  document.getElementById("resetNotification").addEventListener("click", resetNotificationForm);
+  notificationForm.addEventListener("submit", async (event) => {
+    event.preventDefault(); if (!notificationForm.reportValidity()) return;
+    const submitButton = notificationForm.querySelector('[type="submit"]');
+    const item = { id: editingNotificationId || createNotificationId(), title: notificationForm.elements.title.value.trim(), body: notificationForm.elements.body.value.trim(), type: notificationForm.elements.type.value, active: notificationForm.elements.active.checked };
+    submitButton.disabled = true; setStatus(notificationStatus, "Bildiriş GitHub-a göndərilir…");
+    try { const result = await api("/api/notifications", { method: "POST", body: JSON.stringify(item) }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, `${item.active ? "Dərc edildi" : "Saxlanıldı"}. Commit: ${result.commit.slice(0, 7)}`, "success"); }
+    catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { submitButton.disabled = false; }
+  });
+  deleteNotificationButton.addEventListener("click", async () => {
+    if (!editingNotificationId || !window.confirm("Bu bildirişi silmək istəyirsiniz?")) return;
+    deleteNotificationButton.disabled = true; setStatus(notificationStatus, "Bildiriş silinir…");
+    try { const result = await api(`/api/notifications/${encodeURIComponent(editingNotificationId)}`, { method: "DELETE" }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, `Silindi. Commit: ${result.commit.slice(0, 7)}`, "success"); }
+    catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { deleteNotificationButton.disabled = false; }
+  });
   showPanel(loginPanel);
   renderSections();
   if (!config.googleClientId || !config.apiBaseUrl) {
