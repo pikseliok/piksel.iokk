@@ -1,3 +1,43 @@
+
+bunu evvelkinin yerine yazim?
+
+21:55
+Bəli, paketdəki yenilənmiş faylları əvvəlkilərin uyğun fayllarının yerinə yazın; bütün layihə qovluğunu əvəz etməyin:
+
+admin/ daxilindəki faylları saytınızdakı admin/ qovluğuna köçürün.
+admin-worker/src/index.js-i Worker layihəsindəki uyğun faylla əvəz edin.
+site/index.html-i saytın əsas index.html faylı ilə əvəz edin.
+wrangler.jsonc-i yalnız layihənizdə həmin konfiqурацийн файл ашигладаг бол солих хэрэгтэй; Cloudflare дээрх GITHUB_TOKEN болон ADMIN_EMAILS тохиргоог хэвээр үлдээгээрэй.
+
+21:55
+Kullanıcı eki
+bele bir xeta cixir ve hecneye mudaxile elemek olmur
+
+22:02
+Səbəbi tapdım: bildiriş pəncərəsinə hidden verilsə də, .notice-layer { display:flex } onu ekranda saxlayırdı. Buna görə pəncərə arxa planı örtüb klikləri tuturdu. Bu qaydanı düzəltdim.
+
+Saytdakı ana səhifə faylını yenilənmiş index.html ilə əvəz edin. Залгаад хуудсаа дахин ачаалбал пинхүү overlay хаалттай үед дэлгэцийг халхлахгүй.
+“Bildirişləri yükləmək mümkün olmadı” xətasi üçün yenilənmiş inteqrasiya paketindəki Worker faylını yerləşdirib Worker-i deploy edin. Səhifə /api/public/notifications endpoint-indən məlumat alır; əvvəlki Worker versiyasında bu endpoint yox idi. Deployment zamanı GITHUB_TOKEN və ADMIN_EMAILS secrets-lərini saxlayın.
+Worker yenilənəndən sonra endpoint aktiv bildirişlər olmasa belə boş siyahı qaytarmalıdır.
+
+22:03
+profil qisminde vuranda cixan cerciveni de birdilisler diyzaninda et. . bir de butun cihazlarda kart basliqlari (sual paketii, elanlar yaziisi hansi olcudedirse, o olcude et texti
+
+22:04
+Yenilədim:
+
+Profil düyməsi indi bildiriş pəncərəsi ilə eyni dizaynda çərçivə açır; içindən /profil səhifəsinə keçmək mümkündür.
+Kart başlıqları bütün ekran ölçülərində 18px-dir.
+Saytın ana index.html faylını yenilənmiş faylla əvəz edin. Бүх өмнөх засваруудтай багцыг эндээс авч болно.
+
+22:31
+
+f
+
+notification-integration.zip
+admin-worker
+src
+index.js
 const API = "https://api.github.com";
 const TOKEN_INFO = "https://oauth2.googleapis.com/tokeninfo";
 const MAX_BODY_BYTES = 900_000;
@@ -604,3 +644,4 @@ export default {
     }
   },
 };
+Dosyaları filtrele
