@@ -342,16 +342,23 @@ body.dark .notice-panel{background:linear-gradient(135deg,rgba(108,162,249,.24),
 .notice-kind{background:rgba(0,38,156,.12)}
 body.dark .notice-card,body.dark .notice-empty,body.dark .notice-load-error{background:rgba(108,162,249,.12);border-color:rgba(108,162,249,.24)}
 body.dark .notice-kind{background:rgba(108,162,249,.2)}
+
+/* hesab skriptinin profil düyməsi şüşə çərçivənin içində */
+.profile-box:empty{display:none}
+#notificationButton{margin-left:auto}
+.profile-box{padding:4px 16px 4px 4px;height:46px;align-items:center}
+.profile-box .pa-account-root{min-width:0}
+.profile-box .pa-trigger{gap:10px}
+.profile-box .pa-avatar{width:38px;height:38px;flex:0 0 38px;font-size:15px}
+.profile-box .pa-trigger-name{max-width:min(420px,calc(100vw - 150px))}
+@media(max-width:700px){.profile-box{height:42px}.profile-box .pa-avatar{width:34px;height:34px;flex-basis:34px;font-size:14px}.profile-box .pa-trigger-name{font-size:12px}}
 </style><script src=/ribbon.js></script>
 <body>
 
 <div class=page>
 <!-- Profil (sol üst) və bildiriş (sağ üst) işlək sahənin içində -->
 <div class="frame corner-row" style="--i:0" aria-label="Profil və bildirişlər">
-  <div class="profile-box">
-    <button class="corner-action" id="profileButton" type="button" aria-label="Profil" aria-expanded="false" aria-controls="profileLayer" title="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.7-3.2 3.2-5 7.2-5s6.5 1.8 7.2 5"></path></svg></button>
-    <span class="welcome-text">Xoş gəlmisiniz</span>
-  </div>
+  <div class="profile-box" id="profileSlot"></div>
   <button class="corner-action" id="notificationButton" type="button" aria-label="Bildirişlər" aria-expanded="false" aria-controls="notificationLayer" title="Bildirişlər"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notice-count" id="notificationCount" aria-hidden="true" hidden></span></button>
 </div>
 
@@ -387,25 +394,7 @@ body.dark .notice-kind{background:rgba(108,162,249,.2)}
 </nav>
 
 
-<!-- Profil pəncərəsi (solda açılır). /profil səhifəsi yoxdur: profil və statistika bu pəncərədə olur -->
-<div class="notice-layer" id="profileLayer" hidden>
-  <section class="notice-panel" role="dialog" aria-modal="true" aria-labelledby="profileHeading">
-    <div class="notice-heading"><h2 id="profileHeading">Profil</h2><button class="notice-close" id="profileClose" type="button" aria-label="Bağla">×</button></div>
-    <div id="profileBody"><p class="notice-empty">Profilinizi görmək və redaktə etmək üçün daxil olun.</p></div>
-  </section>
-</div>
-<script>
-(function(){
-  var button=document.getElementById("profileButton"),layer=document.getElementById("profileLayer"),close=document.getElementById("profileClose"),timer;
-  if(!button||!layer||!close)return;
-  function open(){clearTimeout(timer);layer.hidden=false;layer.offsetWidth;layer.classList.add("is-open");button.setAttribute("aria-expanded","true")}
-  function shut(){layer.classList.remove("is-open");button.setAttribute("aria-expanded","false");timer=setTimeout(function(){layer.hidden=true},500)}
-  button.addEventListener("click",function(){layer.classList.contains("is-open")?shut():open()});
-  close.addEventListener("click",shut);
-  layer.addEventListener("click",function(event){if(event.target===layer)shut()});
-  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&layer.classList.contains("is-open"))shut()});
-})();
-</script><div class="notice-layer" id="notificationLayer" hidden>
+<div class="notice-layer" id="notificationLayer" hidden>
   <section class="notice-panel" role="dialog" aria-modal="true" aria-labelledby="notificationHeading">
     <div class="notice-heading"><h2 id="notificationHeading">Bildirişlər</h2><button class="notice-close" id="notificationClose" type="button" aria-label="Bağla">×</button></div>
     <div class="notice-items" id="notificationItems" aria-live="polite"><p class="notice-empty">Bildirişlər yüklənir…</p></div>
