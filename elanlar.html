@@ -212,4 +212,107 @@ load(),setInterval(()=>{var e=activeOnly(items);e.length!==items.length&&(items=
 @media(max-width:700px){:root{--t:17px;--b:13px;--c:15px}}
 @media(max-width:420px){:root{--t:15px;--b:11px;--c:15px}}
 @media(max-width:700px){body{display:flex;flex-direction:column}.page{flex:1;min-height:calc(100vh + 80px);min-height:calc(100svh + 80px)}}
+.event-announcements{width:min(95vw,820px);margin:28px auto 110px;color:var(--accent)}
+.event-announcements[hidden]{display:none}
+.event-announcements-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.event-announcement-card{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:14px;min-width:0;padding:14px;border:1px solid rgba(255,255,255,.28);border-radius:24px;box-shadow:0 10px 28px rgba(0,20,110,.12)}
+.event-announcement-cover{min-height:180px;overflow:hidden;border-radius:17px;background:var(--ink);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:600}
+.event-announcement-cover img{width:100%;height:100%;min-height:180px;object-fit:cover;display:block}
+.event-announcement-copy{min-width:0;display:grid;align-content:start;gap:8px}
+.event-announcement-type{justify-self:start;padding:4px 10px;border-radius:999px;background:var(--pill);color:var(--pillt);font-size:11px;font-weight:700}
+.event-announcement-copy h3{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.event-announcement-copy p{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.event-announcement-meta{display:grid;gap:5px;margin-top:3px;font-size:12px;line-height:1.4}
+.event-announcement-meta strong{font-weight:700}
+.event-announcement-status{padding:14px;border-radius:18px;background:var(--pill);color:var(--pillt);text-align:center;font-size:13px}
+@media(max-width:700px){.event-announcements{width:calc(100vw - 44px);margin:22px auto 100px}.event-announcements-grid{grid-template-columns:1fr;gap:12px}.event-announcement-card{grid-template-columns:minmax(90px,.7fr) minmax(0,1.3fr);gap:10px;padding:10px;border-radius:20px}.event-announcement-cover,.event-announcement-cover img{min-height:145px}.event-announcement-copy h3{font-size:15px}.event-announcement-copy p{font-size:12px}.event-announcement-meta{font-size:11px}}
+@media(max-width:380px){.event-announcement-card{grid-template-columns:1fr}.event-announcement-cover,.event-announcement-cover img{max-height:220px}}
 </style>
+<script>
+(function () {
+  const footer = document.querySelector("footer");
+  if (!footer) return;
+  const section = document.createElement("section");
+  section.className = "event-announcements";
+  section.hidden = true;
+  section.setAttribute("aria-labelledby", "eventAnnouncementsTitle");
+  const heading = document.createElement("h2");
+  heading.className = "section-title";
+  heading.id = "eventAnnouncementsTitle";
+  heading.textContent = "Oyun, yarış və turnirlər";
+  const status = document.createElement("p");
+  status.className = "event-announcement-status";
+  status.setAttribute("role", "status");
+  const grid = document.createElement("div");
+  grid.className = "event-announcements-grid";
+  section.append(heading, status, grid);
+  footer.before(section);
+
+  const labels = { oyun: "Oyun", yarish: "Yarış", turnir: "Turnir" };
+  function addDetail(container, label, value) {
+    const row = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+    row.append(strong, document.createTextNode(value));
+    container.append(row);
+  }
+  function formatDate(value) {
+    const parts = String(value || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some((part) => !part)) return value || "Tarix qeyd olunmayıb";
+    return [parts[2], parts[1], parts[0]].map((part) => String(part).padStart(2, "0")).join(".");
+  }
+  fetch("https://peaksel-admin-publisher.pikseliok.workers.dev/api/public/announcement-events", { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error("Yarış elanları yüklənmədi.");
+      return response.json();
+    })
+    .then((data) => {
+      const announcements = Array.isArray(data.announcements) ? data.announcements : [];
+      if (!announcements.length) return;
+      announcements.forEach((announcement) => {
+        const card = document.createElement("article");
+        card.className = "event-announcement-card grad";
+        const cover = document.createElement("div");
+        cover.className = "event-announcement-cover";
+        if (announcement.image) {
+          const image = document.createElement("img");
+          image.src = announcement.image;
+          image.alt = announcement.title || "Yarış afişası";
+          image.loading = "lazy";
+          image.addEventListener("error", () => image.remove(), { once: true });
+          cover.append(image);
+        } else {
+          cover.textContent = "Foto əlavə edilməyib";
+        }
+        const copy = document.createElement("div");
+        copy.className = "event-announcement-copy";
+        const type = document.createElement("span");
+        type.className = "event-announcement-type";
+        type.textContent = labels[announcement.eventType] || "Yarış";
+        const title = document.createElement("h3");
+        title.textContent = announcement.title || "";
+        const game = document.createElement("p");
+        game.textContent = announcement.game || "";
+        const about = document.createElement("p");
+        about.textContent = announcement.about || "";
+        const details = document.createElement("div");
+        details.className = "event-announcement-meta";
+        addDetail(details, "Tarix", formatDate(announcement.date));
+        addDetail(details, "Məkan", announcement.venue || "Qeyd olunmayıb");
+        addDetail(details, "İştirak haqqı", announcement.fee || "Qeyd olunmayıb");
+        addDetail(details, "Müəllif / təşkilatçı", announcement.author || "Qeyd olunmayıb");
+        addDetail(details, "Əlaqə", announcement.phone || "Qeyd olunmayıb");
+        if (announcement.insta) addDetail(details, "Instagram", "@" + announcement.insta);
+        copy.append(type, title, game, about, details);
+        card.append(cover, copy);
+        grid.append(card);
+      });
+      status.hidden = true;
+      section.hidden = false;
+    })
+    .catch(() => {
+      status.textContent = "Yarış elanlarını yükləmək mümkün olmadı. Bir az sonra yenidən yoxlayın.";
+      section.hidden = false;
+    });
+})();
+</script>

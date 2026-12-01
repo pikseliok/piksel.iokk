@@ -118,7 +118,7 @@
 
       <section id="announcementsPanel" hidden>
         <div class="page-heading">
-          <div><p class="eyebrow">Mövcud Google Sheets</p><h1>Elanlar</h1><p class="muted">Dəyişikliklər mövcud elan sisteminə ötürülür.</p></div>
+          <div><p class="eyebrow">Elan idarəetməsi</p><h1>Elanlar</h1><p class="muted">Komanda və oyunçu elanları ilə yanaşı oyun, yarış və turnir elanlarını da saytda yayımlayın.</p></div>
           <button id="newAnnouncement" class="button button-primary" type="button">+ Yeni elan</button>
         </div>
         <p id="announcementsStatus" class="status" role="status"></p>
@@ -131,15 +131,31 @@
             <div class="editor-heading"><div><p class="eyebrow">Elan redaktoru</p><h2 id="announcementEditorTitle">Yeni elan</h2></div><button id="deleteAnnouncement" class="button button-danger" type="button" hidden>Sil</button></div>
             <form id="announcementForm">
               <div class="form-grid">
-                <label class="field"><span>Elan növü</span><select name="type" required><option value="komanda">Komanda axtarır</option><option value="oyuncu">Oyunçu axtarır</option></select></label>
+                <label class="field field-wide"><span>Elan növü</span><select name="type" required><option value="komanda">Komanda oyunçu axtarır</option><option value="oyuncu">Oyunçu komanda axtarır</option><option value="event">Oyun / yarış / turnir elanı</option></select></label>
+              </div>
+              <div id="announcementLegacyFields" class="form-grid">
                 <label class="field"><span>Ad və soyad / komanda kapitanı</span><input name="name" maxlength="160" required></label>
                 <label class="field" id="announcementTeamField"><span>Komanda</span><input name="team" maxlength="160"></label>
                 <label class="field"><span>Oyun</span><input name="game" maxlength="200" required></label>
                 <label class="field"><span>Əlaqə nömrəsi</span><input name="phone" maxlength="40" required></label>
                 <label class="field"><span>Instagram</span><input name="insta" maxlength="40"></label>
               </div>
+              <div id="announcementEventFields" class="form-grid" hidden>
+                <label class="field"><span>Elan kateqoriyası</span><select name="eventType" required><option value="oyun">Oyun</option><option value="yarish">Yarış</option><option value="turnir">Turnir</option></select></label>
+                <label class="field"><span>Elanın başlığı</span><input name="title" maxlength="200" required></label>
+                <label class="field"><span>Oyun / yarışın adı</span><input name="eventGame" maxlength="200" required></label>
+                <label class="field"><span>Foto / afişa linki</span><input name="image" maxlength="2000" placeholder="https://... və ya /images/..."></label>
+                <label class="field field-wide"><span>Yarış haqqında</span><textarea name="about" maxlength="4000" rows="4" required></textarea></label>
+                <label class="field"><span>Yarışın keçiriləcəyi tarix</span><input name="date" type="date" required></label>
+                <label class="field"><span>Keçiriləcəyi yer (və ya onlayn)</span><input name="venue" maxlength="200" required></label>
+                <label class="field"><span>İştirak haqqı</span><input name="fee" maxlength="100" placeholder="Məsələn: 20 AZN və ya Ödənişsiz"></label>
+                <label class="field"><span>Müəllif / təşkilatçı</span><input name="author" maxlength="160" required></label>
+                <label class="field"><span>Əlaqə nömrəsi</span><input name="eventPhone" maxlength="40" required></label>
+                <label class="field"><span>Instagram</span><input name="eventInsta" maxlength="40"></label>
+                <label class="field check-field field-wide"><input name="active" type="checkbox" checked><span>Elanı saytda yayımla</span></label>
+              </div>
               <div class="form-actions">
-                <button class="button button-primary" type="submit">Google Sheets-də yadda saxla</button>
+                <button class="button button-primary" type="submit">Elanı yadda saxla</button>
                 <button id="resetAnnouncement" class="button button-quiet" type="button">Təmizlə</button>
               </div>
             </form>

@@ -9,6 +9,7 @@ const TEMPLATE_PATH = "admin/package-template.html";
 const SEARCH_PATH = "suallar-data.js";
 const CATALOG_PATH = "published-packages.js";
 const NOTIFICATIONS_KEY = "site-notifications";
+const ANNOUNCEMENT_EVENTS_KEY = "site-announcement-events";
 const DEFAULT_PACKAGE_ICON = "https://i.ibb.co/3mjVHt5R/Yeni-Proje-2.png";
 const RESERVED_IDS = new Set(["admin", "index", "paketler", "muellifler"]);
 
@@ -547,6 +548,90 @@ async function removeNotification(env, id) {
   await writeNotifications(env, next);
 }
 
+async function readAnnouncementEvents(env) {
+  if (!env.NOTIFICATIONS || typeof env.NOTIFICATIONS.get !== "function") {
+    throw new HttpError(503, "Elan anbarı konfiqurasiya edilməyib.");
+  }
+  const stored = await env.NOTIFICATIONS.get(ANNOUNCEMENT_EVENTS_KEY);
+  if (stored === null) return [];
+  let parsed;
+  try { parsed = JSON.parse(stored); } catch { throw new HttpError(500, "Elan anbarındakı məlumat oxunmadı."); }
+  if (!Array.isArray(parsed)) throw new HttpError(500, "Elan anbarının formatı düzgün deyil.");
+  return parsed;
+}
+async function writeAnnouncementEvents(env, announcements) {
+  if (!env.NOTIFICATIONS || typeof env.NOTIFICATIONS.put !== "function") {
+    throw new HttpError(503, "Elan anbarı konfiqurasiya edilməyib.");
+  }
+  await env.NOTIFICATIONS.put(ANNOUNCEMENT_EVENTS_KEY, JSON.stringify(announcements));
+}
+function validateAnnouncementEvent(input, previous) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new HttpError(400, "Yarış elanı məlumatları düzgün formatda deyil.");
+  }
+  const eventType = safeText(input.eventType, "Elan kateqoriyası", 20, true);
+  if (!["oyun", "yarish", "turnir"].includes(eventType)) throw new HttpError(400, "Elan kateqoriyası tanınmadı.");
+  const title = safeText(input.title, "Elan başlığı", 200, true);
+  const game = safeText(input.game, "Oyun", 200, true);
+  const image = safeImageUrl(safeText(input.image, "Foto linki", 2_000));
+  const about = safeText(input.about, "Yarış haqqında", 4_000, true);
+  const date = safeText(input.date, "Yarış tarixi", 10, true);
+  const dateTimestamp = Date.parse(`${date}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(dateTimestamp) || new Date(dateTimestamp).toISOString().slice(0, 10) !== date) {
+    throw new HttpError(400, "Yarış tarixi düzgün deyil.");
+  }
+  const venue = safeText(input.venue, "Keçiriləcəyi yer", 200, true);
+  const fee = safeText(input.fee, "İştirak haqqı", 100);
+  const author = safeText(input.author, "Müəllif / təşkilatçı", 160, true);
+  const phone = safeText(input.phone, "Əlaqə nömrəsi", 40, true);
+  const insta = safeText(input.insta, "Instagram", 40).replace(/^\/+/, "").replace(/^@/, "");
+  if (insta && !/^[A-Za-z0-9._]{1,30}$/.test(insta)) throw new HttpError(400, "Instagram istifadəçi adı düzgün deyil.");
+  if (input.active !== undefined && typeof input.active !== "boolean") {
+    throw new HttpError(400, "Elanın yayımlanma vəziyyəti düzgün deyil.");
+  }
+  const now = new Date().toISOString();
+  return {
+    id: previous?.id || `event-${crypto.randomUUID()}`,
+    type: "event",
+    eventType,
+    title,
+    game,
+    image,
+    about,
+    date,
+    venue,
+    fee,
+    author,
+    phone,
+    insta,
+    active: input.active !== false,
+    createdAt: previous?.createdAt || now,
+    updatedAt: now,
+  };
+}
+async function saveAnnouncementEvent(env, input) {
+  const announcements = await readAnnouncementEvents(env);
+  const previousId = safeText(input?.id, "Elan ID-si", 100);
+  let previous;
+  if (previousId) {
+    if (!/^event-[0-9a-f-]{36}$/i.test(previousId)) throw new HttpError(400, "Elan ID-si düzgün deyil.");
+    previous = announcements.find((item) => item.id === previousId);
+    if (!previous) throw new HttpError(404, "Redaktə ediləcək elan tapılmadı.");
+  }
+  const announcement = validateAnnouncementEvent(input, previous);
+  const next = [...announcements.filter((item) => item.id !== announcement.id), announcement];
+  await writeAnnouncementEvents(env, next);
+  return announcement;
+}
+async function removeAnnouncementEvent(env, id) {
+  const announcementId = safeText(id, "Elan ID-si", 100, true);
+  if (!/^event-[0-9a-f-]{36}$/i.test(announcementId)) throw new HttpError(400, "Elan ID-si düzgün deyil.");
+  const announcements = await readAnnouncementEvents(env);
+  const next = announcements.filter((item) => item.id !== announcementId);
+  if (next.length === announcements.length) throw new HttpError(404, "Silinəcək elan tapılmadı.");
+  await writeAnnouncementEvents(env, next);
+}
+
 async function requestAnnouncements(method, payload) {
   let result;
   try {
@@ -649,11 +734,29 @@ async function route(request, env) {
     const active = notifications.filter((item) => item.active === true).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     return response({ notifications: active }, 200, { "Cache-Control": "public, max-age=60, s-maxage=60" });
   }
+  if (request.method === "GET" && url.pathname === "/api/public/announcement-events") {
+    const announcements = await readAnnouncementEvents(env);
+    const active = announcements.filter((item) => item.active === true).sort((a, b) => a.date.localeCompare(b.date));
+    return response({ announcements: active }, 200, { "Cache-Control": "public, max-age=60, s-maxage=60" });
+  }
   await authenticate(request, env);
 
   if (request.method === "GET" && url.pathname === "/api/notifications") {
     const notifications = await readNotifications(env);
     return response({ notifications: notifications.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }, 200);
+  }
+  if (request.method === "GET" && url.pathname === "/api/announcement-events") {
+    const announcements = await readAnnouncementEvents(env);
+    return response({ announcements: announcements.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }, 200);
+  }
+  if (request.method === "POST" && url.pathname === "/api/announcement-events") {
+    const announcement = await saveAnnouncementEvent(env, await parseRequestBody(request));
+    return response({ ok: true, announcement }, 201);
+  }
+  const deleteAnnouncementEventMatch = /^\/api\/announcement-events\/(event-[0-9a-f-]{36})$/i.exec(url.pathname);
+  if (request.method === "DELETE" && deleteAnnouncementEventMatch) {
+    await removeAnnouncementEvent(env, deleteAnnouncementEventMatch[1]);
+    return response({ ok: true }, 200);
   }
   if (request.method === "GET" && url.pathname === "/api/announcements") {
     return response({ announcements: await readAnnouncements() }, 200);

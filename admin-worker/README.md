@@ -1,9 +1,10 @@
 # Peaksel admin publisher
 
 This standalone Cloudflare Worker publishes question packages to the public
-GitHub repository. It does not use a database. Canonical package JSON, the
-generated package page, the package catalog, and search/author data are
-published together in one GitHub commit.
+GitHub repository. Package content is stored in GitHub; notifications and
+event announcements use the private Cloudflare KV binding. Canonical package
+JSON, the generated package page, the package catalog, and search/author data
+are published together in one GitHub commit.
 
 Only packages created through this CMS appear in its management list. Existing
 legacy package pages are left unchanged and are not yet editable from this
@@ -24,11 +25,16 @@ rendered beside the message. Browser notifications require the user's profile
 setting and browser permission; while the site is open, the homepage checks for
 new notifications once per minute.
 
-The announcements editor proxies the existing Google Apps Script endpoint used
-by `elanlar.html`; it does not create another data store. The existing script
-supports adding and deleting player/team ads. Editing one creates its updated
+Player/team ads in the announcements editor still use the existing Google Apps
+Script endpoint used by `elanlar.html`. Editing one creates its updated
 replacement in the same Sheet and then removes the old row. The Apps Script
 project itself is external to this repository.
+
+Oyun, yarış, and turnir announcements are stored under a separate key in the
+same private `NOTIFICATIONS` KV namespace. The admin API can manage drafts;
+`/api/public/announcement-events` publishes active items only. Their optional
+HTTPS photo/afişa URL, description, date, location, participation fee, author,
+and contact details are rendered on `elanlar.html`.
 
 ## Required configuration
 

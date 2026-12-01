@@ -23,6 +23,8 @@
   const announcementEditorTitle = document.getElementById("announcementEditorTitle");
   const deleteAnnouncementButton = document.getElementById("deleteAnnouncement");
   const announcementTeamField = document.getElementById("announcementTeamField");
+  const announcementLegacyFields = document.getElementById("announcementLegacyFields");
+  const announcementEventFields = document.getElementById("announcementEventFields");
   const packageTypeHint = document.getElementById("packageTypeHint");
   const sectionsElement = document.getElementById("sections");
   const form = document.getElementById("packageForm");
@@ -37,6 +39,7 @@
   let editingNotificationId = "";
   let announcements = [];
   let editingAnnouncementId = "";
+  let editingAnnouncementSource = "";
   let editingId = "";
   let draft = createDraft();
 
@@ -446,7 +449,7 @@
     if (!announcements.length) {
       const empty = document.createElement("p");
       empty.className = "muted";
-      empty.textContent = "Google Sheets-də elan tapılmadı.";
+      empty.textContent = "Hələ elan yaradılmayıb.";
       announcementList.append(empty);
       return;
     }
@@ -456,9 +459,13 @@
       button.className = "package-item";
       button.setAttribute("aria-current", item.id === editingAnnouncementId ? "true" : "false");
       const title = document.createElement("strong");
-      title.textContent = item.name || "Adsız elan";
+      const isEvent = item.type === "event";
+      title.textContent = isEvent ? item.title || "Adsız tədbir" : item.name || "Adsız elan";
       const meta = document.createElement("small");
-      meta.textContent = `${item.type === "oyuncu" ? "Oyunçu axtarır" : "Komanda axtarır"} · ${item.game || ""}`;
+      const eventTypes = { oyun: "Oyun", yarish: "Yarış", turnir: "Turnir" };
+      meta.textContent = isEvent
+        ? `${eventTypes[item.eventType] || "Yarış"} · ${item.game || ""} · ${item.date || ""}${item.active ? "" : " · Qaralama"}`
+        : `${item.type === "oyuncu" ? "Oyunçu axtarır" : "Komanda axtarır"} · ${item.game || ""}`;
       button.append(title, meta);
       button.addEventListener("click", () => fillAnnouncement(item));
       announcementList.append(button);
@@ -466,18 +473,47 @@
   }
 
   async function loadAnnouncements() {
-    setStatus(announcementStatus, "Elanlar Google Sheets-dən yüklənir…");
-    const data = await api("/api/announcements");
-    announcements = Array.isArray(data.announcements) ? data.announcements : [];
+    setStatus(announcementStatus, "Elanlar yüklənir…");
+    const [sheetResult, eventResult] = await Promise.allSettled([
+      api("/api/announcements"),
+      api("/api/announcement-events"),
+    ]);
+    const sheetAnnouncements = sheetResult.status === "fulfilled" && Array.isArray(sheetResult.value.announcements)
+      ? sheetResult.value.announcements
+      : [];
+    const eventAnnouncements = eventResult.status === "fulfilled" && Array.isArray(eventResult.value.announcements)
+      ? eventResult.value.announcements
+      : [];
+    announcements = [...sheetAnnouncements, ...eventAnnouncements];
     renderAnnouncements();
-    setStatus(announcementStatus, "");
+    const failedSources = [];
+    if (sheetResult.status === "rejected") failedSources.push("Google Sheets elanları");
+    if (eventResult.status === "rejected") failedSources.push("oyun/yarış elanları");
+    if (failedSources.length === 2) throw new Error("Google Sheets elanları və tədbir elanları yüklənmədi.");
+    setStatus(
+      announcementStatus,
+      failedSources.length ? `${failedSources.join(" və ")} yüklənmədi. Yenidən cəhd edin.` : "",
+      failedSources.length ? "error" : "",
+    );
   }
 
   function fillAnnouncement(item) {
+    announcementForm.reset();
     editingAnnouncementId = String(item.id || "");
-    ["type", "name", "team", "game", "phone", "insta"].forEach((key) => {
-      announcementForm.elements[key].value = item[key] || "";
-    });
+    const isEvent = item.type === "event";
+    editingAnnouncementSource = isEvent ? "events" : "sheets";
+    if (isEvent) {
+      announcementForm.elements.type.value = "event";
+      ["eventType", "title", "game", "image", "about", "date", "venue", "fee", "author", "phone", "insta"].forEach((key) => {
+        const formKey = key === "game" ? "eventGame" : key === "phone" ? "eventPhone" : key === "insta" ? "eventInsta" : key;
+        announcementForm.elements[formKey].value = item[key] || "";
+      });
+      announcementForm.elements.active.checked = item.active === true;
+    } else {
+      ["type", "name", "team", "game", "phone", "insta"].forEach((key) => {
+        announcementForm.elements[key].value = item[key] || "";
+      });
+    }
     syncAnnouncementType();
     announcementEditorTitle.textContent = "Elanı redaktə et";
     deleteAnnouncementButton.hidden = false;
@@ -487,6 +523,7 @@
 
   function resetAnnouncementForm() {
     editingAnnouncementId = "";
+    editingAnnouncementSource = "";
     announcementForm.reset();
     announcementForm.elements.type.value = "komanda";
     syncAnnouncementType();
@@ -497,12 +534,23 @@
   }
 
   function syncAnnouncementType() {
-    const requiresTeam = announcementForm.elements.type.value === "oyuncu";
+    const type = announcementForm.elements.type.value;
+    const isEvent = type === "event";
+    const requiresTeam = type === "oyuncu";
+    announcementLegacyFields.hidden = isEvent;
+    announcementEventFields.hidden = !isEvent;
     announcementTeamField.hidden = !requiresTeam;
+    announcementForm.elements.name.required = !isEvent;
     announcementForm.elements.team.required = requiresTeam;
+    announcementForm.elements.game.required = !isEvent;
+    announcementForm.elements.phone.required = !isEvent;
+    ["eventType", "title", "eventGame", "about", "date", "venue", "author", "eventPhone"].forEach((key) => {
+      announcementForm.elements[key].required = isEvent;
+    });
   }
 
   announcementForm.elements.type.addEventListener("change", syncAnnouncementType);
+  syncAnnouncementType();
   document.getElementById("newAnnouncement").addEventListener("click", () => {
     resetAnnouncementForm();
     announcementForm.elements.name.focus();
@@ -512,7 +560,22 @@
     event.preventDefault();
     if (!announcementForm.reportValidity()) return;
     const submitButton = announcementForm.querySelector('[type="submit"]');
-    const item = {
+    const isEvent = announcementForm.elements.type.value === "event";
+    const item = isEvent ? {
+      id: editingAnnouncementId,
+      eventType: announcementForm.elements.eventType.value,
+      title: announcementForm.elements.title.value.trim(),
+      game: announcementForm.elements.eventGame.value.trim(),
+      image: announcementForm.elements.image.value.trim(),
+      about: announcementForm.elements.about.value.trim(),
+      date: announcementForm.elements.date.value,
+      venue: announcementForm.elements.venue.value.trim(),
+      fee: announcementForm.elements.fee.value.trim(),
+      author: announcementForm.elements.author.value.trim(),
+      phone: announcementForm.elements.eventPhone.value.trim(),
+      insta: announcementForm.elements.eventInsta.value.trim(),
+      active: announcementForm.elements.active.checked,
+    } : {
       id: editingAnnouncementId,
       type: announcementForm.elements.type.value,
       name: announcementForm.elements.name.value.trim(),
@@ -522,9 +585,10 @@
       insta: announcementForm.elements.insta.value.trim(),
     };
     submitButton.disabled = true;
-    setStatus(announcementStatus, "Elan Google Sheets-ə göndərilir…");
+    setStatus(announcementStatus, isEvent ? "Yarış elanı yadda saxlanılır…" : "Elan Google Sheets-ə göndərilir…");
     try {
-      const result = await api("/api/announcements", { method: "POST", body: JSON.stringify(item) });
+      const endpoint = isEvent ? "/api/announcement-events" : "/api/announcements";
+      const result = await api(endpoint, { method: "POST", body: JSON.stringify(item) });
       await loadAnnouncements();
       resetAnnouncementForm();
       setStatus(announcementStatus, `Elan yadda saxlanıldı${result.announcement?.id ? ` (${result.announcement.id})` : ""}.`, "success");
@@ -535,11 +599,13 @@
     }
   });
   deleteAnnouncementButton.addEventListener("click", async () => {
-    if (!editingAnnouncementId || !window.confirm("Bu elanı Google Sheets-dən silmək istəyirsiniz?")) return;
+    const source = editingAnnouncementSource === "events" ? "saytdan" : "Google Sheets-dən";
+    if (!editingAnnouncementId || !window.confirm(`Bu elanı ${source} silmək istəyirsiniz?`)) return;
     deleteAnnouncementButton.disabled = true;
+    const endpoint = editingAnnouncementSource === "events" ? "/api/announcement-events" : "/api/announcements";
     setStatus(announcementStatus, "Elan silinir…");
     try {
-      await api(`/api/announcements/${encodeURIComponent(editingAnnouncementId)}`, { method: "DELETE" });
+      await api(`${endpoint}/${encodeURIComponent(editingAnnouncementId)}`, { method: "DELETE" });
       await loadAnnouncements();
       resetAnnouncementForm();
       setStatus(announcementStatus, "Elan silindi.", "success");

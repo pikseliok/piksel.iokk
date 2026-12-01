@@ -31,15 +31,15 @@ function packageData(overrides = {}) {
   };
 }
 
-function memoryNotifications(initial = []) {
+function memoryNotifications(initial = [], keyName = "site-notifications") {
   let value = JSON.stringify(initial);
   return {
     async get(key) {
-      assert.equal(key, "site-notifications");
+      assert.equal(key, keyName);
       return value;
     },
     async put(key, next) {
-      assert.equal(key, "site-notifications");
+      assert.equal(key, keyName);
       value = next;
     },
     read() {
@@ -317,6 +317,95 @@ test("proxies admin announcement reads and writes to the existing Google Sheets 
     assert.equal(calls[1].body.name, "Yenilənmiş");
     assert.equal(calls[2].body.action, "delete");
     assert.equal(calls[2].body.id, "old-ad");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("stores event announcements privately and publishes only active events", async () => {
+  const announcements = memoryNotifications([], "site-announcement-events");
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(input);
+    if (url.hostname === "oauth2.googleapis.com") {
+      return Response.json({
+        aud: "public-client-id",
+        iss: "https://accounts.google.com",
+        exp: String(Math.floor(Date.now() / 1000) + 3600),
+        email_verified: "true",
+        email: "admin@example.test",
+      });
+    }
+    throw new Error(`Unexpected request: ${url.hostname}`);
+  };
+  const env = {
+    GOOGLE_CLIENT_ID: "public-client-id",
+    ADMIN_EMAILS: "admin@example.test",
+    ALLOWED_ORIGINS: "https://peaksel.az",
+    NOTIFICATIONS: announcements,
+  };
+  const headers = { Origin: "https://peaksel.az", Authorization: "Bearer test-id-token", "Content-Type": "application/json" };
+  const event = {
+    eventType: "turnir",
+    title: "Payız kuboku",
+    game: "Breyn Rinq",
+    image: "https://images.example.test/kubok.jpg",
+    about: "Komandalar arasında intellektual turnir.",
+    date: "2026-12-20",
+    venue: "Bakı",
+    fee: "20 AZN",
+    author: "Təşkilatçı",
+    phone: "+994501234567",
+    insta: "@peaksel.iok",
+    active: true,
+  };
+  try {
+    const create = await worker.fetch(new Request("https://worker.example/api/announcement-events", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(event),
+    }), env);
+    assert.equal(create.status, 201);
+    const created = (await create.json()).announcement;
+    assert.equal(created.eventType, "turnir");
+    assert.match(created.id, /^event-[0-9a-f-]{36}$/i);
+    assert.equal(created.insta, "peaksel.iok");
+
+    const update = await worker.fetch(new Request("https://worker.example/api/announcement-events", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ...event, id: created.id, title: "Payız kuboku yenilənib" }),
+    }), env);
+    assert.equal(update.status, 201);
+    assert.equal((await update.json()).announcement.id, created.id);
+
+    const draft = await worker.fetch(new Request("https://worker.example/api/announcement-events", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ...event, title: "Qaralama", active: false }),
+    }), env);
+    assert.equal(draft.status, 201);
+
+    const publicResponse = await worker.fetch(new Request("https://worker.example/api/public/announcement-events", {
+      headers: { Origin: "https://peaksel.az" },
+    }), env);
+    assert.equal(publicResponse.status, 200);
+    assert.equal(publicResponse.headers.get("Access-Control-Allow-Origin"), "https://peaksel.az");
+    assert.deepEqual((await publicResponse.json()).announcements.map((item) => item.title), ["Payız kuboku yenilənib"]);
+
+    const invalid = await worker.fetch(new Request("https://worker.example/api/announcement-events", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ...event, date: "2026-02-31" }),
+    }), env);
+    assert.equal(invalid.status, 400);
+
+    const remove = await worker.fetch(new Request(`https://worker.example/api/announcement-events/${created.id}`, {
+      method: "DELETE",
+      headers,
+    }), env);
+    assert.equal(remove.status, 200);
+    assert.equal(announcements.read().some((item) => item.id === created.id), false);
   } finally {
     globalThis.fetch = originalFetch;
   }
