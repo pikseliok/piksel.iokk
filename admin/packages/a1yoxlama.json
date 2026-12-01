@@ -1,0 +1,44 @@
+{
+  "id": "a1yoxlama",
+  "title": "Yoxlama",
+  "type": "breyn",
+  "date": "2026-12-01",
+  "icon": "https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png",
+  "authorName": "Onur Əlizadə",
+  "authorInstagram": "",
+  "sections": [
+    {
+      "name": "I Tur",
+      "groups": [
+        {
+          "name": "Mövzu 1",
+          "author": "",
+          "questions": [
+            {
+              "question": "A!",
+              "answer": "a!",
+              "comment": "a1",
+              "source": "",
+              "criteria": "",
+              "handout": "",
+              "reqImg": "https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png",
+              "extraImage": "",
+              "author": "Əlizadə Onur"
+            },
+            {
+              "question": "A",
+              "answer": "SÜ",
+              "comment": "A",
+              "source": "",
+              "criteria": "",
+              "handout": "",
+              "reqImg": "",
+              "extraImage": "",
+              "author": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3271,3 +3271,6 @@ V("Maykl Cordanın \"Çikaqo Bullz\"dan ayrıldığı mövsümündən bəhs edə
 ],
 }});
 })();
+/* CMS_PACKAGE:a1yoxlama:START */
+window.SUAL_DATA.push({"id":"a1yoxlama","title":"Yoxlama","type":"breyn","date":"2026-12-01","link":"/a1yoxlama","tours":{"1":[{"question":"A!","answer":"a!","comment":"a1","source":"","criteria":"","handout":"","reqImg":"https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png","extraImage":"","author":"Əlizadə Onur"},{"question":"A","answer":"SÜ","comment":"A","source":"","criteria":"","handout":"","reqImg":"","extraImage":"","author":""}]}});
+/* CMS_PACKAGE:a1yoxlama:END */
