@@ -31,8 +31,9 @@ body.dark .profile-box{background:linear-gradient(135deg,rgba(108,162,249,.26),r
 .profile-box .pa-trigger-name{max-width:min(420px,calc(100vw - 150px))}
 @media(max-width:700px){.corner-row{margin-bottom:10px}.profile-box{height:42px}.profile-box .pa-avatar{width:34px;height:34px;flex-basis:34px;font-size:14px}.profile-box .pa-trigger-name{font-size:12px}}
 .logo-d{display:none}body.dark .logo-l{display:none}body.dark .logo-d{display:block}
+.page-title{text-align:center;color:var(--accent);font-size:clamp(22px,3.6vw,34px);line-height:1.1;font-weight:800;letter-spacing:-1px;margin:6px 0 16px;transition:color .6s ease}
 /* əlaqə kartları */
-.contact-grid{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.contact-grid{margin-top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .contact-card{position:relative;min-width:0;overflow:hidden;border-radius:28px;padding:22px 24px;min-height:112px;background:var(--c1);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:14px;transition:transform .35s cubic-bezier(.18,.8,.22,1)}
 .contact-card.full{grid-column:1/-1}
 .contact-card>*{position:relative;z-index:1}
@@ -119,6 +120,7 @@ html.need-consent .consent-bar{display:block;animation:consentIn 1s var(--e) 2s 
 <div class=page>
 <div class="frame corner-row" style=--i:0><div class=profile-box id=profileSlot></div></div>
 <main>
+<h1 class="frame page-title" style=--i:0>Bizimlə Əlaqə</h1>
 <section aria-label="Əlaqə yolları" class=contact-grid>
 <a class="frame contact-card" href="https://www.instagram.com/peaksel.az/?action=follow" rel="noopener noreferrer" target=_blank style=--i:1><span aria-hidden=true class=contact-icon><svg viewBox="0 0 48 48"><rect fill=currentColor height=40 width=40 rx=12 x=4 y=4 /><rect fill=none height=24 width=24 rx=7 x=12 y=12 stroke=var(--c1) stroke-width=3.5 /><circle cx=24 cy=24 fill=none r=6 stroke=var(--c1) stroke-width=3.5 /><circle cx=33 cy=15 fill=var(--c1) r=2.2 /></svg></span><div class=contact-text>"Instagram" səhifəmizi<br>izləmək üçün klikləyin</div></a>
 <a class="frame contact-card" href=https://chat.whatsapp.com/CggG0l29Hnu3oeMqI0pVSh rel="noopener noreferrer" target=_blank style=--i:2><span aria-hidden=true class=contact-icon><svg viewBox="0 0 48 48"><path d="M24 3.5A20 20 0 0 0 6.9 33.9L4 44l10.4-2.7A20 20 0 1 0 24 3.5Z" fill=currentColor /><g transform="translate(5 5) scale(.78)"><path d="M17.4 14.3c-.5-1.1-1-1.1-1.5-1.1h-1.3c-.5 0-1.2.2-1.8.9-.6.7-2.3 2.2-2.3 5.4s2.4 6.3 2.7 6.8c.3.4 4.6 7.4 11.4 10.1 5.7 2.3 6.8 1.8 8 1.7 1.2-.1 3.8-1.5 4.3-3 .5-1.5.5-2.8.4-3.1-.2-.3-.6-.5-1.3-.9s-3.8-1.9-4.4-2.1c-.6-.2-1-.3-1.4.4-.4.7-1.7 2.1-2.1 2.6-.4.4-.8.5-1.5.2-.7-.4-2.8-1-5.4-3.3-2-1.8-3.3-4-3.7-4.7-.4-.7 0-1.1.3-1.4.3-.3.7-.8 1-1.2.3-.4.4-.7.7-1.1.2-.5.1-.9 0-1.2-.2-.3-1.4-3.5-2-4.8Z" fill=var(--c1) /></g></svg></span><div class=contact-text>"WhatsApp" qrupumuza<br>qoşulmaq üçün klikləyin</div></a>
@@ -159,16 +161,17 @@ function setTheme(e,t){document.body.classList.toggle("dark",e);try{localStorage
 (function(){var e=null;try{e=localStorage.getItem("piksel-theme")}catch(_){}"dark"===e?setTheme(!0,!1):"light"===e?setTheme(!1,!1):setTheme(!(!window.matchMedia||!matchMedia("(prefers-color-scheme: dark)").matches),!1)})();
 themeToggle.addEventListener("click",()=>setTheme(!document.body.classList.contains("dark"),!0));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
-(function(){var c=document.querySelector(".m");if(!c)return;var t=0,o,A=[],B=0,Q="78,601,114,103,105,122;65,98,98,97,115,111,118,97".split(";").map(function(s){return String.fromCharCode.apply(0,s.split(","))});
+(function(){var c=document.querySelector(".m");if(!c)return;var t=0,o,A=[],B=0,J=0,Q="78,601,114,103,105,122;65,98,98,97,115,111,118,97".split(";").map(function(s){return String.fromCharCode.apply(0,s.split(","))});
 function C(l,y,d,p,n){var e=document.createElement("div"),i=document.createElement("div");e.style.cssText="position:absolute;left:"+l+"px;top:"+y+"px;width:"+d+"px;height:"+d+"px;border-radius:50%;background:var(--fg)";i.style.cssText="position:absolute;top:50%;left:"+p+"px;transform:translate(-50%,-50%);font-weight:800;letter-spacing:-1px;line-height:1;color:var(--c1);font-size:"+d*.3+"px";i.textContent=n;e.append(i);return e}
 function N(l,y,d,a,b){var e=document.createElement("div"),u=document.createElement("span"),v=document.createElement("span");e.style.cssText="position:absolute;left:"+l+"px;top:"+y+"px;width:"+d+"px;text-align:center;white-space:nowrap";u.className="m-name";v.className="m-sur";u.textContent=a;v.textContent=b;e.append(u,v);return e}
-function go(){var W=c.clientWidth,H=c.clientHeight,a=c.querySelector(".m-name"),b=c.querySelector(".m-sur"),h=a.offsetHeight+b.offsetHeight+5,d=Math.max(40,Math.min(W*.54,H-34-h)),g=d*.28,y=(H-d-10-h)/2,x=W/2,L=C(x-g-d/2,y,d,d*.28,22),R=C(x+g-d/2,y,d,d*.72,15),n1=N(x-g-d*.22-d/2,y+d+10,d,a.textContent,b.textContent),n2=N(x+g+d*.22-d/2,y+d+10,d,Q[0],Q[1]);B=1;
+function go(){var W=c.clientWidth,H=c.clientHeight,a=c.querySelector(".m-name"),b=c.querySelector(".m-sur"),h=a.offsetHeight+b.offsetHeight+5,d=Math.max(40,Math.min(W*.54,H-34-h)),g=d*.28,y=(H-d-10-h)/2,x=W/2,L=C(x-g-d/2,y,d,d*.28,22),R=C(x+g-d/2,y,d,d*.72,15),n1=N(x-g-d*.22-d/2,y+d+10,d,a.textContent,b.textContent),n2=N(x+g+d*.22-d/2,y+d+10,d,Q[0],Q[1]);B=J=1;
 A=[].slice.call(c.children).map(function(e){return e.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.6)"}],{duration:500,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"})});
 o=document.createElement("div");o.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:2";o.append(L,R,n1,n2);c.append(o);
 [[L,-1],[R,1]].forEach(function(p){p[0].animate([{opacity:0,transform:"translateX("+p[1]*W*.5+"px) scale(.3) rotate("+p[1]*60+"deg)"},{opacity:1,transform:"none"}],{duration:1100,easing:"cubic-bezier(.18,.8,.24,1)",fill:"both"})});
 [n1,n2].forEach(function(e){e.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:700,delay:500,easing:"cubic-bezier(.18,.8,.24,1)",fill:"both"})})}
 function off(){B=0;A.forEach(function(a){a.reverse()});[].forEach.call(o.children,function(e){e.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.3)"}],{duration:450,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"})});setTimeout(function(){o.remove();A.forEach(function(a){a.cancel()})},520)}
-c.addEventListener("pointerdown",function(e){if(!e.isPrimary||e.button>0)return;if(B)return off();clearTimeout(t);t=setTimeout(go,7e3)});
+c.addEventListener("pointerdown",function(e){if(!e.isPrimary||e.button>0)return;if(B)return off();J=0;clearTimeout(t);t=setTimeout(go,7e3)});
+c.style.cursor="pointer";c.addEventListener("click",function(){J||window.open("https://www.instagram.com/onurelzh","_blank","noopener")});
 ["pointerup","pointercancel","pointerleave"].forEach(function(v){c.addEventListener(v,function(){clearTimeout(t)})})})();
 /* idarə heyəti ekrana çıxanda başlayır */
 (function(){var b=document.getElementById("board");if(!("IntersectionObserver"in window))return b.classList.add("go");var io=new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting&&(b.classList.add("go"),io.disconnect())})},{threshold:.12});io.observe(b)})();
