@@ -13,7 +13,7 @@
   var trigger, triggerName, triggerAvatar, menu, dialog, dialogTitle, statusNode, googleButton;
   var signInPanel, accountPanel, profilePanel, statsPanel, profileNameInput;
   var profileInitial, profileDisplayName, profileEmail, resultList;
-  var saveProfileButton, browserNotificationToggle;
+  var saveProfileButton;
 
   // Statistika: hər oyun üçün ayrı blok
   var statsValues = {};
@@ -33,57 +33,6 @@
   function initialOf(name) {
     var first = Array.from(String(name || "").trim())[0];
     return first ? first.toLocaleUpperCase("az") : "π";
-  }
-
-  function notificationPreferenceKey() {
-    return state.profile ? "piksel-browser-notifications-v1:" + state.profile.id : "";
-  }
-
-  function browserNotificationsEnabled() {
-    var key = notificationPreferenceKey();
-    if (!key) return false;
-    try { return localStorage.getItem(key) === "1"; } catch (error) {
-      console.error("Bildiriş seçimini oxumaq mümkün olmadı.", error);
-      return false;
-    }
-  }
-
-  async function setBrowserNotificationsEnabled(enabled) {
-    if (!state.profile) return;
-    if (enabled) {
-      if (!("Notification" in window)) {
-        browserNotificationToggle.checked = false;
-        setStatus("Bu brauzer bildirişləri dəstəkləmir.", true);
-        return;
-      }
-      var permission = Notification.permission;
-      if (permission === "default") {
-        try {
-          permission = await Notification.requestPermission();
-        } catch (error) {
-          browserNotificationToggle.checked = false;
-          setStatus(error.message || "Brauzer bildiriş icazəsi alınmadı.", true);
-          return;
-        }
-      }
-      if (permission !== "granted") {
-        browserNotificationToggle.checked = false;
-        setStatus(permission === "denied"
-          ? "Brauzer icazəsi bağlıdır. Bildirişlərə brauzer ayarlarından icazə verin."
-          : "Bildiriş icazəsi alınmadı.", true);
-        return;
-      }
-    }
-    try {
-      localStorage.setItem(notificationPreferenceKey(), enabled ? "1" : "0");
-    } catch (error) {
-      browserNotificationToggle.checked = !enabled;
-      setStatus("Bildiriş seçimini saxlamaq mümkün olmadı.", true);
-      console.error("Bildiriş seçimini saxlamaq mümkün olmadı.", error);
-      return;
-    }
-    setStatus(enabled ? "Brauzer bildirişləri aktiv edildi." : "Brauzer bildirişləri deaktiv edildi.");
-    window.dispatchEvent(new CustomEvent("piksel:browser-notifications", { detail: { enabled: enabled } }));
   }
 
   function setStatus(message, isError) {
@@ -322,7 +271,6 @@
       renderResults();
       renderStats();
       syncNameInputs();
-      if (browserNotificationToggle) browserNotificationToggle.checked = browserNotificationsEnabled();
     }
   }
 
@@ -571,7 +519,6 @@
       ".pa-profile-initial{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid var(--pa-frame-color);border-radius:50%;background:var(--pa-surface);color:var(--pa-dialog-fg);font-size:20px;font-weight:700}.pa-profile-name{display:block;font-size:15px}.pa-profile-email{display:block;max-width:100%;overflow-wrap:anywhere;font-size:12px;font-weight:500;opacity:.9}",
       ".pa-label{display:block;margin:12px 0 6px;font-size:12px;font-weight:600}.pa-input{width:100%;min-height:42px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--pa-dialog-fg) 28%,transparent);border-radius:13px;background:var(--pa-surface);color:var(--pa-dialog-fg);font:inherit;outline:none}.pa-input:focus{border-color:var(--accent,#001E6F);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#001E6F) 16%,transparent)}",
       ".pa-actions{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0 18px}.pa-primary,.pa-secondary,.pa-signout,.pa-remove{border:1px solid color-mix(in srgb,var(--pa-dialog-fg) 24%,transparent);border-radius:999px;padding:9px 14px;background:var(--pa-dialog-bg);color:var(--pa-dialog-fg);font:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer;transition:transform .18s ease,filter .18s ease}.pa-primary:hover,.pa-secondary:hover,.pa-signout:hover,.pa-remove:hover{transform:translateY(-1px);filter:brightness(1.06)}.pa-secondary,.pa-remove{background:transparent;color:var(--pa-dialog-fg)}.pa-primary:disabled,.pa-secondary:disabled{opacity:.55;cursor:wait;transform:none}",
-      ".pa-notification-setting{display:flex;align-items:center;gap:10px;margin:12px 0;padding:13px;border:1px solid var(--pa-frame-color);border-radius:15px;background:var(--pa-surface);font-size:clamp(11px,calc(var(--ct,25px)*.52),13px);font-weight:600;cursor:pointer}.pa-notification-setting input{width:18px;height:18px;accent-color:var(--accent,#00269C)}",
       ".pa-subtitle{margin:18px 0 9px;font-size:14px;font-weight:700}.pa-list{display:grid;gap:10px;max-height:40vh;overflow:auto;padding:1px}.pa-item{min-width:0;padding:13px;border:1px solid color-mix(in srgb,var(--pa-dialog-fg) 16%,transparent);border-radius:17px;background:var(--pa-surface)}.pa-item p{margin:5px 0;overflow-wrap:anywhere}.pa-meta,.pa-empty{opacity:.9;font-size:12px;font-weight:500}.pa-empty{padding:8px 2px}.pa-answer{opacity:.92}.pa-score{font-weight:600}.pa-remove{margin-top:7px;font-size:11px}",
       ".pa-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:19px}.pa-stat{padding:14px;border:1px solid var(--pa-frame-color);border-radius:17px;background:var(--pa-surface)}.pa-stat strong{display:block;font-size:23px;line-height:1.2}.pa-stat span{font-size:12px;font-weight:500;opacity:.9}",
       ".pa-status{min-height:22px;margin:12px 2px 0;font-size:13px;opacity:1}.pa-error{display:inline-block;max-width:100%;padding:6px 10px;border-radius:8px;background:#8f172d;color:#fff!important;opacity:1}.pa-signout{margin-top:14px}.pa-menu button:focus-visible,.pa-trigger:focus-visible,.pa-dialog button:focus-visible{outline:2px solid currentColor;outline-offset:2px}",
@@ -701,14 +648,6 @@
     var profileActions = element("div", "pa-actions");
     profileActions.appendChild(saveProfileButton);
     profilePanel.appendChild(profileActions);
-    var notificationLabel = element("label", "pa-notification-setting", "Brauzer bildirişlərini aktiv et");
-    browserNotificationToggle = element("input");
-    browserNotificationToggle.type = "checkbox";
-    browserNotificationToggle.addEventListener("change", function () {
-      setBrowserNotificationsEnabled(browserNotificationToggle.checked);
-    });
-    notificationLabel.prepend(browserNotificationToggle);
-    profilePanel.appendChild(notificationLabel);
     var signOut = element("button", "pa-signout", "Hesabdan çıx");
     signOut.type = "button";
     signOut.addEventListener("click", signOutUser);

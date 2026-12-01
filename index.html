@@ -319,7 +319,7 @@ body.settled{--t0:0s}
 /* profil pəncərəsi solda, profil düyməsinin altında açılır */
 #profileLayer{justify-content:flex-start}
 #profileLayer .notice-panel{transform-origin:top left}
-.notice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--fg) 28%,transparent)}.notice-heading h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.4px}.notice-close{width:34px;height:34px;border:1px solid currentColor;border-radius:50%;color:inherit;background:transparent;font-size:20px;line-height:1}
+.notice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--fg) 28%,transparent)}.notice-heading h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.4px}.notice-heading-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.notice-permission,.notice-close{width:34px;height:34px;border:1px solid currentColor;border-radius:50%;color:inherit;background:transparent;display:grid;place-items:center;cursor:pointer}.notice-permission{background:var(--notice-surface);transition:transform .2s ease,background .2s ease}.notice-permission:hover{transform:translateY(-1px)}.notice-permission svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.notice-permission .permission-slash{opacity:1;transition:opacity .2s ease}.notice-permission.is-enabled .permission-slash{opacity:0}.notice-permission:focus-visible,.notice-close:focus-visible{outline:2px solid currentColor!important;outline-offset:3px}.notice-permission-status{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--notice-surface);font-size:13px;font-weight:500;line-height:1.45}
 .notice-items{display:grid;gap:10px}.notice-empty{padding:18px 12px;border-radius:16px;background:rgba(255,255,255,.12);text-align:center;line-height:1.5}
 .notice-card{padding:14px;border:1px solid rgba(255,255,255,.2);border-radius:17px;background:rgba(255,255,255,.1)}.notice-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.notice-card h3{margin:0;font-size:15px;line-height:1.35}.notice-kind{flex:0 0 auto;padding:4px 8px;border-radius:20px;background:rgba(255,255,255,.16);font-size:10px;font-weight:700}.notice-date{margin:0 0 8px;font-size:11px;font-weight:500;opacity:.9}.notice-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;font-weight:500}
 .notice-load-error{padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-size:13px;line-height:1.5;font-weight:500}
@@ -405,26 +405,276 @@ body.dark .notice-panel{color:var(--fg);background:var(--c1)}
 
 <div class="notice-layer" id="notificationLayer" hidden>
   <section class="notice-panel" role="dialog" aria-modal="true" aria-labelledby="notificationHeading">
-    <div class="notice-heading"><h2 id="notificationHeading">Bildirişlər</h2><button class="notice-close" id="notificationClose" type="button" aria-label="Bağla">×</button></div>
+    <div class="notice-heading"><h2 id="notificationHeading">Bildirişlər</h2><div class="notice-heading-actions"><button class="notice-permission" id="notificationPermissionButton" type="button" aria-label="Brauzer bildirişlərini aktiv et" aria-pressed="false" title="Brauzer bildirişlərini aktiv et"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path><path class="permission-slash" d="m4 4 16 16"></path></svg></button><button class="notice-close" id="notificationClose" type="button" aria-label="Bağla">×</button></div></div>
+    <p class="notice-permission-status" id="notificationPermissionStatus" role="status" aria-live="polite" hidden></p>
     <div class="notice-items" id="notificationItems" aria-live="polite"><p class="notice-empty">Bildirişlər yüklənir…</p></div>
   </section>
 </div>
 <script>
 (function(){
   var endpoint="https://peaksel-admin-publisher.pikseliok.workers.dev/api/public/notifications";
-  var button=document.getElementById("notificationButton"),layer=document.getElementById("notificationLayer"),close=document.getElementById("notificationClose"),items=document.getElementById("notificationItems"),badge=document.getElementById("notificationCount"),timer;
-  if(!button||!layer||!items)return;
-  var notifications=[],seenKey="piksel-notifications-seen-at",kindNames={elan:"Elan",turnir:"Turnir",yenilik:"Yenilik",umumi:"Ümumi"},browserCheckAt=Date.now(),loaded=false;
-  function dateValue(value){var d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("az-AZ",{dateStyle:"medium"}).format(d)}
-  function readAt(){try{return Number(localStorage.getItem(seenKey)||0)}catch(e){return 0}}
-  function updateBadge(){var unread=notifications.some(function(n){return new Date(n.updatedAt||n.createdAt).getTime()>readAt()});badge.textContent="";badge.classList.remove("has-count");badge.hidden=!unread}
-  function browserEnabled(){var profile=window.PikselAccount&&window.PikselAccount.getProfile&&window.PikselAccount.getProfile();if(!profile||!profile.id)return false;try{return localStorage.getItem("piksel-browser-notifications-v1:"+profile.id)==="1"}catch(e){return false}}
-  function render(){var seen=readAt();items.replaceChildren();if(!notifications.length){var empty=document.createElement("p");empty.className="notice-empty";empty.textContent="Hazırda aktiv bildiriş yoxdur.";items.append(empty);return}notifications.forEach(function(n){var card=document.createElement("article");card.className="notice-card";if(new Date(n.updatedAt||n.createdAt).getTime()>seen)card.classList.add("is-unread");var top=document.createElement("div");top.className="notice-card-top";var title=document.createElement("h3");title.textContent=n.title;var kind=document.createElement("span");kind.className="notice-kind";kind.textContent=kindNames[n.type]||"Bildiriş";top.append(title,kind);var content=document.createElement("div");content.className="notice-card-content";if(n.image){var image=document.createElement("img");image.className="notice-card-image";image.src=n.image;image.alt="";image.loading="lazy";image.draggable=false;content.append(image)}var copy=document.createElement("div");copy.className="notice-card-copy";var date=document.createElement("p");date.className="notice-date";date.textContent=dateValue(n.updatedAt||n.createdAt);var body=document.createElement("p");body.className="notice-body";body.textContent=n.body;copy.append(date,body);content.append(copy);card.append(top,content);items.append(card)})}
-  function showBrowserNotification(n){if(!browserEnabled()||!("Notification"in window)||Notification.permission!=="granted")return;var notification=new Notification(n.title,{body:n.body,icon:n.image||"/favicon.ico",tag:n.id});notification.onclick=function(){window.focus();notification.close()}}
-  function load(){return fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"}).then(function(response){if(!response.ok)throw new Error("Bildirişləri yükləmək mümkün olmadı.");return response.json()}).then(function(data){var incoming=Array.isArray(data.notifications)?data.notifications:[];if(loaded){incoming.forEach(function(n){var timestamp=new Date(n.updatedAt||n.createdAt).getTime();if(timestamp>browserCheckAt)showBrowserNotification(n)})}notifications=incoming;browserCheckAt=Date.now();loaded=true;if(layer.classList.contains("is-open")){try{localStorage.setItem(seenKey,String(Date.now()))}catch(e){}}render();updateBadge()}).catch(function(){if(!loaded){var error=document.createElement("p");error.className="notice-load-error";error.textContent="Bildirişləri yükləmək mümkün olmadı. Bir az sonra yenidən yoxlayın.";items.replaceChildren(error)}})}
-  function open(){clearTimeout(timer);layer.hidden=false;layer.offsetWidth;layer.classList.add("is-open");button.setAttribute("aria-expanded","true");try{localStorage.setItem(seenKey,String(Date.now()))}catch(e){}render();updateBadge()}
-  function shut(){layer.classList.remove("is-open");button.setAttribute("aria-expanded","false");timer=setTimeout(function(){layer.hidden=true},500)}
-  button.addEventListener("click",function(){button.classList.remove("ring");void button.offsetWidth;button.classList.add("ring");setTimeout(function(){button.classList.remove("ring")},850);layer.classList.contains("is-open")?shut():open()});close.addEventListener("click",shut);layer.addEventListener("click",function(event){if(event.target===layer)shut()});document.addEventListener("keydown",function(event){if(event.key==="Escape"&&layer.classList.contains("is-open"))shut()});load();window.setInterval(load,60000);
+  var button=document.getElementById("notificationButton");
+  var layer=document.getElementById("notificationLayer");
+  var close=document.getElementById("notificationClose");
+  var permissionButton=document.getElementById("notificationPermissionButton");
+  var permissionStatus=document.getElementById("notificationPermissionStatus");
+  var items=document.getElementById("notificationItems");
+  var badge=document.getElementById("notificationCount");
+  var timer;
+  if(!button||!layer||!close||!permissionButton||!permissionStatus||!items||!badge)return;
+
+  var notifications=[];
+  var seenKey="piksel-notifications-seen-at";
+  var browserPreferenceKey="piksel-browser-notifications-v1";
+  var kindNames={elan:"Elan",turnir:"Turnir",yenilik:"Yenilik",umumi:"Ümumi"};
+  var browserCheckAt=Date.now();
+  var loaded=false;
+  var browserNotificationsOptedIn=readBrowserPreference();
+
+  function dateValue(value){
+    var date=new Date(value);
+    return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("az-AZ",{dateStyle:"medium"}).format(date);
+  }
+
+  function readAt(){
+    try{return Number(localStorage.getItem(seenKey)||0)}
+    catch(error){console.error("Bildirişlərin oxunma vaxtını oxumaq mümkün olmadı.",error);return 0}
+  }
+
+  function showPermissionStatus(message){
+    permissionStatus.textContent=message||"";
+    permissionStatus.hidden=!message;
+  }
+
+  function readBrowserPreference(){
+    try{
+      var saved=localStorage.getItem(browserPreferenceKey);
+      if(saved!==null)return saved==="1";
+      var profile=window.PikselAccount&&window.PikselAccount.getProfile&&window.PikselAccount.getProfile();
+      if(profile&&profile.id&&localStorage.getItem("piksel-browser-notifications-v1:"+profile.id)==="1"){
+        localStorage.setItem(browserPreferenceKey,"1");
+        return true;
+      }
+    }catch(error){
+      console.error("Brauzer bildiriş seçimini oxumaq mümkün olmadı.",error);
+      showPermissionStatus("Brauzer bildiriş seçimini oxumaq mümkün olmadı.");
+    }
+    return false;
+  }
+
+  function browserEnabled(){
+    if(!("Notification"in window)||Notification.permission!=="granted")return false;
+    if(!browserNotificationsOptedIn)browserNotificationsOptedIn=readBrowserPreference();
+    return browserNotificationsOptedIn;
+  }
+
+  function syncPermissionButton(){
+    var enabled=browserEnabled();
+    var label=enabled?"Brauzer bildirişlərini söndür":"Brauzer bildirişlərini aktiv et";
+    permissionButton.classList.toggle("is-enabled",enabled);
+    permissionButton.setAttribute("aria-pressed",String(enabled));
+    permissionButton.setAttribute("aria-label",label);
+    permissionButton.title=label;
+  }
+
+  function saveBrowserPreference(enabled){
+    try{
+      localStorage.setItem(browserPreferenceKey,enabled?"1":"0");
+      browserNotificationsOptedIn=enabled;
+      return true;
+    }catch(error){
+      console.error("Brauzer bildiriş seçimini saxlamaq mümkün olmadı.",error);
+      showPermissionStatus("Bildiriş seçimini bu brauzerdə saxlamaq mümkün olmadı.");
+      return false;
+    }
+  }
+
+  function updateBadge(){
+    var unread=notifications.some(function(notification){
+      return new Date(notification.updatedAt||notification.createdAt).getTime()>readAt();
+    });
+    badge.textContent="";
+    badge.classList.remove("has-count");
+    badge.hidden=!unread;
+  }
+
+  function render(){
+    var seen=readAt();
+    items.replaceChildren();
+    if(!notifications.length){
+      var empty=document.createElement("p");
+      empty.className="notice-empty";
+      empty.textContent="Hazırda aktiv bildiriş yoxdur.";
+      items.append(empty);
+      return;
+    }
+    notifications.forEach(function(notification){
+      var card=document.createElement("article");
+      card.className="notice-card";
+      if(new Date(notification.updatedAt||notification.createdAt).getTime()>seen)card.classList.add("is-unread");
+      var top=document.createElement("div");
+      top.className="notice-card-top";
+      var title=document.createElement("h3");
+      title.textContent=notification.title;
+      var kind=document.createElement("span");
+      kind.className="notice-kind";
+      kind.textContent=kindNames[notification.type]||"Bildiriş";
+      top.append(title,kind);
+      var content=document.createElement("div");
+      content.className="notice-card-content";
+      if(notification.image){
+        var image=document.createElement("img");
+        image.className="notice-card-image";
+        image.src=notification.image;
+        image.alt="";
+        image.loading="lazy";
+        image.draggable=false;
+        content.append(image);
+      }
+      var copy=document.createElement("div");
+      copy.className="notice-card-copy";
+      var date=document.createElement("p");
+      date.className="notice-date";
+      date.textContent=dateValue(notification.updatedAt||notification.createdAt);
+      var body=document.createElement("p");
+      body.className="notice-body";
+      body.textContent=notification.body;
+      copy.append(date,body);
+      content.append(copy);
+      card.append(top,content);
+      items.append(card);
+    });
+  }
+
+  function showBrowserNotification(notification){
+    if(!browserEnabled())return;
+    try{
+      var browserNotification=new Notification(notification.title,{
+        body:notification.body,
+        icon:notification.image||"/favicon.ico",
+        tag:notification.id
+      });
+      browserNotification.onclick=function(){
+        window.focus();
+        browserNotification.close();
+      };
+    }catch(error){
+      console.error("Brauzer bildirişini göstərmək mümkün olmadı.",error);
+      showPermissionStatus("Yeni bildirişi göstərmək mümkün olmadı.");
+    }
+  }
+
+  async function toggleBrowserNotifications(){
+    showPermissionStatus("");
+    if(!("Notification"in window)){
+      showPermissionStatus("Bu brauzer bildirişləri dəstəkləmir.");
+      return;
+    }
+    if(!window.isSecureContext){
+      showPermissionStatus("Brauzer bildirişlərinə icazə yalnız təhlükəsiz HTTPS bağlantısında mümkündür.");
+      return;
+    }
+    if(browserEnabled()){
+      if(saveBrowserPreference(false)){
+        syncPermissionButton();
+        showPermissionStatus("Brauzer bildirişləri söndürüldü.");
+      }
+      return;
+    }
+    var permission=Notification.permission;
+    if(permission==="default"){
+      try{
+        permission=await Notification.requestPermission();
+      }catch(error){
+        console.error("Brauzer bildiriş icazəsi alınmadı.",error);
+        showPermissionStatus(error.message||"Brauzer bildiriş icazəsi alınmadı.");
+        return;
+      }
+    }
+    if(permission!=="granted"){
+      showPermissionStatus(permission==="denied"
+        ?"İcazə brauzer ayarlarında bağlıdır. Peaksel.az üçün bildirişləri oradan aktiv edin."
+        :"Bildiriş icazəsi verilmədi.");
+      syncPermissionButton();
+      return;
+    }
+    if(saveBrowserPreference(true)){
+      syncPermissionButton();
+      showPermissionStatus("Peaksel.az üçün bildirişlər aktivdir. Yeni bildirişlər bu brauzerdə görünəcək.");
+    }
+  }
+
+  function load(){
+    return fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"})
+      .then(function(response){
+        if(!response.ok)throw new Error("Bildirişləri yükləmək mümkün olmadı.");
+        return response.json();
+      })
+      .then(function(data){
+        var incoming=Array.isArray(data.notifications)?data.notifications:[];
+        if(loaded){
+          incoming.forEach(function(notification){
+            var timestamp=new Date(notification.updatedAt||notification.createdAt).getTime();
+            if(timestamp>browserCheckAt)showBrowserNotification(notification);
+          });
+        }
+        notifications=incoming;
+        browserCheckAt=Date.now();
+        loaded=true;
+        if(layer.classList.contains("is-open")){
+          try{localStorage.setItem(seenKey,String(Date.now()))}
+          catch(error){console.error("Bildirişlərin oxunma vaxtını saxlamaq mümkün olmadı.",error)}
+        }
+        syncPermissionButton();
+        render();
+        updateBadge();
+      })
+      .catch(function(error){
+        console.error("Bildirişləri yükləmək mümkün olmadı.",error);
+        if(!loaded){
+          var message=document.createElement("p");
+          message.className="notice-load-error";
+          message.textContent="Bildirişləri yükləmək mümkün olmadı. Bir az sonra yenidən yoxlayın.";
+          items.replaceChildren(message);
+        }
+      });
+  }
+
+  function open(){
+    clearTimeout(timer);
+    layer.hidden=false;
+    layer.offsetWidth;
+    layer.classList.add("is-open");
+    button.setAttribute("aria-expanded","true");
+    try{localStorage.setItem(seenKey,String(Date.now()))}
+    catch(error){console.error("Bildirişlərin oxunma vaxtını saxlamaq mümkün olmadı.",error)}
+    syncPermissionButton();
+    render();
+    updateBadge();
+  }
+
+  function shut(){
+    layer.classList.remove("is-open");
+    button.setAttribute("aria-expanded","false");
+    timer=setTimeout(function(){layer.hidden=true},500);
+  }
+
+  button.addEventListener("click",function(){
+    button.classList.remove("ring");
+    void button.offsetWidth;
+    button.classList.add("ring");
+    setTimeout(function(){button.classList.remove("ring")},850);
+    layer.classList.contains("is-open")?shut():open();
+  });
+  permissionButton.addEventListener("click",toggleBrowserNotifications);
+  close.addEventListener("click",shut);
+  layer.addEventListener("click",function(event){if(event.target===layer)shut()});
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"&&layer.classList.contains("is-open"))shut();
+  });
+  syncPermissionButton();
+  load();
+  window.setInterval(load,60000);
 })();
 </script>
 
