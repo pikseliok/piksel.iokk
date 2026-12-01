@@ -599,6 +599,11 @@
       ".pa-stat strong{font-size:calc(var(--ct,25px)*.95)}",
       ".pa-primary,.pa-secondary,.pa-signout,.pa-remove{font-size:calc(var(--ct,25px)*.52)}",
       ".pa-trigger{font-size:calc(var(--ct,25px)*.6)}",
+            // Açılan pəncərələr: navbar kimi çox blur, səhifənin qalanı blursuz, yazı sayt rəngində
+      ".pa-menu{-webkit-backdrop-filter:blur(48px) saturate(1.5);backdrop-filter:blur(48px) saturate(1.5)}",
+      ".pa-dialog{--pa-dialog-fg:var(--accent,#00269C);-webkit-backdrop-filter:blur(56px) saturate(1.5);backdrop-filter:blur(56px) saturate(1.5)}",
+      "html.dark .pa-dialog,body.dark .pa-dialog{--pa-dialog-fg:#6ca2f9}",
+      ".pa-dialog::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}",
       "@media(prefers-reduced-motion:reduce){.pa-trigger-name[data-typing=true]::after,.pa-menu:not([hidden]),.pa-menu button,.pa-menu.pa-closing,.pa-dialog[open],.pa-dialog[open] .pa-panel:not([hidden]),.pa-dialog[open] .pa-section:not([hidden]),.pa-dialog::backdrop{animation:none!important}}"
     ].join("");
     document.head.appendChild(style);
