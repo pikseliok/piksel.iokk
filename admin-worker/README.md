@@ -9,13 +9,33 @@ Only packages created through this CMS appear in its management list. Existing
 legacy package pages are left unchanged and are not yet editable from this
 panel; importing them is a separate migration.
 
+Packages created here use the same `/paket.css` design as the existing package
+pages. Only Xəmsə and Fərdi Oyun packages render topic navigation. A package
+creator name is required for new packages; the Instagram handle is optional and
+is rendered as a `/username` link.
+
+## Notifications and announcements
+
+Notifications are stored in `notifications.json` in the repository. An optional
+HTTPS image URL is rendered beside the message. Browser notifications require
+the user's profile setting and browser permission; while the site is open, the
+homepage checks for new notifications once per minute.
+
+The announcements editor proxies the existing Google Apps Script endpoint used
+by `elanlar.html`; it does not create another data store. The existing script
+supports adding and deleting player/team ads. Editing one creates its updated
+replacement in the same Sheet and then removes the old row. The Apps Script
+project itself is external to this repository.
+
 ## Required configuration
 
 1. Create a Google OAuth Web client. Add the deployed site origin
    (`https://peaksel.az` and, if used, `https://www.peaksel.az`) to its
    authorized JavaScript origins.
-2. Set `GOOGLE_CLIENT_ID` in `wrangler.jsonc` and the same public client ID in
-   `admin/config.js`.
+2. Set `GOOGLE_CLIENT_ID` in the Worker and the same public client ID in
+   `admin/config.js`. If the admin login uses more than one Google OAuth
+   client, add the other client IDs as a comma-separated `GOOGLE_CLIENT_IDS`
+   Worker variable. Every account must still be listed in `ADMIN_EMAILS`.
 3. Configure the GitHub OAuth-less fine-grained personal access token with
    read/write access to repository contents for `pikseliok/piksel.iokk`.
 4. Install Wrangler locally, then from this directory run:
@@ -40,8 +60,9 @@ retry. A package slug may not overwrite a pre-existing non-CMS HTML page.
 ## Package format
 
 Packages use `sections -> groups -> questions`. Xəmsə groups represent topics;
-each topic must have an author and exactly five questions. Other formats may
-use optional group/question authors. Rich text is supported in question,
+each topic must have an author and exactly five questions. Fərdi Oyun groups
+also represent topics. NHN and Breyn Rinq groups are question blocks, not
+topics. Other formats may use optional group/question authors. Rich text is supported in question,
 answer, comment, source, and acceptance-criteria fields; the generated viewer
 sanitizes markup before displaying it.
 

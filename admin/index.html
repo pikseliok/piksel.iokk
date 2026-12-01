@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#b8d5ff">
   <title>πksel - Admin paneli</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+  <script src="/theme-boot.js"></script>
   <link rel="stylesheet" href="/admin/admin.css">
   <script src="/admin/config.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -29,8 +34,9 @@
 
     <section id="cmsPanel" hidden>
       <nav class="section-tabs" aria-label="Admin bölmələri">
-        <button id="packagesTab" class="section-tab is-active" type="button" aria-selected="true">Suallar paketləri</button>
         <button id="notificationsTab" class="section-tab" type="button" aria-selected="false">Bildirişlər</button>
+        <button id="packagesTab" class="section-tab is-active" type="button" aria-selected="true">Paketlər</button>
+        <button id="announcementsTab" class="section-tab" type="button" aria-selected="false">Elanlar</button>
       </nav>
 
       <section id="packagesPanel">
@@ -63,9 +69,11 @@
                 <label class="field"><span>Format</span><select name="type" required><option value="nhn">Nə? Harada? Nə Zaman?</option><option value="breyn">Breyn Rinq</option><option value="xemse">Xəmsə</option><option value="ferdi">Fərdi Oyun</option></select></label>
                 <label class="field"><span>Tarix</span><input name="date" type="date" required></label>
                 <label class="field field-wide"><span>Şəkil linki (istəyə görə)</span><input name="icon" type="text" placeholder="https://... və ya /images/..."></label>
+                <label class="field"><span>Paketi əlavə edən</span><input name="authorName" maxlength="120" required></label>
+                <label class="field"><span>Instagram</span><input name="authorInstagram" maxlength="40" placeholder="/username"></label>
               </div>
               <div class="content-heading">
-                <div><h3>Sual məzmunu</h3><p class="muted">Xəmsə formatında hər mövzuda dəqiq 5 sual və müəllif tələb olunur.</p></div>
+                <div><h3>Sual məzmunu</h3><p class="muted" id="packageTypeHint"></p></div>
                 <button id="addSection" class="button button-secondary" type="button">+ Tur/bölmə</button>
               </div>
               <div id="sections"></div>
@@ -95,12 +103,44 @@
               <div class="form-grid">
                 <label class="field field-wide"><span>Başlıq</span><input name="title" maxlength="200" required></label>
                 <label class="field field-wide"><span>Mətn</span><textarea name="body" maxlength="4000" rows="5" required></textarea></label>
+                <label class="field field-wide"><span>Şəkil linki (istəyə görə)</span><input name="image" type="text" placeholder="https://... və ya /images/..."></label>
                 <label class="field"><span>Növ</span><select name="type" required><option value="elan">Elan</option><option value="turnir">Turnir</option><option value="yenilik">Yenilik</option><option value="umumi">Ümumi</option></select></label>
                 <label class="field check-field"><input name="active" type="checkbox" checked><span>Aktiv et və saytda yayımla</span></label>
               </div>
               <div class="form-actions">
                 <button class="button button-primary" type="submit">Bildirişi yadda saxla</button>
                 <button id="resetNotification" class="button button-quiet" type="button">Təmizlə</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="announcementsPanel" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">Mövcud Google Sheets</p><h1>Elanlar</h1><p class="muted">Dəyişikliklər mövcud elan sisteminə ötürülür.</p></div>
+          <button id="newAnnouncement" class="button button-primary" type="button">+ Yeni elan</button>
+        </div>
+        <p id="announcementsStatus" class="status" role="status"></p>
+        <div class="workspace">
+          <aside class="panel package-list">
+            <h2>Elan siyahısı</h2>
+            <div id="announcementList"></div>
+          </aside>
+          <section class="panel editor">
+            <div class="editor-heading"><div><p class="eyebrow">Elan redaktoru</p><h2 id="announcementEditorTitle">Yeni elan</h2></div><button id="deleteAnnouncement" class="button button-danger" type="button" hidden>Sil</button></div>
+            <form id="announcementForm">
+              <div class="form-grid">
+                <label class="field"><span>Elan növü</span><select name="type" required><option value="komanda">Komanda axtarır</option><option value="oyuncu">Oyunçu axtarır</option></select></label>
+                <label class="field"><span>Ad və soyad / komanda kapitanı</span><input name="name" maxlength="160" required></label>
+                <label class="field" id="announcementTeamField"><span>Komanda</span><input name="team" maxlength="160"></label>
+                <label class="field"><span>Oyun</span><input name="game" maxlength="200" required></label>
+                <label class="field"><span>Əlaqə nömrəsi</span><input name="phone" maxlength="40" required></label>
+                <label class="field"><span>Instagram</span><input name="insta" maxlength="40"></label>
+              </div>
+              <div class="form-actions">
+                <button class="button button-primary" type="submit">Google Sheets-də yadda saxla</button>
+                <button id="resetAnnouncement" class="button button-quiet" type="button">Təmizlə</button>
               </div>
             </form>
           </section>

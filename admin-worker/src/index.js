@@ -1,5 +1,7 @@
 const API = "https://api.github.com";
 const TOKEN_INFO = "https://oauth2.googleapis.com/tokeninfo";
+const ANNOUNCEMENTS_API = "https://script.google.com/macros/s/AKfycbwN4XLEMdN1bTnOfpqVR-Nh-ILpkhAo08Bi6bbm21jwJB75XrNW3geEivf9ASJPusDv9Q/exec";
+const ANNOUNCEMENTS_ADMIN_DEVICE = "00000000-0000-4000-8000-000000000001";
 const MAX_BODY_BYTES = 900_000;
 const MAX_QUESTIONS = 500;
 const PACKAGE_ROOT = "admin/packages/";
@@ -74,14 +76,15 @@ async function authenticate(request, env) {
 
   const expiry = Number(claims.exp);
   const verified = claims.email_verified === true || claims.email_verified === "true";
-  if (
-    claims.aud !== env.GOOGLE_CLIENT_ID ||
-    !["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
-    !Number.isFinite(expiry) ||
-    expiry <= Math.floor(Date.now() / 1000) ||
-    !verified ||
-    typeof claims.email !== "string"
-  ) {
+  const clientIds = [env.GOOGLE_CLIENT_ID, ...String(env.GOOGLE_CLIENT_IDS || "").split(",")]
+    .map((clientId) => String(clientId || "").trim())
+    .filter(Boolean);
+  if (!clientIds.includes(claims.aud)) {
+    throw new HttpError(401, "Google API uyğun deyil: admin panelindəki Client ID Worker konfiqurasiyasındakı ID-lərdən biri olmalıdır.");
+  }
+  if (!["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
+      !Number.isFinite(expiry) || expiry <= Math.floor(Date.now() / 1000) ||
+      !verified || typeof claims.email !== "string") {
     throw new HttpError(401, "Google hesabının doğrulanması uğursuz oldu.");
   }
 
@@ -313,7 +316,14 @@ export function validatePackage(input) {
     return { name, groups };
   });
 
-  return { id, title, type, date, icon, sections };
+  const authorName = safeText(input.authorName, "Paket müəllifi", 120);
+  const authorInstagram = safeText(input.authorInstagram, "Instagram istifadəçi adı", 40)
+    .replace(/^\/+/, "")
+    .replace(/^@/, "");
+  if (authorInstagram && !/^[A-Za-z0-9._]{1,30}$/.test(authorInstagram)) {
+    throw new HttpError(400, "Instagram istifadəçi adı düzgün deyil.");
+  }
+  return { id, title, type, date, icon, authorName, authorInstagram, sections };
 }
 
 export function toCatalog(packages) {
@@ -507,10 +517,11 @@ function validateNotification(input, previous) {
   if (!/^notification-[a-z0-9-]{5,90}$/.test(id)) throw new HttpError(400, "Bildiriş ID-si düzgün deyil.");
   const title = safeText(input.title, "Başlıq", 200, true);
   const body = safeText(input.body, "Mətn", 4_000, true);
+  const image = safeImageUrl(safeText(input.image, "Şəkil linki", 2_000));
   const type = safeText(input.type, "Növ", 20, true);
   if (!["elan", "turnir", "yenilik", "umumi"].includes(type)) throw new HttpError(400, "Bildiriş növü tanınmadı.");
   if (typeof input.active !== "boolean") throw new HttpError(400, "Bildirişin aktiv/deaktiv statusu seçilməlidir.");
-  return { id, title, body, type, active: input.active, createdAt: previous?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+  return { id, title, body, image, type, active: input.active, createdAt: previous?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
 }
 async function saveNotification(env, input) {
   const snapshot = await getRepositoryTree(env); const notifications = await readNotifications(env, snapshot);
@@ -525,6 +536,81 @@ async function removeNotification(env, id) {
   if (!notifications.some((item) => item.id === id)) throw new HttpError(404, "Belə bildiriş tapılmadı.");
   const next = notifications.filter((item) => item.id !== id);
   return commitFiles(env, snapshot, [{ path: NOTIFICATIONS_PATH, content: `${JSON.stringify(next, null, 2)}\n` }], "Delete site notification via admin CMS");
+}
+
+async function requestAnnouncements(method, payload) {
+  let result;
+  try {
+    const url = new URL(ANNOUNCEMENTS_API);
+    const options = method === "GET"
+      ? { method: "GET" }
+      : {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, dev: ANNOUNCEMENTS_ADMIN_DEVICE }),
+        };
+    if (method === "GET") url.searchParams.set("dev", ANNOUNCEMENTS_ADMIN_DEVICE);
+    result = await fetch(url, options);
+  } catch {
+    throw new HttpError(502, "Google Sheets elan sisteminə qoşulmaq mümkün olmadı.");
+  }
+  if (!result.ok) throw new HttpError(502, `Google Sheets sorğusu uğursuz oldu (${result.status}).`);
+  let data;
+  try {
+    data = JSON.parse(await result.text());
+  } catch {
+    throw new HttpError(502, "Google Sheets-dən etibarsız cavab alındı.");
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data) || (method !== "GET" && data.ok !== true)) {
+    throw new HttpError(502, data?.error || "Google Sheets əməliyyatı tamamlanmadı.");
+  }
+  return data;
+}
+
+function validateAnnouncement(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new HttpError(400, "Elan məlumatları düzgün formatda deyil.");
+  }
+  const type = safeText(input.type, "Elan növü", 20, true);
+  if (!["komanda", "oyuncu"].includes(type)) throw new HttpError(400, "Elan növü tanınmadı.");
+  const name = safeText(input.name, "Ad", 160, true);
+  const team = safeText(input.team, "Komanda", 160);
+  const game = safeText(input.game, "Oyun", 200, true);
+  const phone = safeText(input.phone, "Əlaqə nömrəsi", 40, true);
+  const insta = safeText(input.insta, "Instagram", 40).replace(/^\/+/, "").replace(/^@/, "");
+  if (type === "oyuncu" && !team) throw new HttpError(400, "Oyunçu elanında komanda adı qeyd edilməlidir.");
+  if (insta && !/^[A-Za-z0-9._]{1,30}$/.test(insta)) throw new HttpError(400, "Instagram istifadəçi adı düzgün deyil.");
+  return { type, name, team, game, phone, insta };
+}
+
+async function readAnnouncements() {
+  const data = await requestAnnouncements("GET");
+  if (data.ads === undefined) return [];
+  if (!Array.isArray(data.ads)) throw new HttpError(502, "Google Sheets elan siyahısının formatı düzgün deyil.");
+  return data.ads;
+}
+
+async function saveAnnouncement(input) {
+  const announcement = validateAnnouncement(input);
+  const previousId = safeText(input.id, "Elan ID-si", 100);
+  const created = await requestAnnouncements("POST", { action: "add", ...announcement });
+  if (previousId) {
+    try {
+      await requestAnnouncements("POST", { action: "delete", id: previousId });
+    } catch (error) {
+      if (error instanceof HttpError) {
+        throw new HttpError(502, `Yeni elan əlavə edildi (${created.id || "ID məlum deyil"}), lakin əvvəlki elan silinmədi: ${error.message}`);
+      }
+      throw error;
+    }
+  }
+  return created;
+}
+
+async function removeAnnouncement(id) {
+  const announcementId = safeText(id, "Elan ID-si", 100, true);
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(announcementId)) throw new HttpError(400, "Elan ID-si düzgün deyil.");
+  return requestAnnouncements("POST", { action: "delete", id: announcementId });
 }
 async function parseRequestBody(request) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
@@ -560,6 +646,18 @@ async function route(request, env) {
   if (request.method === "GET" && url.pathname === "/api/notifications") {
     const snapshot = await getRepositoryTree(env); const notifications = await readNotifications(env, snapshot);
     return response({ notifications: notifications.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }, 200);
+  }
+  if (request.method === "GET" && url.pathname === "/api/announcements") {
+    return response({ announcements: await readAnnouncements() }, 200);
+  }
+  if (request.method === "POST" && url.pathname === "/api/announcements") {
+    const result = await saveAnnouncement(await parseRequestBody(request));
+    return response({ ok: true, announcement: result }, 201);
+  }
+  const deleteAnnouncementMatch = /^\/api\/announcements\/([A-Za-z0-9_-]{1,100})$/.exec(url.pathname);
+  if (request.method === "DELETE" && deleteAnnouncementMatch) {
+    const result = await removeAnnouncement(deleteAnnouncementMatch[1]);
+    return response({ ok: true, result }, 200);
   }
   if (request.method === "POST" && url.pathname === "/api/notifications") {
     const result = await saveNotification(env, await parseRequestBody(request));

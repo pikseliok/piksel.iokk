@@ -34,7 +34,16 @@ function packageData(overrides = {}) {
 test("validates and normalizes a standard package", () => {
   const pkg = validatePackage(packageData());
   assert.equal(pkg.id, "numune-paketi");
+  assert.equal(pkg.authorName, "");
+  assert.equal(pkg.authorInstagram, "");
   assert.equal(pkg.sections[0].groups[0].questions[0].author, "A. Müəllif");
+});
+
+test("normalizes the optional package creator Instagram handle", () => {
+  const pkg = validatePackage(packageData({ authorName: "Paket müəllifi", authorInstagram: "/@peaksel.iok" }));
+  assert.equal(pkg.authorName, "Paket müəllifi");
+  assert.equal(pkg.authorInstagram, "peaksel.iok");
+  assert.throws(() => validatePackage(packageData({ authorInstagram: "https://instagram.com/peaksel" })), /Instagram/);
 });
 
 test("rejects malformed slugs and impossible dates", () => {
@@ -115,6 +124,120 @@ test("health endpoint is public and returns service status", async () => {
   const result = await worker.fetch(new Request("https://worker.example/api/health"), {});
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), { ok: true, service: "peaksel-admin-publisher" });
+});
+
+test("allows configured additional Google OAuth audiences without relaxing admin allowlisting", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(input);
+    if (url.hostname === "oauth2.googleapis.com") {
+      return Response.json({
+        aud: "secondary-client-id",
+        iss: "accounts.google.com",
+        exp: String(Math.floor(Date.now() / 1000) + 3600),
+        email_verified: "true",
+        email: "admin@example.test",
+      });
+    }
+    if (url.hostname === "api.github.com" && url.pathname.endsWith("/git/ref/heads/main")) return Response.json({ object: { sha: "head-sha" } });
+    if (url.hostname === "api.github.com" && url.pathname.endsWith("/git/commits/head-sha")) return Response.json({ tree: { sha: "base-tree" } });
+    if (url.hostname === "api.github.com" && url.pathname.endsWith("/git/trees/base-tree")) return Response.json({ truncated: false, tree: [] });
+    throw new Error(`Unexpected request: ${url.hostname}${url.pathname}`);
+  };
+  try {
+    const request = new Request("https://worker.example/api/notifications", {
+      headers: { Authorization: "Bearer token" },
+    });
+    const env = {
+      GOOGLE_CLIENT_ID: "primary-client-id",
+      GOOGLE_CLIENT_IDS: "secondary-client-id",
+      ADMIN_EMAILS: "admin@example.test",
+      GITHUB_TOKEN: "test-token",
+      REPO_OWNER: "owner",
+      REPO_NAME: "repo",
+      REPO_BRANCH: "main",
+    };
+    const result = await worker.fetch(request, env);
+    assert.equal(result.status, 200);
+    assert.deepEqual((await result.json()).notifications, []);
+    const denied = await worker.fetch(request, { ...env, ADMIN_EMAILS: "other@example.test" });
+    assert.equal(denied.status, 403);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects unconfigured OAuth audiences with an explicit compatibility error", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({
+    aud: "unexpected-client-id",
+    iss: "accounts.google.com",
+    exp: String(Math.floor(Date.now() / 1000) + 3600),
+    email_verified: "true",
+    email: "admin@example.test",
+  });
+  try {
+    const result = await worker.fetch(new Request("https://worker.example/api/notifications", {
+      headers: { Authorization: "Bearer token" },
+    }), {
+      GOOGLE_CLIENT_ID: "primary-client-id",
+      ADMIN_EMAILS: "admin@example.test",
+    });
+    assert.equal(result.status, 401);
+    assert.match((await result.json()).error, /Google API uyğun deyil/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("proxies admin announcement reads and writes to the existing Google Sheets endpoint", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input, options = {}) => {
+    const url = new URL(input);
+    if (url.hostname === "oauth2.googleapis.com") {
+      return Response.json({
+        aud: "public-client-id",
+        iss: "https://accounts.google.com",
+        exp: String(Math.floor(Date.now() / 1000) + 3600),
+        email_verified: "true",
+        email: "admin@example.test",
+      });
+    }
+    if (url.hostname === "script.google.com") {
+      calls.push({ method: options.method || "GET", url, body: options.body ? JSON.parse(options.body) : null });
+      if (options.method === "GET") return Response.json({ contests: [], ads: [{ id: "old-ad", type: "komanda", name: "Komanda", game: "NHN" }] });
+      if (calls.length === 2) return Response.json({ ok: true, id: "new-ad" });
+      return Response.json({ ok: true });
+    }
+    throw new Error(`Unexpected request: ${url.hostname}`);
+  };
+  const env = {
+    GOOGLE_CLIENT_ID: "public-client-id",
+    ADMIN_EMAILS: "admin@example.test",
+    ALLOWED_ORIGINS: "https://peaksel.az",
+  };
+  const headers = { Origin: "https://peaksel.az", Authorization: "Bearer test-id-token" };
+  try {
+    const read = await worker.fetch(new Request("https://worker.example/api/announcements", { headers }), env);
+    assert.equal(read.status, 200);
+    assert.equal((await read.json()).announcements[0].id, "old-ad");
+    assert.equal(calls[0].url.searchParams.get("dev"), "00000000-0000-4000-8000-000000000001");
+
+    const update = await worker.fetch(new Request("https://worker.example/api/announcements", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "old-ad", type: "komanda", name: "Yenilənmiş", game: "NHN", phone: "+994501234567" }),
+    }), env);
+    assert.equal(update.status, 201);
+    assert.equal((await update.json()).announcement.id, "new-ad");
+    assert.equal(calls[1].body.action, "add");
+    assert.equal(calls[1].body.name, "Yenilənmiş");
+    assert.equal(calls[2].body.action, "delete");
+    assert.equal(calls[2].body.id, "old-ad");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("publishes canonical content and all generated surfaces in one GitHub commit", async () => {

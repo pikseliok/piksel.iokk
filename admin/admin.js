@@ -15,6 +15,15 @@
   const notificationStatus = document.getElementById("notificationsStatus");
   const notificationEditorTitle = document.getElementById("notificationEditorTitle");
   const deleteNotificationButton = document.getElementById("deleteNotification");
+  const announcementsPanel = document.getElementById("announcementsPanel");
+  const announcementsTab = document.getElementById("announcementsTab");
+  const announcementList = document.getElementById("announcementList");
+  const announcementForm = document.getElementById("announcementForm");
+  const announcementStatus = document.getElementById("announcementsStatus");
+  const announcementEditorTitle = document.getElementById("announcementEditorTitle");
+  const deleteAnnouncementButton = document.getElementById("deleteAnnouncement");
+  const announcementTeamField = document.getElementById("announcementTeamField");
+  const packageTypeHint = document.getElementById("packageTypeHint");
   const sectionsElement = document.getElementById("sections");
   const form = document.getElementById("packageForm");
   const editorTitle = document.getElementById("editorTitle");
@@ -26,6 +35,8 @@
   let packages = [];
   let notifications = [];
   let editingNotificationId = "";
+  let announcements = [];
+  let editingAnnouncementId = "";
   let editingId = "";
   let draft = createDraft();
 
@@ -48,6 +59,8 @@
       type: "nhn",
       date: new Date().toISOString().slice(0, 10),
       icon: "",
+      authorName: "",
+      authorInstagram: "",
       sections: [{ name: "1-ci tur", groups: [{ name: "Sual bloku", author: "", questions: [emptyQuestion()] }] }],
     };
   }
@@ -106,6 +119,11 @@
 
   function renderSections() {
     sectionsElement.replaceChildren();
+    packageTypeHint.textContent = draft.type === "xemse"
+      ? "Xəmsə paketində hər mövzuda dəqiq 5 sual və müəllif tələb olunur."
+      : draft.type === "ferdi"
+        ? "Fərdi Oyun paketində mövzuları ayrıca əlavə edin."
+        : "Bu paket formatında mövzu bölməsi yoxdur.";
     draft.sections.forEach((section, sectionIndex) => {
       const sectionCard = document.createElement("div");
       sectionCard.className = "section-card";
@@ -127,11 +145,12 @@
         groupCard.className = "group-card";
         const groupHeading = document.createElement("div");
         groupHeading.className = "card-heading";
+        const topicMode = draft.type === "xemse" || draft.type === "ferdi";
         const groupLabel = document.createElement("strong");
-        groupLabel.textContent = `Mövzu ${groupIndex + 1}`;
+        groupLabel.textContent = topicMode ? `Mövzu ${groupIndex + 1}` : `Sual bloku ${groupIndex + 1}`;
         groupHeading.append(groupLabel);
         if (section.groups.length > 1) {
-          groupHeading.append(actionButton("Mövzunu sil", () => {
+          groupHeading.append(actionButton(topicMode ? "Mövzunu sil" : "Sual blokunu sil", () => {
             section.groups.splice(groupIndex, 1);
             renderSections();
           }, true));
@@ -139,8 +158,8 @@
         groupCard.append(groupHeading);
         const groupFields = document.createElement("div");
         groupFields.className = "form-grid";
-        groupFields.append(field("Mövzunun adı", group.name, (value) => { group.name = value; }));
-        groupFields.append(field(draft.type === "xemse" ? "Müəllif (vacibdir)" : "Müəllif (istəyə görə)", group.author, (value) => { group.author = value; }, false, draft.type === "xemse"));
+        if (topicMode) groupFields.append(field("Mövzunun adı", group.name, (value) => { group.name = value; }, false, true));
+        groupFields.append(field(topicMode && draft.type === "xemse" ? "Müəllif (vacibdir)" : "Müəllif (istəyə görə)", group.author, (value) => { group.author = value; }, false, topicMode && draft.type === "xemse"));
         groupCard.append(groupFields);
 
         group.questions.forEach((question, questionIndex) => {
@@ -186,7 +205,7 @@
 
       const sectionActions = document.createElement("div");
       sectionActions.className = "inline-actions";
-      sectionActions.append(actionButton("+ Mövzu/sual bloku", () => {
+      sectionActions.append(actionButton(draft.type === "xemse" || draft.type === "ferdi" ? "+ Mövzu" : "+ Sual bloku", () => {
         section.groups.push({ name: "", author: "", questions: [emptyQuestion()] });
         renderSections();
       }));
@@ -204,6 +223,8 @@
       type: String(values.get("type") || "nhn"),
       date: String(values.get("date") || ""),
       icon: String(values.get("icon") || "").trim(),
+      authorName: String(values.get("authorName") || "").trim(),
+      authorInstagram: String(values.get("authorInstagram") || "").trim(),
     };
   }
 
@@ -216,6 +237,9 @@
     form.elements.type.value = pkg.type;
     form.elements.date.value = pkg.date;
     form.elements.icon.value = pkg.icon || "";
+    form.elements.authorName.value = pkg.authorName || "";
+    form.elements.authorInstagram.value = pkg.authorInstagram || "";
+    form.elements.authorName.required = false;
     editorTitle.textContent = "Paketi redaktə et";
     deleteButton.hidden = false;
     renderSections();
@@ -230,6 +254,9 @@
     form.elements.id.readOnly = false;
     form.elements.type.value = "nhn";
     form.elements.date.value = draft.date;
+    form.elements.authorName.value = "";
+    form.elements.authorName.required = true;
+    form.elements.authorInstagram.value = "";
     editorTitle.textContent = "Yeni paket";
     deleteButton.hidden = true;
     renderSections();
@@ -278,6 +305,7 @@
       resetForm();
       showPanel(cmsPanel);
       signOutButton.hidden = false;
+      loadAnnouncements().catch((error) => setStatus(announcementStatus, error.message, "error"));
     } catch (error) {
       token = "";
       setStatus(loginStatus, error.message, "error");
@@ -286,7 +314,14 @@
 
   form.addEventListener("input", syncDraftFromForm);
   form.elements.type.addEventListener("change", () => {
+    const previousTopicMode = draft.type === "xemse" || draft.type === "ferdi";
     syncDraftFromForm();
+    const nextTopicMode = draft.type === "xemse" || draft.type === "ferdi";
+    if (previousTopicMode !== nextTopicMode) {
+      draft.sections.forEach((section) => section.groups.forEach((group) => {
+        if (group.name === "Sual bloku" || !group.name) group.name = nextTopicMode ? "" : "Sual bloku";
+      }));
+    }
     renderSections();
   });
   form.addEventListener("submit", async (event) => {
@@ -334,22 +369,28 @@
   signOutButton.addEventListener("click", async () => {
     token = "";
     packages = [];
+    announcements = [];
     signOutButton.hidden = true;
     window.google?.accounts?.id?.disableAutoSelect();
     await hidePanel(cmsPanel);
     renderPackageList();
+    renderAnnouncements();
     setStatus(loginStatus, "Hesabdan çıxış edildi.");
     showPanel(loginPanel);
   });
 
   function setAdminTab(name) {
     const showNotifications = name === "notifications";
-    packagesPanel.hidden = showNotifications;
+    const showAnnouncements = name === "announcements";
+    packagesPanel.hidden = showNotifications || showAnnouncements;
     notificationsPanel.hidden = !showNotifications;
-    packagesTab.classList.toggle("is-active", !showNotifications);
+    announcementsPanel.hidden = !showAnnouncements;
+    packagesTab.classList.toggle("is-active", !showNotifications && !showAnnouncements);
     notificationsTab.classList.toggle("is-active", showNotifications);
-    packagesTab.setAttribute("aria-selected", String(!showNotifications));
+    announcementsTab.classList.toggle("is-active", showAnnouncements);
+    packagesTab.setAttribute("aria-selected", String(!showNotifications && !showAnnouncements));
     notificationsTab.setAttribute("aria-selected", String(showNotifications));
+    announcementsTab.setAttribute("aria-selected", String(showAnnouncements));
   }
   function renderNotifications() {
     notificationList.replaceChildren();
@@ -367,7 +408,7 @@
     });
   }
   function fillNotification(item) {
-    editingNotificationId = item.id; notificationForm.elements.title.value = item.title; notificationForm.elements.body.value = item.body; notificationForm.elements.type.value = item.type; notificationForm.elements.active.checked = item.active;
+    editingNotificationId = item.id; notificationForm.elements.title.value = item.title; notificationForm.elements.body.value = item.body; notificationForm.elements.image.value = item.image || ""; notificationForm.elements.type.value = item.type; notificationForm.elements.active.checked = item.active;
     notificationEditorTitle.textContent = "Bildirişi redaktə et"; deleteNotificationButton.hidden = false; renderNotifications(); setStatus(notificationStatus, "");
   }
   function resetNotificationForm() {
@@ -377,13 +418,18 @@
     setStatus(notificationStatus, "Bildirişlər yüklənir…"); const data = await api("/api/notifications"); notifications = Array.isArray(data.notifications) ? data.notifications : []; renderNotifications(); setStatus(notificationStatus, "");
   }
   function createNotificationId() { return `notification-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; }
-  packagesTab.addEventListener("click", () => setAdminTab("packages")); notificationsTab.addEventListener("click", () => setAdminTab("notifications"));
+  packagesTab.addEventListener("click", () => setAdminTab("packages"));
+  notificationsTab.addEventListener("click", () => setAdminTab("notifications"));
+  announcementsTab.addEventListener("click", () => {
+    setAdminTab("announcements");
+    loadAnnouncements().catch((error) => setStatus(announcementStatus, error.message, "error"));
+  });
   document.getElementById("newNotification").addEventListener("click", () => { resetNotificationForm(); setAdminTab("notifications"); notificationForm.elements.title.focus(); });
   document.getElementById("resetNotification").addEventListener("click", resetNotificationForm);
   notificationForm.addEventListener("submit", async (event) => {
     event.preventDefault(); if (!notificationForm.reportValidity()) return;
     const submitButton = notificationForm.querySelector('[type="submit"]');
-    const item = { id: editingNotificationId || createNotificationId(), title: notificationForm.elements.title.value.trim(), body: notificationForm.elements.body.value.trim(), type: notificationForm.elements.type.value, active: notificationForm.elements.active.checked };
+    const item = { id: editingNotificationId || createNotificationId(), title: notificationForm.elements.title.value.trim(), body: notificationForm.elements.body.value.trim(), image: notificationForm.elements.image.value.trim(), type: notificationForm.elements.type.value, active: notificationForm.elements.active.checked };
     submitButton.disabled = true; setStatus(notificationStatus, "Bildiriş GitHub-a göndərilir…");
     try { const result = await api("/api/notifications", { method: "POST", body: JSON.stringify(item) }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, `${item.active ? "Dərc edildi" : "Saxlanıldı"}. Commit: ${result.commit.slice(0, 7)}`, "success"); }
     catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { submitButton.disabled = false; }
@@ -393,6 +439,115 @@
     deleteNotificationButton.disabled = true; setStatus(notificationStatus, "Bildiriş silinir…");
     try { const result = await api(`/api/notifications/${encodeURIComponent(editingNotificationId)}`, { method: "DELETE" }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, `Silindi. Commit: ${result.commit.slice(0, 7)}`, "success"); }
     catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { deleteNotificationButton.disabled = false; }
+  });
+
+  function renderAnnouncements() {
+    announcementList.replaceChildren();
+    if (!announcements.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Google Sheets-də elan tapılmadı.";
+      announcementList.append(empty);
+      return;
+    }
+    announcements.forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "package-item";
+      button.setAttribute("aria-current", item.id === editingAnnouncementId ? "true" : "false");
+      const title = document.createElement("strong");
+      title.textContent = item.name || "Adsız elan";
+      const meta = document.createElement("small");
+      meta.textContent = `${item.type === "oyuncu" ? "Oyunçu axtarır" : "Komanda axtarır"} · ${item.game || ""}`;
+      button.append(title, meta);
+      button.addEventListener("click", () => fillAnnouncement(item));
+      announcementList.append(button);
+    });
+  }
+
+  async function loadAnnouncements() {
+    setStatus(announcementStatus, "Elanlar Google Sheets-dən yüklənir…");
+    const data = await api("/api/announcements");
+    announcements = Array.isArray(data.announcements) ? data.announcements : [];
+    renderAnnouncements();
+    setStatus(announcementStatus, "");
+  }
+
+  function fillAnnouncement(item) {
+    editingAnnouncementId = String(item.id || "");
+    ["type", "name", "team", "game", "phone", "insta"].forEach((key) => {
+      announcementForm.elements[key].value = item[key] || "";
+    });
+    syncAnnouncementType();
+    announcementEditorTitle.textContent = "Elanı redaktə et";
+    deleteAnnouncementButton.hidden = false;
+    renderAnnouncements();
+    setStatus(announcementStatus, "");
+  }
+
+  function resetAnnouncementForm() {
+    editingAnnouncementId = "";
+    announcementForm.reset();
+    announcementForm.elements.type.value = "komanda";
+    syncAnnouncementType();
+    announcementEditorTitle.textContent = "Yeni elan";
+    deleteAnnouncementButton.hidden = true;
+    renderAnnouncements();
+    setStatus(announcementStatus, "");
+  }
+
+  function syncAnnouncementType() {
+    const requiresTeam = announcementForm.elements.type.value === "oyuncu";
+    announcementTeamField.hidden = !requiresTeam;
+    announcementForm.elements.team.required = requiresTeam;
+  }
+
+  announcementForm.elements.type.addEventListener("change", syncAnnouncementType);
+  document.getElementById("newAnnouncement").addEventListener("click", () => {
+    resetAnnouncementForm();
+    announcementForm.elements.name.focus();
+  });
+  document.getElementById("resetAnnouncement").addEventListener("click", resetAnnouncementForm);
+  announcementForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!announcementForm.reportValidity()) return;
+    const submitButton = announcementForm.querySelector('[type="submit"]');
+    const item = {
+      id: editingAnnouncementId,
+      type: announcementForm.elements.type.value,
+      name: announcementForm.elements.name.value.trim(),
+      team: announcementForm.elements.team.value.trim(),
+      game: announcementForm.elements.game.value.trim(),
+      phone: announcementForm.elements.phone.value.trim(),
+      insta: announcementForm.elements.insta.value.trim(),
+    };
+    submitButton.disabled = true;
+    setStatus(announcementStatus, "Elan Google Sheets-ə göndərilir…");
+    try {
+      const result = await api("/api/announcements", { method: "POST", body: JSON.stringify(item) });
+      await loadAnnouncements();
+      resetAnnouncementForm();
+      setStatus(announcementStatus, `Elan yadda saxlanıldı${result.announcement?.id ? ` (${result.announcement.id})` : ""}.`, "success");
+    } catch (error) {
+      setStatus(announcementStatus, error.message, "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+  deleteAnnouncementButton.addEventListener("click", async () => {
+    if (!editingAnnouncementId || !window.confirm("Bu elanı Google Sheets-dən silmək istəyirsiniz?")) return;
+    deleteAnnouncementButton.disabled = true;
+    setStatus(announcementStatus, "Elan silinir…");
+    try {
+      await api(`/api/announcements/${encodeURIComponent(editingAnnouncementId)}`, { method: "DELETE" });
+      await loadAnnouncements();
+      resetAnnouncementForm();
+      setStatus(announcementStatus, "Elan silindi.", "success");
+    } catch (error) {
+      setStatus(announcementStatus, error.message, "error");
+    } finally {
+      deleteAnnouncementButton.disabled = false;
+    }
   });
   showPanel(loginPanel);
   renderSections();
