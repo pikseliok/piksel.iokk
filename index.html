@@ -358,6 +358,10 @@ body.dark .notice-card.is-unread{border-color:rgba(108,162,249,.5);box-shadow:in
 .profile-box .pa-avatar{width:38px;height:38px;flex:0 0 38px;font-size:15px}
 .profile-box .pa-trigger-name{max-width:min(420px,calc(100vw - 150px))}
 @media(max-width:700px){.profile-box{height:42px}.profile-box .pa-avatar{width:34px;height:34px;flex-basis:34px;font-size:14px}.profile-box .pa-trigger-name{font-size:12px}}
+/* Bildiriş pəncərəsi: çərçivə içi çox blurlu, səhifənin qalanı blursuz, yazı sayt rəngində */
+.notice-layer{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.notice-panel{color:var(--accent);-webkit-backdrop-filter:blur(56px) saturate(1.5);backdrop-filter:blur(56px) saturate(1.5)}
+body.dark .notice-panel{color:#6ca2f9}
 </style><script src=/ribbon.js></script>
 <body>
 
