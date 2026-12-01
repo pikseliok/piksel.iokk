@@ -403,7 +403,7 @@
       const title = document.createElement("strong"); title.textContent = item.title;
       const meta = document.createElement("small"); meta.textContent = `${item.type.toUpperCase()} · ${item.active ? "Aktiv" : "Deaktiv"}`; select.append(title, meta); select.addEventListener("click", () => fillNotification(item));
       const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = item.active ? "button button-small button-danger" : "button button-small button-secondary"; toggle.textContent = item.active ? "Deaktiv et" : "Dərc et";
-      toggle.addEventListener("click", async () => { toggle.disabled = true; setStatus(notificationStatus, item.active ? "Bildiriş deaktiv edilir…" : "Bildiriş dərc olunur…"); try { const result = await api("/api/notifications", { method: "POST", body: JSON.stringify({ ...item, active: !item.active }) }); await loadNotifications(); setStatus(notificationStatus, `${item.active ? "Deaktiv edildi" : "Dərc edildi"}. Commit: ${result.commit.slice(0, 7)}`, "success"); } catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { toggle.disabled = false; } });
+      toggle.addEventListener("click", async () => { toggle.disabled = true; setStatus(notificationStatus, item.active ? "Bildiriş deaktiv edilir…" : "Bildiriş dərc olunur…"); try { await api("/api/notifications", { method: "POST", body: JSON.stringify({ ...item, active: !item.active }) }); await loadNotifications(); setStatus(notificationStatus, item.active ? "Bildiriş deaktiv edildi." : "Bildiriş dərc edildi.", "success"); } catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { toggle.disabled = false; } });
       row.append(select, toggle); notificationList.append(row);
     });
   }
@@ -430,14 +430,14 @@
     event.preventDefault(); if (!notificationForm.reportValidity()) return;
     const submitButton = notificationForm.querySelector('[type="submit"]');
     const item = { id: editingNotificationId || createNotificationId(), title: notificationForm.elements.title.value.trim(), body: notificationForm.elements.body.value.trim(), image: notificationForm.elements.image.value.trim(), type: notificationForm.elements.type.value, active: notificationForm.elements.active.checked };
-    submitButton.disabled = true; setStatus(notificationStatus, "Bildiriş GitHub-a göndərilir…");
-    try { const result = await api("/api/notifications", { method: "POST", body: JSON.stringify(item) }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, `${item.active ? "Dərc edildi" : "Saxlanıldı"}. Commit: ${result.commit.slice(0, 7)}`, "success"); }
+    submitButton.disabled = true; setStatus(notificationStatus, "Bildiriş saxlanılır…");
+    try { await api("/api/notifications", { method: "POST", body: JSON.stringify(item) }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, item.active ? "Bildiriş dərc edildi." : "Draft private saxlanıldı.", "success"); }
     catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { submitButton.disabled = false; }
   });
   deleteNotificationButton.addEventListener("click", async () => {
     if (!editingNotificationId || !window.confirm("Bu bildirişi silmək istəyirsiniz?")) return;
     deleteNotificationButton.disabled = true; setStatus(notificationStatus, "Bildiriş silinir…");
-    try { const result = await api(`/api/notifications/${encodeURIComponent(editingNotificationId)}`, { method: "DELETE" }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, `Silindi. Commit: ${result.commit.slice(0, 7)}`, "success"); }
+    try { await api(`/api/notifications/${encodeURIComponent(editingNotificationId)}`, { method: "DELETE" }); await loadNotifications(); resetNotificationForm(); setStatus(notificationStatus, "Bildiriş silindi.", "success"); }
     catch (error) { setStatus(notificationStatus, error.message, "error"); } finally { deleteNotificationButton.disabled = false; }
   });
 

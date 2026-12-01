@@ -16,10 +16,13 @@ is rendered as a `/username` link.
 
 ## Notifications and announcements
 
-Notifications are stored in `notifications.json` in the repository. An optional
-HTTPS image URL is rendered beside the message. Browser notifications require
-the user's profile setting and browser permission; while the site is open, the
-homepage checks for new notifications once per minute.
+Notifications are stored in the private Cloudflare KV namespace bound as
+`NOTIFICATIONS`. The authenticated admin API can read drafts; the public
+notification endpoint returns active notifications only. Notification drafts
+are not committed to the public repository. An optional HTTPS image URL is
+rendered beside the message. Browser notifications require the user's profile
+setting and browser permission; while the site is open, the homepage checks for
+new notifications once per minute.
 
 The announcements editor proxies the existing Google Apps Script endpoint used
 by `elanlar.html`; it does not create another data store. The existing script
@@ -38,19 +41,26 @@ project itself is external to this repository.
    Worker variable. Every account must still be listed in `ADMIN_EMAILS`.
 3. Configure the GitHub OAuth-less fine-grained personal access token with
    read/write access to repository contents for `pikseliok/piksel.iokk`.
-4. Install Wrangler locally, then from this directory run:
+4. Create a Cloudflare KV namespace and add the returned ID to the
+   `NOTIFICATIONS` binding in `wrangler.jsonc`:
+
+   ```powershell
+   npx.cmd wrangler kv namespace create peaksel-admin-notifications
+   ```
+
+5. Install Wrangler locally, then from this directory run:
 
    ```powershell
    npx.cmd wrangler secret put GITHUB_TOKEN
    npx.cmd wrangler secret put ADMIN_EMAILS
-   npx.cmd wrangler deploy
+   npx.cmd wrangler deploy --keep-vars
    ```
 
    Enter the token and comma-separated admin email allowlist only at Wrangler's
    secure prompts. Do not put either value in source files or browser code.
-5. After deployment, set `apiBaseUrl` in `admin/config.js` to the Worker
+6. After deployment, set `apiBaseUrl` in `admin/config.js` to the Worker
    `workers.dev` URL. The Worker allows only the configured site origins.
-6. Publish the repository changes so `/admin/` and its assets are hosted by the
+7. Publish the repository changes so `/admin/` and its assets are hosted by the
    existing static-site deployment.
 
 The Worker uses GitHub's tree/commit APIs and rejects a concurrent branch

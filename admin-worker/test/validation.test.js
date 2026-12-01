@@ -31,6 +31,23 @@ function packageData(overrides = {}) {
   };
 }
 
+function memoryNotifications(initial = []) {
+  let value = JSON.stringify(initial);
+  return {
+    async get(key) {
+      assert.equal(key, "site-notifications");
+      return value;
+    },
+    async put(key, next) {
+      assert.equal(key, "site-notifications");
+      value = next;
+    },
+    read() {
+      return JSON.parse(value);
+    },
+  };
+}
+
 test("validates and normalizes a standard package", () => {
   const pkg = validatePackage(packageData());
   assert.equal(pkg.id, "numune-paketi");
@@ -126,6 +143,70 @@ test("health endpoint is public and returns service status", async () => {
   assert.deepEqual(await result.json(), { ok: true, service: "peaksel-admin-publisher" });
 });
 
+test("keeps notification drafts private while publishing only active notifications", async () => {
+  const notifications = memoryNotifications([
+    { id: "notification-active", title: "Public", body: "Public message", image: "", type: "yenilik", active: true, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" },
+    { id: "notification-draft", title: "Draft", body: "Private message", image: "", type: "umumi", active: false, createdAt: "2026-01-02T00:00:00.000Z", updatedAt: "2026-01-02T00:00:00.000Z" },
+  ]);
+  const env = {
+    GOOGLE_CLIENT_ID: "public-client-id",
+    ADMIN_EMAILS: "admin@example.test",
+    ALLOWED_ORIGINS: "https://peaksel.az",
+    NOTIFICATIONS: notifications,
+  };
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (input) => {
+    const url = new URL(input);
+    requests.push(url.hostname);
+    if (url.hostname === "oauth2.googleapis.com") {
+      return Response.json({
+        aud: "public-client-id",
+        iss: "https://accounts.google.com",
+        exp: String(Math.floor(Date.now() / 1000) + 3600),
+        email_verified: "true",
+        email: "admin@example.test",
+      });
+    }
+    throw new Error(`Unexpected request: ${url.hostname}${url.pathname}`);
+  };
+  try {
+    const publicResponse = await worker.fetch(new Request("https://worker.example/api/public/notifications"), env);
+    assert.equal(publicResponse.status, 200);
+    assert.deepEqual((await publicResponse.json()).notifications.map((item) => item.id), ["notification-active"]);
+
+    const denied = await worker.fetch(new Request("https://worker.example/api/notifications"), env);
+    assert.equal(denied.status, 401);
+
+    const headers = { Origin: "https://peaksel.az", Authorization: "Bearer test-id-token" };
+    const adminRead = await worker.fetch(new Request("https://worker.example/api/notifications", { headers }), env);
+    assert.equal(adminRead.status, 200);
+    assert.deepEqual((await adminRead.json()).notifications.map((item) => item.id), ["notification-draft", "notification-active"]);
+
+    const createDraft = await worker.fetch(new Request("https://worker.example/api/notifications", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "notification-draft-new", title: "New draft", body: "Private message", type: "umumi", active: false }),
+    }), env);
+    assert.equal(createDraft.status, 201);
+    assert.equal((await createDraft.json()).notification.id, "notification-draft-new");
+    assert.equal(notifications.read().length, 3);
+
+    const publicAfterSave = await worker.fetch(new Request("https://worker.example/api/public/notifications"), env);
+    assert.deepEqual((await publicAfterSave.json()).notifications.map((item) => item.id), ["notification-active"]);
+    assert.equal(requests.includes("api.github.com"), false);
+
+    const removeDraft = await worker.fetch(new Request("https://worker.example/api/notifications/notification-draft-new", {
+      method: "DELETE",
+      headers,
+    }), env);
+    assert.equal(removeDraft.status, 200);
+    assert.equal(notifications.read().some((item) => item.id === "notification-draft-new"), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("allows configured additional Google OAuth audiences without relaxing admin allowlisting", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
@@ -156,6 +237,7 @@ test("allows configured additional Google OAuth audiences without relaxing admin
       REPO_OWNER: "owner",
       REPO_NAME: "repo",
       REPO_BRANCH: "main",
+      NOTIFICATIONS: memoryNotifications(),
     };
     const result = await worker.fetch(request, env);
     assert.equal(result.status, 200);

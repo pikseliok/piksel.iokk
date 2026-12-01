@@ -5,6 +5,9 @@
   "compatibility_date": "2025-01-01",
   "workers_dev": true,
   "keep_vars": true,
+  "kv_namespaces": [
+    { "binding": "NOTIFICATIONS", "id": "4e81bf54b62c4df493170d461d58c42f" }
+  ],
   "vars": {
     "REPO_OWNER": "pikseliok",
     "REPO_NAME": "piksel.iokk",
