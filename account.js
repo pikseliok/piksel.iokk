@@ -10,7 +10,7 @@
   var dialogCloseTimer = null;
   var queue = window.PikselAccountQueue = window.PikselAccountQueue || [];
   var activeView = "signin";
-  var trigger, triggerName, triggerAvatar, menu, dialog, dialogTitle, statusNode, googleButton;
+  var trigger, triggerName, triggerAvatar, menu, dialog, dialogTitle, statusNode, googleButton, signInIntro;
   var signInPanel, accountPanel, profilePanel, statsPanel, profileNameInput;
   var profileInitial, profileDisplayName, profileEmail, resultList;
   var saveProfileButton;
@@ -190,6 +190,12 @@
     if (!dialog.open) dialog.showModal();
   }
 
+  function notifyAccountChange() {
+    window.dispatchEvent(new CustomEvent("piksel:account-change", {
+      detail: { profile: state.profile }
+    }));
+  }
+
   function closeDialog() {
     if (!dialog || !dialog.open || dialog.classList.contains("pa-closing")) return;
     if (reducedMotionRequested()) {
@@ -213,7 +219,7 @@
     profilePanel.hidden = view !== "profile";
     statsPanel.hidden = view !== "stats";
     dialogTitle.textContent = {
-      signin: "Google hesabı ilə giriş",
+      signin: "Google ilə qeydiyyat və ya giriş",
       profile: "Profil",
       stats: "Statistika"
     }[view] || "πksel hesabı";
@@ -310,6 +316,7 @@
       await refreshAccount();
       showView("profile");
       setStatus("Giriş uğurla tamamlandı.");
+      notifyAccountChange();
     } catch (error) {
       setStatus(error.message, true);
     }
@@ -385,6 +392,21 @@
       setStatus(error.message, true);
       return false;
     }
+  }
+
+  async function getSavedGames() {
+    if (!state.session) throw new Error("Yadda saxlanmış oyunları görmək üçün hesaba daxil olun.");
+    var data = await api("/account/" + encodeURIComponent(state.session.uid) + "/games");
+    return data.games;
+  }
+
+  async function saveSavedGame(game) {
+    if (!state.session) throw new Error("Oyunu yadda saxlamaq üçün hesaba daxil olun.");
+    var data = await api("/account/" + encodeURIComponent(state.session.uid) + "/games", {
+      method: game && game.id ? "PUT" : "POST",
+      body: game
+    });
+    return data.game;
   }
 
   function saveGameResult(result) {
@@ -616,7 +638,8 @@
     head.appendChild(close);
     var body = element("div", "pa-body");
     signInPanel = element("section", "pa-panel");
-    signInPanel.appendChild(element("p", "pa-intro", "Oyun nəticələrini yadda saxlayın, oyunlara isə adınızı avtomatik əlavə edin."));
+    signInIntro = element("p", "pa-intro", "Google hesabınızla daxil olun və ya hesab yaradın.");
+    signInPanel.appendChild(signInIntro);
     googleButton = element("div", "pa-google-button");
     signInPanel.appendChild(googleButton);
 
@@ -704,20 +727,37 @@
     state.results = [];
     storeSession();
     syncPanels();
+    notifyAccountChange();
     setStatus("Hesabdan çıxıldı.");
   }
 
   function init() {
+    if (window.PikselAccount &&
+        typeof window.PikselAccount.getSavedGames === "function" &&
+        typeof window.PikselAccount.saveSavedGame === "function") return;
     buildUi();
     state.session = readSession();
     state.profile = state.session && state.session.profile ? state.session.profile : null;
     syncPanels();
+    window.PikselAccount = {
+      saveResult: saveResult,
+      getProfile: function () { return state.profile; },
+      getSavedGames: getSavedGames,
+      saveSavedGame: saveSavedGame,
+      openSignIn: function (message) {
+        signInIntro.textContent = message || "Google hesabınızla daxil olun və ya hesab yaradın.";
+        showView("signin");
+      },
+      closeDialog: closeDialog
+    };
+    window.dispatchEvent(new CustomEvent("piksel:account-ready"));
     if (state.session) {
-      refreshAccount().catch(function (error) {
+      refreshAccount().then(notifyAccountChange).catch(function (error) {
         state.session = null;
         state.profile = null;
         storeSession();
         syncPanels();
+        notifyAccountChange();
         setStatus(error.message, true);
       });
     }
@@ -730,10 +770,6 @@
         delete input.dataset.pikselAutofilled;
       }
     });
-    window.PikselAccount = {
-      saveResult: saveResult,
-      getProfile: function () { return state.profile; }
-    };
     while (queue.length) saveGameResult(queue.shift());
     trackGameResults();
     window.addEventListener("piksel:game-result", function (event) {

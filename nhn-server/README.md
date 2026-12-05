@@ -1,6 +1,6 @@
 # Hesab API-si
 
-Hesab API-si Google Identity Services ilə giriş edir; profil, favori suallar, şəxsi sual paketləri və səsli oyun nəticələri `Account` Durable Object-lərində saxlanılır. Şəxsi paketlər yalnız onları yaradan hesabda görünür.
+Hesab API-si Google Identity Services ilə giriş edir; profil, favori suallar, şəxsi sual paketləri, 61! oyunları və səsli oyun nəticələri `Account` Durable Object-lərində saxlanılır. 61! oyunları və şəxsi paketlər yalnız onları yaradan hesabda görünür.
 
 ## Google OAuth konfiqurasiyası
 

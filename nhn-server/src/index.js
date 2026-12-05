@@ -54,15 +54,15 @@ function accountCors(req) {
   };
 }
 
-async function accountBody(req) {
+async function accountBody(req, maxBytes = 32_000) {
   const length = Number(req.headers.get('Content-Length') || 0);
-  if (length > 32_000) throw new AccountError(413, 'Sorğu çox böyükdür.');
+  if (length > maxBytes) throw new AccountError(413, 'Sorğu çox böyükdür.');
   let value;
   try { value = await req.json(); } catch { throw new AccountError(400, 'Sorğu JSON formatında deyil.'); }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new AccountError(400, 'Sorğunun məlumat formatı etibarlı deyil.');
   }
-  if (JSON.stringify(value).length > 32_000) throw new AccountError(413, 'Sorğu çox böyükdür.');
+  if (JSON.stringify(value).length > maxBytes) throw new AccountError(413, 'Sorğu çox böyükdür.');
   return value;
 }
 
@@ -137,7 +137,7 @@ async function handleAccountRequest(req, env, url) {
       return withCors(result);
     }
 
-    const match = /^\/account\/([0-9]{5,30})(?:\/(favorites|results|session|profile|packages))?$/.exec(url.pathname);
+    const match = /^\/account\/([0-9]{5,30})(?:\/(favorites|results|session|profile|packages|games))?$/.exec(url.pathname);
     if (!match) return withCors(accountJson({ error: 'API endpoint tapılmadı.' }, 404));
     if (!['GET', 'PUT', 'POST', 'DELETE'].includes(req.method)) {
       return withCors(accountJson({ error: 'HTTP metodu dəstəklənmir.' }, 405));
@@ -148,7 +148,9 @@ async function handleAccountRequest(req, env, url) {
     const tokenMatch = /^Bearer\s+([A-Za-z0-9-]{36})$/i.exec(authorization);
     if (!tokenMatch) return withCors(accountJson({ error: 'Hesaba daxil olun.' }, 401));
     const account = env.ACCOUNTS.get(env.ACCOUNTS.idFromName(uid));
-    const body = ['PUT', 'POST'].includes(req.method) ? await accountBody(req) : null;
+    const body = ['PUT', 'POST'].includes(req.method)
+      ? await accountBody(req, resource === 'games' ? 128_000 : 32_000)
+      : null;
     const accountPath = resource ? `/${resource}` : '/';
     const response = await account.fetch(`https://account${accountPath}`, {
       method: req.method,
@@ -471,6 +473,71 @@ export class Account {
       }, ...packages];
       await this.storage.put('packages', packages);
       return accountJson({ packages });
+    }
+    if (url.pathname === '/games' && req.method === 'GET') {
+      return accountJson({ games: await this.storage.get('games') || [] });
+    }
+    if (url.pathname === '/games' && ['POST', 'PUT'].includes(req.method)) {
+      const body = await req.json();
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return accountJson({ error: 'Oyun paketi məlumatı etibarlı deyil.' }, 400);
+      }
+      const title = typeof body.title === 'string' ? body.title.trim() : '';
+      if (!title || title.length > 40) {
+        return accountJson({ error: 'Oyun adı 1-40 simvol arasında olmalıdır.' }, 400);
+      }
+      if (!Array.isArray(body.categories) || body.categories.length !== 5 ||
+          body.categories.some(category => typeof category !== 'string' || category.length > 30)) {
+        return accountJson({ error: 'Oyun paketi 5 etibarlı kateqoriya tələb edir.' }, 400);
+      }
+      if (!Array.isArray(body.questions) || body.questions.length > 25) {
+        return accountJson({ error: 'Oyun paketi ən çox 25 sual saxlaya bilər.' }, 400);
+      }
+      const questions = [];
+      const slots = new Set();
+      for (const question of body.questions) {
+        if (!question || typeof question !== 'object' ||
+            !Number.isInteger(question.categoryIndex) || question.categoryIndex < 0 || question.categoryIndex > 4 ||
+            ![100, 200, 300, 400, 500].includes(question.value) ||
+            typeof question.question !== 'string' || !question.question.trim() || question.question.length > 2000 ||
+            typeof question.answer !== 'string' || !question.answer.trim() || question.answer.length > 2000) {
+          return accountJson({ error: 'Sual və cavab məlumatları etibarlı deyil.' }, 400);
+        }
+        const key = `${question.categoryIndex}:${question.value}`;
+        if (slots.has(key)) return accountJson({ error: 'Eyni xanada birdən çox sual ola bilməz.' }, 400);
+        slots.add(key);
+        questions.push({
+          categoryIndex: question.categoryIndex,
+          value: question.value,
+          question: question.question.trim(),
+          answer: question.answer.trim()
+        });
+      }
+      let games = await this.storage.get('games') || [];
+      const now = Date.now();
+      let game;
+      if (req.method === 'POST') {
+        if (games.length >= 50) return accountJson({ error: 'Yadda saxlanmış oyun limiti (50) dolub.' }, 409);
+        game = {
+          id: crypto.randomUUID(),
+          title,
+          categories: body.categories,
+          questions,
+          createdAt: now,
+          updatedAt: now
+        };
+        games = [game, ...games];
+      } else {
+        if (typeof body.id !== 'string' || !/^[A-Za-z0-9-]{1,80}$/.test(body.id)) {
+          return accountJson({ error: 'Oyun paketi identifikatoru etibarlı deyil.' }, 400);
+        }
+        const index = games.findIndex(item => item.id === body.id);
+        if (index < 0) return accountJson({ error: 'Yadda saxlanmış oyun tapılmadı.' }, 404);
+        game = { ...games[index], title, categories: body.categories, questions, updatedAt: now };
+        games[index] = game;
+      }
+      await this.storage.put('games', games);
+      return accountJson({ game });
     }
     if (url.pathname === '/results' && req.method === 'POST') {
       const body = await req.json();

@@ -221,3 +221,71 @@ test("creates private packages from selected favorites and enforces limits", asy
   });
   assert.equal(overLimit.status, 409);
 });
+
+test("saves, edits, and lists private 61 games", async () => {
+  const first = await authenticatedAccount();
+  const second = await authenticatedAccount();
+  const game = {
+    title: "Mənim 61 oyunum",
+    categories: ["Tarix", "Elm", "", "", ""],
+    questions: [{ categoryIndex: 0, value: 100, question: "Sual?", answer: "Cavab" }]
+  };
+
+  const created = await first.request("/games", "POST", game);
+  assert.equal(created.status, 200);
+  const saved = (await created.json()).game;
+  assert.equal(saved.title, game.title);
+  assert.ok(saved.id);
+  assert.equal(saved.questions[0].answer, "Cavab");
+
+  const updated = await first.request("/games", "PUT", {
+    ...saved,
+    title: "Yenilənmiş oyun",
+    questions: [{ ...saved.questions[0], answer: "Yeni cavab" }]
+  });
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).game.questions[0].answer, "Yeni cavab");
+
+  const listed = await first.request("/games");
+  assert.equal((await listed.json()).games[0].title, "Yenilənmiş oyun");
+  assert.deepEqual((await (await second.request("/games")).json()).games, []);
+
+  const invalid = await first.request("/games", "POST", {
+    ...game,
+    questions: [{ ...game.questions[0], categoryIndex: 6 }]
+  });
+  assert.equal(invalid.status, 400);
+});
+
+test("accepts a full 61 question board through the account API size limit", async () => {
+  const accounts = accountNamespace();
+  const account = accounts.get();
+  const login = await account.fetch("https://account/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: "12345678901", name: "Player" })
+  });
+  const { token } = await login.json();
+  const game = {
+    title: "Tam lövhə",
+    categories: ["A", "B", "C", "D", "E"],
+    questions: Array.from({ length: 25 }, (_, index) => ({
+      categoryIndex: Math.floor(index / 5),
+      value: (index % 5 + 1) * 100,
+      question: "S".repeat(1500),
+      answer: "C".repeat(1500)
+    }))
+  };
+  assert.ok(JSON.stringify(game).length > 32_000);
+  const response = await worker.fetch(new Request("https://worker.test/account/12345678901/games", {
+    method: "POST",
+    headers: {
+      Origin: "https://peaksel.az",
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(game)
+  }), { ACCOUNTS: accounts });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).game.questions.length, 25);
+});
