@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="az"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b8d5ff">
-<title>61! - πksel</title>
+<title>πksel - 61!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +130,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add(
 /* ekranlar */
 async function go(id){const cur=document.querySelector('.screen.active');if(cur){const o=cur.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:350,fill:'forwards'});await o.finished;cur.classList.remove('active');o.cancel()}const nx=$('#'+id);nx.classList.add('active');nx.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});scrollTo({top:0,behavior:'smooth'})}
 /* giriş yazısı */
-(async()=>{const t=$('#intro');t.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.18,.8,.24,1)',fill:'forwards'});await sleep(5600);const f=t.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'});await f.finished;$('#s-intro').classList.remove('active');document.body.classList.add('go');$('#s-setup').classList.add('active')})();
+(async()=>{const t=$('#intro'); if(Math.min(screen.width,screen.height)>600){$('#s-intro').classList.remove('active');document.body.classList.add('go');$('#s-setup').classList.add('active');return} t.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.18,.8,.24,1)',fill:'forwards'});await sleep(5600);const f=t.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'});await f.finished;$('#s-intro').classList.remove('active');document.body.classList.add('go');$('#s-setup').classList.add('active')})();
 /* vəziyyət */
 let cup='',P=[],N=2,cats=['','','','',''],Q=[0,1,2,3,4].map(()=>[null,null,null,null,null]),used=new Set(),curVal=0;
 const R5=[0,1,2,3,4],val=r=>(r+1)*100;
