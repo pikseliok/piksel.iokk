@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b8d5ff">
+<title>πksel - 3X3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--e:cubic-bezier(.18,.8,.24,1);--ct:25px;--cd:16px;--nv:12px}
+@media(max-width:700px){:root{--ct:20px;--cd:14px}}
+body{--page:#b8d5ff;--c1:#00269C;--fg:#b8d5ff;--accent:#00269C;--nav:rgba(255,255,255,.35);--navb:rgba(17,92,251,.2);--pk:#D4276F;--pkt:#FFE3EF}
+body.dark{--page:#000521;--c1:#6ca2f9;--fg:#000521;--accent:#6ca2f9;--nav:rgba(108,162,249,.2);--navb:rgba(108,162,249,.2);--pk:#FF8FBE;--pkt:#2C0016}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*,*:focus,*:focus-visible{outline:none!important}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--page);color:var(--accent);font-family:Montserrat,system-ui,sans-serif;overflow-x:hidden;transition:background .6s ease,color .6s ease;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+a,button,input{font:inherit}a{color:inherit;text-decoration:none}
+/* animasiyalar */
+@keyframes frameIn{from{opacity:0;transform:translateY(28px)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}}
+@keyframes popIn{from{opacity:0;transform:scale(.55)}}
+@keyframes navIn{from{opacity:0;transform:translate(-50%,60px)}}
+@keyframes ovIn{from{opacity:0}}
+@keyframes glassIn{from{opacity:0;transform:translateY(24px) scale(.92)}}
+@keyframes heroPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* işlək sahə */
+.page{width:calc(100% - 32px);max-width:1180px;margin:0 auto;padding:16px 0 120px}
+.hero{min-height:130px;border-radius:32px;background:var(--c1);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 24px;animation:frameIn .6s var(--e) backwards}
+.hero b{font-size:clamp(24px,5vw,34px);line-height:1.1;font-weight:800;letter-spacing:-1px;animation:riseIn .6s var(--e) .3s backwards}
+.hero span{font-size:clamp(13px,2.4vw,16px);font-weight:500;font-style:italic;animation:riseIn .6s var(--e) .45s backwards}
+#app{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+#app.fresh>*{animation:frameIn .6s var(--e) backwards}
+#app.fresh>:nth-child(1){animation-delay:.2s}#app.fresh>:nth-child(2){animation-delay:.35s}#app.fresh>:nth-child(3){animation-delay:.5s}#app.fresh>:nth-child(4){animation-delay:.65s}
+#app.fresh .card>*{animation:riseIn .5s var(--e) .55s backwards}
+/* çərçivələr */
+.card{border-radius:28px;padding:22px 24px;background:var(--c1);color:var(--fg);text-align:center;display:flex;flex-direction:column;align-items:center}
+.ct{font-size:var(--ct);line-height:1.15;font-weight:700;letter-spacing:-.6px;text-align:center}
+.cd{margin-top:12px;font-size:var(--cd);line-height:1.5;font-weight:500;text-align:center;width:100%}
+.col,.row{width:100%;max-width:440px;margin:16px auto 0;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.in{width:100%;max-width:440px;height:48px;border-radius:40px;border:2px solid var(--fg);background:transparent;color:var(--fg);padding:0 18px;font-size:16px;font-weight:600;margin-top:14px;text-align:center;-webkit-user-select:text;user-select:text}
+.in::placeholder{color:var(--fg);opacity:.6}
+.btn{width:100%;min-height:48px;border-radius:40px;border:2px solid var(--fg);background:transparent;color:var(--fg);padding:8px 16px;font-size:15px;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;transition:transform .25s ease,background .3s ease,color .3s ease}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.on,.btn.pk{background:var(--fg);color:var(--c1)}
+.btn.dis{opacity:.4;pointer-events:none}
+.row .btn{padding:8px 4px;font-size:14px}
+.btn.code{width:auto;align-self:center;min-width:200px;background:var(--c1);color:var(--fg);border-color:var(--c1)}
+/* oyunçular */
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p{min-height:52px;border-radius:40px;padding:8px 14px;background:var(--c1);color:var(--fg);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px;transition:box-shadow .4s ease,transform .4s ease}
+.p.p0{background:var(--pk);color:var(--pkt)}
+.p.act{box-shadow:0 0 0 3px var(--page),0 0 0 5px var(--accent);transform:scale(1.03)}
+.p span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* lövhə */
+.st{font-weight:700;font-size:var(--cd);text-align:center;margin-bottom:14px}
+.bd{width:100%;max-width:560px;display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:8px}
+.h{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(10px,2.8vw,14px);line-height:1.2;padding:2px;overflow-wrap:anywhere}
+.c{aspect-ratio:1;border:2px solid var(--fg);border-radius:20px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);font-size:clamp(30px,10vw,54px);font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .3s ease,background .3s ease}
+@media(hover:hover){.c:not(:disabled):hover{transform:scale(1.05)}}
+.c.s0{background:var(--pk);color:var(--pkt);border-color:transparent}.c.s1{background:var(--fg);color:var(--c1);border-color:transparent}
+.c.pop{animation:popIn .5s cubic-bezier(.3,1.5,.5,1)}
+.c:disabled{cursor:default}
+/* şüşə çərçivə (sual / nəticə) */
+.ov{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,13,56,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:ovIn .4s ease}
+.glass{position:relative;isolation:isolate;overflow:hidden;width:min(94vw,640px);max-height:92vh;overflow-y:auto;border-radius:32px;padding:26px;text-align:center;color:var(--accent);display:flex;flex-direction:column;align-items:center;
+background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 48%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.18);animation:glassIn .5s var(--e)}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 75% 55% at 8% 0%,rgba(255,255,255,.62),transparent 72%),linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 18%,transparent 42%,rgba(255,255,255,.07) 76%,rgba(255,255,255,.2) 100%)}
+body.dark .glass{background:linear-gradient(135deg,rgba(108,162,249,.14),rgba(0,5,33,.28) 48%,rgba(108,162,249,.08));border-color:rgba(108,162,249,.46);box-shadow:inset 0 1px 0 rgba(108,162,249,.24),inset 0 -1px 0 rgba(108,162,249,.16)}
+body.dark .glass::before{background:radial-gradient(ellipse 72% 48% at 8% 0%,rgba(108,162,249,.24),transparent 72%),linear-gradient(118deg,rgba(108,162,249,.13) 0%,rgba(108,162,249,.055) 18%,transparent 42%,rgba(108,162,249,.035) 76%,rgba(108,162,249,.12) 100%)}
+.glass>*{width:100%}
+.glass .cd{font-weight:600}
+.tb{height:8px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,transparent);overflow:hidden;margin:12px 0 4px}.tb i{display:block;height:100%;width:100%;background:var(--c1);border-radius:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.glass .btn{background:var(--c1);color:var(--fg);border-color:var(--c1)}
+.opts .btn{min-height:60px;display:flex;align-items:center;justify-content:center}
+.glass .col{margin-top:18px}
+@media(max-width:700px){.opts{grid-template-columns:1fr;gap:10px}.glass{padding:20px;border-radius:26px}.opts .btn{min-height:54px}.card{border-radius:24px;padding:18px}.page{width:calc(100% - 24px);padding-top:10px}.hero{border-radius:26px}}
+.lock{position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,13,56,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:ovIn .4s ease}
+#gb{display:flex;justify-content:center;margin-top:16px;width:100%}
+/* navbar */
+.navbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;gap:10px;padding:8px;border-radius:44px;background:var(--nav);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 10px 30px rgba(0,20,110,.18),inset 0 0 0 1px rgba(255,255,255,.25);animation:navIn .8s var(--e) .6s backwards}
+.nb{position:relative;width:56px;height:56px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent);background:var(--navb);transition:transform .25s ease,background .4s ease,color .4s ease}
+.nb:hover{transform:translateY(-3px)}.nb:active{transform:scale(.92)}
+.nb svg{width:28px;height:28px;overflow:visible;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nb svg.search-i{fill:none;stroke-width:1.9}.nb svg.theme-icon{fill:none;stroke:none}
+.nb:hover .phone-i{animation:ring .9s ease infinite}.phone-i{transform-origin:50% 50%}
+@keyframes ring{0%,100%{transform:none}15%{transform:rotate(-16deg) scale(1.1)}30%{transform:rotate(14deg) scale(1.1)}45%{transform:rotate(-12deg) scale(1.1)}60%{transform:rotate(10deg) scale(1.1)}75%{transform:rotate(-5deg)}}
+.ray{stroke:currentColor;stroke-width:2;stroke-linecap:round}body.dark .ray{opacity:0}
+.core{transform:scale(.68);transform-origin:16px 16px}.bite{transform:translate(14px,-14px)}
+body.dark .core{transform:scale(1)}body.dark .bite{transform:translate(0,0)}
+body.ready .bite,body.ready .core{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+body.dark .navbar{background:rgba(0,9,34,.72)}body.dark .nb{background:rgba(108,162,249,.2);color:#6ca2f9}body.dark .nb:hover{background:#6ca2f9;color:#000521}
+@media(max-width:700px){.nb{width:52px;height:52px}.navbar{gap:8px}}
+footer{background:var(--c1);color:var(--fg);min-height:110px;padding:20px 20px 96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.fl{font-size:15px;line-height:1.4;font-weight:500}.fk{transition:opacity .25s ease,transform .25s ease}.fk:hover{opacity:.72;transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){*,::after,::before{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style></head><body>
+<div class="page"><section class="hero"><b>πksel 3X3</b><span>İki oyunçu, bir lövhə, düzgün cavablar</span></section><main id="app"></main></div>
+<footer><div class="fl">Unikal İntellektual Oyunlar Platforması</div><a href="https://www.instagram.com/piksel.iok" class="fl fk" rel="noreferrer" target="_blank">©πksel intellektual oyunlar klubu</a><a href="https://www.instagram.com/onurelzh" class="fl fk" rel="noreferrer" target="_blank">©Onur Əlizadə</a></footer>
+<nav class="navbar" aria-label="Əsas naviqasiya">
+<a href="/" class="nb" aria-label="Əsas Səhifə" title="Əsas Səhifə"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.4l8 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19z" stroke-width="2.2"/></svg></a>
+<a href="sual_axtarisi" class="nb" aria-label="Sual axtarışı" title="Sual axtarışı"><svg viewBox="0 0 24 24" class="search-i" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16"/></svg></a>
+<a href="elaqe" class="nb" aria-label="Bizimlə Əlaqə" title="Bizimlə Əlaqə"><svg viewBox="0 0 24 24" class="phone-i" aria-hidden="true"><path d="M6.8 3.6h2.5c.5 0 .9.3 1 .8l.5 2.7c.1.4-.1.8-.4 1l-1.5 1.2a11.5 11.5 0 0 0 5.2 5.2l1.2-1.5c.3-.3.7-.5 1-.4l2.7.5c.5.1.8.5.8 1v2.5c0 1-.8 1.8-1.8 1.8C10.6 18.4 5 12.8 5 5.4c0-1 .8-1.8 1.8-1.8z" stroke-width="1.4"/></svg></a>
+<button class="nb" type="button" id="themeToggle" aria-label="Gecə rejiminə keç" title="Rejimi dəyiş"><svg viewBox="0 0 32 32" aria-hidden="true" class="theme-icon"><defs><mask height="32" id="biteMask" maskUnits="userSpaceOnUse" width="32" x="0" y="0"><rect fill="#fff" height="32" width="32"/><circle cx="21" cy="11" r="7.5" fill="#000" class="bite"/></mask></defs><g><g transform="rotate(0 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(45 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(90 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(135 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(180 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(225 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(270 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(315 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g></g><g mask="url(#biteMask)"><circle cx="16" cy="16" r="9" fill="currentColor" class="core"/></g></svg></button>
+</nav>
+<script>
+const CID="BURAYA_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+const RAW={
+"Fransa":"Claude Monet r1840;Auguste Renoir r1841;Edgar Degas r1834;Paul Cézanne r1839;Eugène Delacroix r1798;Henri Matisse r1869;Claude Debussy b1862;Maurice Ravel b1875;Hector Berlioz b1803;Georges Bizet b1838;Victor Hugo ys1802;Honoré de Balzac y1799;Jules Verne y1828;Albert Camus yn1913;Charles Baudelaire s1821;Arthur Rimbaud s1854;Voltaire yf1694;René Descartes fa1596;Louis Pasteur a1822;Pierre Curie an1859;Henri Bergson fn1859;François Truffaut j1932;Jean-Luc Godard j1930;Luc Besson j1959;Alain Delon t1935;Gérard Depardieu t1948;Patrick Modiano yn1945;Romain Rolland yn1866;Jean Renoir j1894",
+"İspaniya":"Pablo Picasso r1881;Salvador Dalí r1904;Francisco Goya r1746;Diego Velázquez r1599;Joan Miró r1893;Miguel de Cervantes y1547;Federico García Lorca ys1898;Camilo José Cela yn1916;Juan Ramón Jiménez sn1881;Manuel de Falla b1876;Isaac Albéniz b1860;Joaquín Rodrigo b1901;Pedro Almodóvar j1949;Luis Buñuel j1900;Carlos Saura j1932;Antoni Gaudí m1852;Santiago Ramón y Cajal an1852;Severo Ochoa an1905;Miguel de Unamuno fy1864;José Ortega y Gasset f1883;Javier Bardem t1969;Antonio Banderas t1960;Penélope Cruz t1974;José Echegaray yn1832",
+"İtaliya":"Leonardo da Vinci ra1452;Michelangelo rm1475;Raphael r1483;Sandro Botticelli r1445;Caravaggio r1571;Amedeo Modigliani r1884;Antonio Vivaldi b1678;Giuseppe Verdi b1813;Giacomo Puccini b1858;Gioachino Rossini b1792;Ennio Morricone b1928;Dante Alighieri ys1265;Giovanni Boccaccio y1313;Umberto Eco yf1932;Luigi Pirandello yn1867;Grazia Deledda yn1871;Eugenio Montale sn1896;Galileo Galilei a1564;Enrico Fermi an1901;Guglielmo Marconi an1874;Federico Fellini j1920;Luchino Visconti j1906;Sergio Leone j1929;Roberto Rossellini j1906;Niccolò Machiavelli f1469;Filippo Brunelleschi m1377;Renzo Piano m1937;Marcello Mastroianni t1924;Sophia Loren t1934;Roberto Benigni jt1952",
+"Almaniya":"Albrecht Dürer r1471;Caspar David Friedrich r1774;Max Ernst r1891;Gerhard Richter r1932;Johann Sebastian Bach b1685;Ludwig van Beethoven b1770;Richard Wagner b1813;Johannes Brahms b1833;Robert Schumann b1810;Felix Mendelssohn b1809;Johann Wolfgang von Goethe ys1749;Friedrich Schiller ys1759;Thomas Mann yn1875;Günter Grass yn1927;Heinrich Böll yn1917;Bertolt Brecht ys1898;Immanuel Kant f1724;Friedrich Nietzsche f1844;Karl Marx f1818;Albert Einstein an1879;Max Planck an1858;Werner Heisenberg an1901;Robert Koch an1843;Johannes Kepler a1571;Werner Herzog j1942;Wim Wenders j1945;R. W. Fassbinder j1945;F. W. Murnau j1888;Walter Gropius m1883;Mies van der Rohe m1886;Marlene Dietrich t1901;Klaus Kinski t1926",
+"Rusiya":"Vasily Kandinsky r1866;Karl Bryullov r1799;Ivan Shishkin r1832;Viktor Vasnetsov r1848;Pyotr Tchaikovsky b1840;Sergei Rachmaninoff b1873;Dmitri Shostakovich b1906;Nikolai Rimsky-Korsakov b1844;Modest Mussorgsky b1839;Igor Stravinsky b1882;Mikhail Glinka b1804;Leo Tolstoy y1828;Fyodor Dostoevsky y1821;Anton Chekhov y1860;Alexander Pushkin ys1799;Ivan Turgenev y1818;Maxim Gorky y1868;Ivan Bunin yn1870;Boris Pasternak ysn1890;Mikhail Sholokhov yn1905;Aleksandr Solzhenitsyn yn1918;Joseph Brodsky sn1940;Mikhail Lermontov s1814;Dmitri Mendeleev a1834;Ivan Pavlov an1849;Andrei Sakharov an1921;Pyotr Kapitsa an1894;Mikhail Lomonosov a1711;Andrei Tarkovsky j1932;Nikita Mikhalkov j1945;Vladimir Vysotsky t1938",
+"İngiltərə":"J. M. W. Turner r1775;John Constable r1776;William Blake rs1757;David Hockney r1937;Thomas Gainsborough r1727;Edward Elgar b1857;Benjamin Britten b1913;Henry Purcell b1659;Gustav Holst b1874;William Shakespeare ys1564;Charles Dickens y1812;Jane Austen y1775;Virginia Woolf y1882;Agatha Christie y1890;Lord Byron s1788;John Keats s1795;William Golding yn1911;Harold Pinter yn1930;Winston Churchill yn1874;Isaac Newton a1643;Charles Darwin a1809;Stephen Hawking a1942;Paul Dirac an1902;Alan Turing a1912;Francis Crick an1916;Thomas Hobbes f1588;John Locke f1632;John Stuart Mill f1806;Alfred Hitchcock j1899;Charlie Chaplin jt1889;Ridley Scott j1937;Christopher Nolan j1970;Christopher Wren m1632;Norman Foster m1935;Laurence Olivier t1907;Michael Caine t1933;Ian McKellen t1939",
+"ABŞ":"Jackson Pollock r1912;Andy Warhol r1928;Edward Hopper r1882;Georgia O'Keeffe r1887;Norman Rockwell r1894;Grant Wood r1891;Leonard Bernstein b1918;George Gershwin b1898;Aaron Copland b1900;John Williams b1932;Duke Ellington b1899;Mark Twain y1835;Ernest Hemingway yn1899;William Faulkner yn1897;John Steinbeck yn1902;Toni Morrison yn1931;Edgar Allan Poe ys1809;F. Scott Fitzgerald y1896;Herman Melville y1819;Walt Whitman s1819;Emily Dickinson s1830;Robert Frost s1874;Bob Dylan n1941;Richard Feynman an1918;Linus Pauling an1901;Thomas Edison a1847;Robert Oppenheimer a1904;Steven Spielberg j1946;Martin Scorsese j1942;Francis Ford Coppola j1939;Quentin Tarantino j1963;Stanley Kubrick j1928;Orson Welles jt1915;Frank Lloyd Wright m1867;Louis Sullivan m1856;Ralph Waldo Emerson fy1803;William James f1842;Noam Chomsky f1928;Tom Hanks t1956;Meryl Streep t1949;Marlon Brando t1924;Robert De Niro t1943;Al Pacino t1940;Humphrey Bogart t1899",
+"Azərbaycan":"Tahir Salahov r1928;Sattar Bahlulzadə r1909;Mikayıl Abdullayev r1921;Əzim Əzimzadə r1880;Üzeyir Hacıbəyli b1885;Qara Qarayev b1918;Fikrət Əmirov b1922;Niyazi b1912;Tofiq Quliyev b1917;Arif Məlikov b1933;Nizami Gəncəvi ys1141;Məhəmməd Füzuli ys1483;Cəlil Məmmədquluzadə y1869;Mirzə Fətəli Axundzadə yf1812;Hüseyn Cavid ys1882;Səməd Vurğun s1906;Cəfər Cabbarlı y1899;İmadəddin Nəsimi s1369;Bəxtiyar Vahabzadə s1925;Anar y1938;Mikayıl Müşfiq s1908",
+"Türkiyə":"Osman Hamdi Bey r1842;Abidin Dino r1913;Fazıl Say b1970;Ahmed Adnan Saygun b1907;Cemal Reşit Rey b1904;Orhan Pamuk yn1952;Nazım Hikmet s1902;Yaşar Kemal y1923;Sait Faik y1906;Orhan Veli s1914;Nuri Bilge Ceylan j1959;Yılmaz Güney jt1937;Aziz Sancar an1946;Cahit Arf a1910;Mimar Sinan m1489;Kemal Sunal t1944;Haluk Bilginer t1954",
+"Yaponiya":"Hokusai r1760;Yayoi Kusama r1929;Takashi Murakami r1962;Akira Kurosawa j1910;Hayao Miyazaki j1941;Yasujiro Ozu j1903;Takeshi Kitano jt1947;Haruki Murakami y1949;Yasunari Kawabata yn1899;Kenzaburo Oe yn1935;Yukio Mishima y1925;Natsume Soseki y1867;Matsuo Basho s1644;Toru Takemitsu b1930;Ryuichi Sakamoto b1952;Joe Hisaishi b1950;Hideki Yukawa an1907;Shinya Yamanaka an1962;Yoshinori Ohsumi an1945;Tadao Ando m1941;Kengo Kuma m1954;Kenzo Tange m1913;Toshiro Mifune t1920"};
+const PL={r:"Rəssam",b:"Bəstəkar",y:"Yazıçı",s:"Şair",j:"Rejissor",a:"Alim",f:"Filosof",m:"Memar",n:"Nobel laureatı",t:"Aktyor"};
+const EL=["XVI əsrədək doğulan","XVII–XVIII əsrdə doğulan","XIX əsrdə doğulan","XX əsrdə doğulan"];
+const P=[];for(const c in RAW)RAW[c].split(";").forEach(s=>{const m=s.trim().match(/^(.*) ([a-z]+)(\d{4})$/),y=+m[3];P.push({n:m[1],c,p:m[2],e:y<=1600?0:y<=1800?1:y<=1900?2:3})});
+const AX={c:{v:Object.keys(RAW),l:x=>x,t:(p,v)=>p.c==v},p:{v:Object.keys(PL),l:x=>PL[x],t:(p,v)=>p.p.includes(v)},e:{v:[0,1,2,3],l:x=>EL[x],t:(p,v)=>p.e==v}};
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const CB=[["c","p"],["c","p"],["c","p"],["e","p"],["c","e"]];
+function mkBoard(){for(;;){const[a,b]=CB[Math.random()*5|0],A=AX[a],B=AX[b],cs=sh(A.v).slice(0,3),rs=sh(B.v).slice(0,3);
+ const cells=rs.flatMap(r=>cs.map(c=>P.filter(p=>A.t(p,c)&&B.t(p,r))));
+ if(cells.every(l=>l.length>=3))return{A,B,cs,rs,cells}}}
+const $=id=>document.getElementById(id),app=$("app");
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const today=()=>new Date(Date.now()+144e5).toISOString().slice(0,10);
+let user=null;try{user=JSON.parse(localStorage.getItem("px-user"))}catch(e){}
+const played=()=>user&&localStorage.getItem("px-d-"+user.sub)==today();
+const mark=()=>{try{localStorage.setItem("px-d-"+user.sub,today())}catch(e){}};
+function jwt(t){const j=JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));return{sub:j.sub,name:j.name||"Oyunçu"}}
+function initG(){if(!window.google||!$("gb"))return setTimeout(initG,300);
+ google.accounts.id.initialize({client_id:CID,callback:r=>{user=jwt(r.credential);myName=myName||user.name.split(" ")[0];try{localStorage.setItem("px-user",JSON.stringify(user))}catch(e){}V="home";R()}});
+ google.accounts.id.renderButton($("gb"),{theme:"filled_blue",size:"large",locale:"az"})}
+/* tema (əsas saytla eyni açar) */
+const tg=$("themeToggle"),rays=[...document.querySelectorAll(".ray")];
+function animRays(d){rays.forEach(t=>{t.getAnimations().forEach(a=>a.cancel());const n=t.animate(d?[{transform:"translateY(0)",opacity:1},{transform:"translateY(-14px)",opacity:0}]:[{transform:"translateY(11px)",opacity:0},{transform:"translateY(0)",opacity:1}],{duration:d?520:620,delay:d?0:180,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"});n.onfinish=()=>n.cancel()})}
+function setT(d,a){document.body.classList.toggle("dark",d);try{localStorage.setItem("piksel-theme",d?"dark":"light")}catch(e){}tg.setAttribute("aria-label",d?"Gündüz rejiminə keç":"Gecə rejiminə keç");const m=document.querySelector("meta[name=theme-color]");m&&(m.content=d?"#010033":"#b8d5ff");a&&animRays(d)}
+{let t=null;try{t=localStorage.getItem("piksel-theme")}catch(e){}setT(t=="dark"||(t==null&&matchMedia("(prefers-color-scheme:dark)").matches),0)}
+tg.onclick=()=>setT(!document.body.classList.contains("dark"),1);
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
+/* oyun vəziyyəti */
+let V=user?"home":"login",ME=0,G={ph:"lobby",names:["",""],b:[]},S={time:20},H={},code="",myName=user?user.name.split(" ")[0].slice(0,14):"",msg="",MQ=[],seen=new Set,sq=0,lastN=0,END=0,iv,gt,LK="",LB=[];
+const cid=Math.random().toString(36).slice(2,9),AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const NM=i=>E((G.names[i]||"").trim()||(i?"Qonaq":"Ev sahibi")),TOP=()=>"piksel-3x3/v1/"+code+"/";
+const BR=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
+const send=o=>{const p=JSON.stringify({c:cid,i:cid+ ++sq,...o});MQ.forEach(c=>c.connected&&c.publish(TOP()+(ME?"g":"h"),p,{qos:1}))};
+const btn=(c,f,t)=>`<button class="btn ${c}" onclick="${f}">${t}</button>`;
+function link(ok,fail){if(typeof mqtt=="undefined")return fail("Bağlantı kitabxanası yüklənmədi.");
+ MQ.forEach(c=>{try{c.end(true)}catch(e){}});MQ=[];let done=0;const ot=ME?"h":"g",t=setTimeout(()=>{if(!done){done=1;fail("Serverə qoşulmaq alınmadı.")}},1e4);
+ BR.forEach(u=>{const c=mqtt.connect(u,{clientId:"px"+cid+Math.random().toString(36).slice(2,5),keepalive:20,connectTimeout:8e3,reconnectPeriod:2e3});MQ.push(c);
+ c.on("connect",()=>c.subscribe(TOP()+ot,{qos:1},e=>{if(!e&&!done){done=1;clearTimeout(t);ok()}}));
+ c.on("message",(tp,m)=>{let d;try{d=JSON.parse(m.toString())}catch(x){return}if(!d||seen.has(d.i))return;seen.add(d.i);hd(d)});c.on("error",()=>{})})}
+function mkRoom(){if(played())return R();if(!myName.trim()){msg="Ad yaz.";return R()}
+ V="game";ME=0;lastN=0;code=[...Array(5)].map(()=>AL[Math.random()*AL.length|0]).join("");
+ G={ph:"lobby",names:[myName.trim().slice(0,14),""],b:Array(9).fill(null),n:0};H={};R();
+ link(()=>R(),m=>{G.err=m;R()});setInterval(()=>{if(!ME&&G.gid)pub()},3e3)}
+function joinRoom(){if(played())return R();const c=($("jc").value||"").trim().toUpperCase();if(c.length<5){msg="Kodu tam yaz.";return R()}
+ ME=1;code=c;lastN=0;msg="Qoşulur...";R();
+ const to=setTimeout(()=>{if(V!="game"){MQ.forEach(x=>{try{x.end(true)}catch(e){}});msg="Otaq tapılmadı.";V="join";R()}},2e4);gt=()=>clearTimeout(to);
+ link(()=>{const hi=()=>send({t:"hi",n:myName.trim()||"Qonaq"});hi();const h=setInterval(()=>V=="game"?clearInterval(h):hi(),2e3)},m=>{clearTimeout(to);msg=m;V="join";R()})}
+function hd(d){if(ME){if(d.t!="st"||d.n<=lastN)return;lastN=d.n;const nw=V!="game";if(nw){V="game";gt&&gt()}
+  G=d.G;S=d.S;clearInterval(iv);if(G.ph=="ask"){END=Date.now()+G.ms;iv=setInterval(tick,200)}if(G.ph!="lobby")mark();R();return}
+ if(d.t=="hi"){if(G.gid&&G.gid!=d.c)return;const f=G.gid==d.c;G.gid=d.c;G.names[1]=String(d.n).slice(0,14);f?pub():sync()}
+ else if(d.c==G.gid)host(d.t,d.x,1)}
+function pub(){G.ms=G.ph=="ask"?Math.max(0,END-Date.now()):0;G.n++;send({t:"st",n:G.n,G,S})}
+function sync(){pub();R()}
+const go=(t,x)=>ME?send({t,x}):host(t,x,0);
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function host(t,x,by){x=+x;
+ if(t=="cell"){if(!(x>=0&&x<9)||G.ph!="idle"||G.turn!=by||G.b[x]!=null)return;ask(x,by)}
+ else if(t=="ans"){if(G.ph!="ask"||G.act!=by)return;doAns(x)}}
+function setTime(t){if(!ME){S.time=t;sync()}}
+function start(){if(ME||!G.gid)return;mark();H.bd=mkBoard();H.used=new Set;G.bd={cl:H.bd.cs.map(H.bd.A.l),rl:H.bd.rs.map(H.bd.B.l)};G.turn=Math.random()<.5?0:1;G.ph="idle";sync()}
+function ask(i,by){const{A,B,cs,rs,cells}=H.bd,r=i/3|0,c=i%3;
+ const pool=cells[i].filter(p=>!H.used.has(p.n)),cor=(pool.length?pool:cells[i])[Math.random()*(pool.length||cells[i].length)|0];
+ const colOnly=sh(P.filter(p=>A.t(p,cs[c])&&!B.t(p,rs[r]))).slice(0,2),rowOnly=sh(P.filter(p=>B.t(p,rs[r])&&!A.t(p,cs[c]))).slice(0,1);
+ const o=sh([cor,...colOnly,...rowOnly]);H.used.add(cor.n);H.ci=o.indexOf(cor);H.cor=cor.n;
+ G.c=i;G.act=by;G.opts=o.map(p=>p.n);G.ph="ask";END=Date.now()+S.time*1e3;clearInterval(iv);iv=setInterval(tick,200);sync()}
+function tick(){const l=Math.max(0,END-Date.now()),b=$("bar");if(b){b.style.width=l/(S.time*10)+"%";$("tm").textContent=Math.ceil(l/1e3)+" san"}if(!ME&&l<=0&&G.ph=="ask")doAns(-1)}
+function doAns(i){clearInterval(iv);const ok=i==H.ci;G.fb={ok,a:H.cor};G.ph="fb";sync();setTimeout(()=>{if(G.ph!="fb")return;if(ok)G.b[G.c]=G.act;G.turn=1-G.act;fin()},ok?1100:2000)}
+function fin(){const b=G.b;for(const l of L)if(b[l[0]]!=null&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]]){G.w=b[l[0]];G.ph="end";return sync()}
+ if(b.every(v=>v!=null)){G.w=null;G.ph="end";return sync()}G.ph="idle";sync()}
+function cpy(){navigator.clipboard&&navigator.clipboard.writeText(code)}
+function game(){const b=G.b,hdr=`<div class="pl">${[0,1].map(i=>`<div class="p p${i}${G.turn==i&&G.ph!="lobby"&&G.ph!="end"?" act":""}"><span>${NM(i)} (${i?"O":"X"})</span></div>`).join("")}</div>`;
+ const head=`<button class="btn code" onclick="cpy()">Kod: ${code}</button>`;
+ if(G.err)return`<div class="card"><div class="ct">Xəta</div><p class="cd">${E(G.err)}</p><div class="col">${btn("pk","location.reload()","Yenidən")}</div></div>`;
+ if(G.ph=="lobby")return head+hdr+`<div class="card"><div class="ct">${ME?"Ev sahibi başlatmağı gözləyir":G.gid?NM(1)+" qoşuldu":"Dostunu gözləyirik"}</div><p class="cd">${ME?"Gözlə.":"Kodu dostuna göndər. Yalnız Google ilə daxil olanlar oynaya bilər."}</p>${ME?"":`<p class="cd">Hər sual üçün vaxt:</p><div class="row">${[15,20,25,30].map(t=>`<button class="btn ${S.time==t?"on":""}" onclick="setTime(${t})">${t} san</button>`).join("")}</div><div class="col">${btn("pk"+(G.gid?"":" dis"),"start()","Başla")}</div>`}</div>`;
+ const mine=G.act==ME;let o="";
+ if(G.ph=="ask"){const r=G.c/3|0,c=G.c%3;o=`<div class="ct" id="tm"></div><div class="tb"><i id="bar"></i></div><p class="cd">${NM(G.act)} · <b>${E(G.bd.cl[c])} × ${E(G.bd.rl[r])}</b></p><p class="cd">Hansı şəxs hər iki şərtə uyğundur?</p>${mine?`<div class="opts">${G.opts.map((n,k)=>btn("",`go('ans',${k})`,E(n))).join("")}</div>`:`<p class="cd">${NM(G.act)} seçir...</p>`}`}
+ if(G.ph=="fb")o=`<div class="ct">${G.fb.ok?"Düzdür!":"Səhvdir"}</div><p class="cd">${G.fb.ok?"Xana "+NM(G.act)+" üçündür.":"Düzgün cavab: <b>"+E(G.fb.a)+"</b>. Növbə rəqibə keçir."}</p>`;
+ if(G.ph=="end")o=`<div class="ct">${G.w==null?"Bərabərlik":NM(G.w)+" qalib gəldi!"}</div><p class="cd">Bu gün üçün oyun bitdi. Sabah yenidən gəl.</p><div class="col">${btn("","location.reload()","Əsas menyu")}</div>`;
+ const cells=b.map((v,i)=>{const dis=G.ph!="idle"||G.turn!=ME||v!=null,pp=v!=null&&LB[i]==null;return`<button class="c ${v==null?"":"s"+v}${pp?" pop":""}" ${dis?"disabled":""} onclick="go('cell',${i})">${v==null?"":v?"O":"X"}</button>`});
+ LB=b.slice();
+ let g=`<div></div>${G.bd.cl.map(x=>`<div class="h">${E(x)}</div>`).join("")}`;
+ for(let r=0;r<3;r++)g+=`<div class="h">${E(G.bd.rl[r])}</div>`+cells.slice(r*3,r*3+3).join("");
+ return head+hdr+`<div class="card"><p class="st">${G.ph=="end"?"Oyun bitdi":"Növbə: "+NM(G.turn)}</p><div class="bd">${g}</div></div>`+(o?`<div class="ov"><div class="glass">${o}</div></div>`:"")}
+function R(){let h="";
+ if(V=="login")h=`<div class="card"><div class="ct">Daxil ol</div><p class="cd">Bu oyunu yalnız Google hesabı ilə daxil olanlar oynaya bilər. Gündə 1 dəfə oynanılır.</p><div id="gb"></div></div>`;
+ else if(V=="home")h=`<div class="card"><div class="ct">Dostunla onlayn oyna</div><p class="cd">Xananı seç, 4 şəxsdən hər iki şərtə uyğun olanı tap. Səhv cavab növbəni rəqibə verir.</p><input class="in" maxlength="14" placeholder="Adın" value="${E(myName)}" oninput="myName=this.value"><p class="cd">${E(msg)}</p><div class="col">${btn("pk","mkRoom()","Otaq yarat")}${btn("","V='join';msg='';R()","Otağa qoş")}</div></div>`;
+ else if(V=="join")h=`<div class="card"><div class="ct">Otağa qoş</div><input class="in" id="jc" maxlength="5" placeholder="KOD" style="text-transform:uppercase;letter-spacing:4px"><input class="in" maxlength="14" placeholder="Adın" value="${E(myName)}" oninput="myName=this.value"><p class="cd">${E(msg)}</p><div class="col">${btn("pk","joinRoom()","Qoşul")}${btn("","V='home';msg='';R()","Geri")}</div></div>`;
+ else h=game();
+ const k=V+(V=="game"?(G.ph=="lobby"?"l":"g"):""),fr=k!=LK;LK=k;if(fr&&V!="game")LB=[];
+ const jc=$("jc"),jv=jc?jc.value:"";
+ app.classList.toggle("fresh",fr);app.innerHTML=h;if(jv&&$("jc"))$("jc").value=jv;
+ document.querySelectorAll(".lock").forEach(e=>e.remove());
+ if(V!="game"&&user&&played())document.body.insertAdjacentHTML("beforeend",`<div class="lock"><div class="glass"><div class="ct">Bu gün oynamısınız 🔒</div><p class="cd">Gündə yalnız 1 dəfə oynamaq olar. Sabah yenidən gəl!</p></div></div>`);
+ if(V=="login")initG();if(V=="game"&&G.ph=="ask")tick()}
+R();
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{if(e.keyCode==123||(e.ctrlKey&&e.shiftKey&&[73,74,67].includes(e.keyCode))||(e.ctrlKey&&[85,83].includes(e.keyCode))){e.preventDefault();return false}});
+</script></body></html>
