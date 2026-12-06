@@ -137,12 +137,15 @@ async function handleAccountRequest(req, env, url) {
       return withCors(result);
     }
 
-    const match = /^\/account\/([0-9]{5,30})(?:\/(favorites|results|session|profile|packages|games))?$/.exec(url.pathname);
+    const match = /^\/account\/([0-9]{5,30})(?:\/(favorites|results|session|profile|packages|games)(?:\/([A-Za-z0-9-]{1,80}))?)?$/.exec(url.pathname);
     if (!match) return withCors(accountJson({ error: 'API endpoint tapılmadı.' }, 404));
     if (!['GET', 'PUT', 'POST', 'DELETE'].includes(req.method)) {
       return withCors(accountJson({ error: 'HTTP metodu dəstəklənmir.' }, 405));
     }
-    const [, uid, resource] = match;
+    const [, uid, resource, gameId] = match;
+    if (gameId && (resource !== 'games' || req.method !== 'DELETE')) {
+      return withCors(accountJson({ error: 'API endpoint tapılmadı.' }, 404));
+    }
     if (!resource && req.method !== 'GET') return withCors(accountJson({ error: 'API endpoint tapılmadı.' }, 404));
     const authorization = req.headers.get('Authorization') || '';
     const tokenMatch = /^Bearer\s+([A-Za-z0-9-]{36})$/i.exec(authorization);
@@ -151,7 +154,7 @@ async function handleAccountRequest(req, env, url) {
     const body = ['PUT', 'POST'].includes(req.method)
       ? await accountBody(req, resource === 'games' ? 128_000 : 32_000)
       : null;
-    const accountPath = resource ? `/${resource}` : '/';
+    const accountPath = gameId ? `/games/${gameId}` : resource ? `/${resource}` : '/';
     const response = await account.fetch(`https://account${accountPath}`, {
       method: req.method,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenMatch[1]}` },
@@ -477,6 +480,15 @@ export class Account {
     if (url.pathname === '/games' && req.method === 'GET') {
       return accountJson({ games: await this.storage.get('games') || [] });
     }
+    const savedGameMatch = /^\/games\/([A-Za-z0-9-]{1,80})$/.exec(url.pathname);
+    if (savedGameMatch && req.method === 'DELETE') {
+      const games = await this.storage.get('games') || [];
+      const index = games.findIndex(item => item.id === savedGameMatch[1]);
+      if (index < 0) return accountJson({ error: 'Yadda saxlanmış oyun tapılmadı.' }, 404);
+      games.splice(index, 1);
+      await this.storage.put('games', games);
+      return accountJson({ deleted: true });
+    }
     if (url.pathname === '/games' && ['POST', 'PUT'].includes(req.method)) {
       const body = await req.json();
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -562,10 +574,14 @@ export class Account {
           return accountJson({ error: 'Komanda nəticəsi etibarlı deyil.' }, 400);
         }
         const score = Number(team.score);
-        if (!Number.isInteger(score) || score < 0 || score > 100_000) {
+        if (!Number.isInteger(score) || score < -100_000 || score > 100_000) {
           return accountJson({ error: 'Komanda xalı etibarlı deyil.' }, 400);
         }
-        teams.push({ name: String(team.name || '').slice(0, 80), score });
+        teams.push({ name: String(team.name || '').slice(0, 80), score, mine: team.mine === true });
+      }
+      if (result.playerScore !== undefined &&
+          (!Number.isInteger(result.playerScore) || result.playerScore < -100_000 || result.playerScore > 100_000)) {
+        return accountJson({ error: 'Oyunçu xalı etibarlı deyil.' }, 400);
       }
       const stored = await this.storage.get('results') || [];
       const entry = {
@@ -573,6 +589,7 @@ export class Account {
         game: result.game,
         title: String(result.title || '').slice(0, 120),
         teams,
+        ...(result.playerScore === undefined ? {} : { playerScore: result.playerScore }),
         playedAt: Date.now()
       };
       const results = [entry, ...stored.filter(value => value.id !== entry.id)].slice(0, 100);

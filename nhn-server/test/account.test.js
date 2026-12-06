@@ -118,20 +118,41 @@ test("verifies Google identity, protects account data, and persists favorites/re
       body: JSON.stringify({
         result: {
           id: "room-abc_1",
-          game: "nhn-voice",
-          title: "Səsli oyun",
-          teams: [{ name: "Komanda", score: 3 }]
+          game: "xemse-voice",
+          title: "Xəmsə səsli oyun",
+          playerScore: 2300,
+          teams: [
+            { name: "Mənim komandam", score: 20000, mine: true },
+            { name: "Digər komanda", score: -3000 }
+          ]
         }
       })
     }), env);
     assert.equal(resultResponse.status, 200);
+
+    const secondResultResponse = await worker.fetch(new Request(endpoint + "/results", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        result: {
+          id: "room-def_1",
+          game: "xemse-voice",
+          title: "Xəmsə səsli oyun",
+          playerScore: -3000,
+          teams: [{ name: "Mənim komandam", score: 17000, mine: true }]
+        }
+      })
+    }), env);
+    assert.equal(secondResultResponse.status, 200);
 
     const dataResponse = await worker.fetch(new Request(endpoint, {
       headers: { Authorization: `Bearer ${token}` }
     }), env);
     const data = await dataResponse.json();
     assert.equal(data.favorites[0].question, "Test sualı");
-    assert.equal(data.results[0].teams[0].score, 3);
+    assert.deepEqual(data.results.map((result) => result.playerScore), [-3000, 2300]);
+    assert.deepEqual(data.results[1].teams[0], { name: "Mənim komandam", score: 20000, mine: true });
+    assert.deepEqual(data.results[1].teams[1], { name: "Digər komanda", score: -3000, mine: false });
 
     const unauthorized = await worker.fetch(new Request(endpoint), env);
     assert.equal(unauthorized.status, 401);
@@ -250,6 +271,12 @@ test("saves, edits, and lists private 61 games", async () => {
   assert.equal((await listed.json()).games[0].title, "Yenilənmiş oyun");
   assert.deepEqual((await (await second.request("/games")).json()).games, []);
 
+  const deleted = await first.request("/games/" + saved.id, "DELETE");
+  assert.equal(deleted.status, 200);
+  assert.deepEqual(await deleted.json(), { deleted: true });
+  assert.deepEqual((await (await first.request("/games")).json()).games, []);
+  assert.equal((await first.request("/games/" + saved.id, "DELETE")).status, 404);
+
   const invalid = await first.request("/games", "POST", {
     ...game,
     questions: [{ ...game.questions[0], categoryIndex: 6 }]
@@ -287,5 +314,21 @@ test("accepts a full 61 question board through the account API size limit", asyn
     body: JSON.stringify(game)
   }), { ACCOUNTS: accounts });
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).game.questions.length, 25);
+  const saved = (await response.json()).game;
+  assert.equal(saved.questions.length, 25);
+  const deleted = await worker.fetch(new Request(`https://worker.test/account/12345678901/games/${saved.id}`, {
+    method: "DELETE",
+    headers: {
+      Origin: "https://peaksel.az",
+      Authorization: `Bearer ${token}`
+    }
+  }), { ACCOUNTS: accounts });
+  assert.equal(deleted.status, 200);
+  const listed = await worker.fetch(new Request("https://worker.test/account/12345678901/games", {
+    headers: {
+      Origin: "https://peaksel.az",
+      Authorization: `Bearer ${token}`
+    }
+  }), { ACCOUNTS: accounts });
+  assert.deepEqual((await listed.json()).games, []);
 });

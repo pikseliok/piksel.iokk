@@ -140,8 +140,10 @@
       var teams = item.teams || [];
       var own = ownTeamOf(item);
       if (!own) return;
-      var ownScore = Number(own.score) || 0;
-      var topScore = teams.reduce(function (m, x) { return Math.max(m, Number(x.score) || 0); }, 0);
+      var ownScore = item.game === "xemse-voice" && Number.isInteger(item.playerScore)
+        ? item.playerScore
+        : Number(own.score) || 0;
+      var topScore = teams.reduce(function (m, x) { return Math.max(m, Number(x.score) || 0); }, -Infinity);
       t.games += 1;
       if (ownScore === topScore) t.first += 1;
       t.points += ownScore; // qalib də olsa, uduzsa da toplanır
@@ -409,6 +411,14 @@
     return data.game;
   }
 
+  async function deleteSavedGame(id) {
+    if (!state.session) throw new Error("Oyunu silmək üçün hesaba daxil olun.");
+    if (typeof id !== "string" || !id) throw new Error("Oyun identifikatoru etibarlı deyil.");
+    await api("/account/" + encodeURIComponent(state.session.uid) + "/games/" + encodeURIComponent(id), {
+      method: "DELETE"
+    });
+  }
+
   function saveGameResult(result) {
     if (window.PikselAccount) window.PikselAccount.saveResult(result);
     else queue.push(result);
@@ -420,9 +430,14 @@
     return (hash >>> 0).toString(16);
   }
 
-  function normalizedTeams(value) {
-    var rows = Array.isArray(value) ? value : Object.keys(value || {}).map(function (key) { return value[key]; });
-    return rows.map(function (team) {
+  function normalizedTeams(value, ownTeamId) {
+    var rows = Array.isArray(value) ? value.map(function (team) {
+      return { id: team && team.id, team: team };
+    }) : Object.keys(value || {}).map(function (key) {
+      return { id: key, team: value[key] };
+    });
+    return rows.map(function (row) {
+      var team = row.team;
       var score = team && (team.score != null
         ? team.score
         : team.points != null
@@ -433,18 +448,18 @@
       return {
         name: String(team && (team.name || team.n || team.title) || "Komanda").slice(0, 80),
         score: Number(score),
-        mine: !!(team && team.mine)
+        mine: !!(team && team.mine) || (ownTeamId != null && String(row.id) === String(ownTeamId))
       };
     }).filter(function (team) {
-      return Number.isInteger(team.score) && team.score >= 0;
+      return Number.isInteger(team.score) && team.score >= -100000 && team.score <= 100000;
     }).slice(0, 8);
   }
 
-  function reportResult(game, room, teams) {
-    var scores = normalizedTeams(teams);
+  function reportResult(game, room, teams, ownTeamId, playerScore) {
+    var scores = normalizedTeams(teams, ownTeamId);
     if (!room || !scores.length) return;
     var id = hashResult(game + "|" + room);
-    saveGameResult({
+    var result = {
       id: game.replace(/[^A-Za-z0-9_-]/g, "") + "_" + id,
       game: game,
       title: {
@@ -453,7 +468,11 @@
         "xemse-voice": "Xəmsə - səsli oyun"
       }[game],
       teams: scores
-    });
+    };
+    if (Number.isInteger(playerScore) && playerScore >= -100000 && playerScore <= 100000) {
+      result.playerScore = playerScore;
+    }
+    saveGameResult(result);
   }
 
   function trackNhnWebSockets() {
@@ -496,7 +515,14 @@
         ref.on("value", function (snapshot) {
           var data = snapshot.val();
           if (!data || !isFinished(data)) return;
-          reportResult(game, attachedRoom, data.teams);
+          var ownTeamId = "";
+          var playerScore;
+          var player = game === "xemse-voice" && stored.pid && data.pl ? data.pl[stored.pid] : null;
+          if (player) {
+            ownTeamId = player.team;
+            playerScore = player.ps;
+          }
+          reportResult(game, attachedRoom, data.teams, ownTeamId, playerScore);
         }, function (error) {
           console.error("Oyun nəticəsini izləmək mümkün olmadı.", error);
         });
@@ -744,6 +770,7 @@
       getProfile: function () { return state.profile; },
       getSavedGames: getSavedGames,
       saveSavedGame: saveSavedGame,
+      deleteSavedGame: deleteSavedGame,
       openSignIn: function (message) {
         signInIntro.textContent = message || "Google hesabınızla daxil olun və ya hesab yaradın.";
         showView("signin");
