@@ -61,7 +61,7 @@ body.room .players.on{display:flex;animation:fi .6s cubic-bezier(.18,.8,.24,1)}
 .layer{position:fixed;inset:0;z-index:700;background:rgba(0,13,56,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .pnl{position:fixed;background:var(--c1);color:var(--fg);border-radius:28px;overflow:hidden;box-shadow:0 18px 50px rgba(0,20,110,.3)}
 .pc{height:100%;overflow:auto;padding:22px;display:flex;flex-direction:column}
-.eg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.eg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .ch{position:relative}.ch input{width:100%;height:44px;border-radius:16px;background:transparent;border:2px solid color-mix(in srgb,var(--fg) 30%,transparent);text-align:center;font-weight:500;font-size:13px;padding:0 22px;opacity:.5;color:var(--fg)}
 .ch input.f{opacity:1;font-weight:700}.ch input::placeholder{color:var(--fg)}
 .ch svg{position:absolute;right:6px;top:13px;width:16px;height:16px;stroke:var(--fg);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;opacity:.7}
@@ -141,15 +141,15 @@ const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen
 if(!phone){$('#s-intro').classList.remove('active');document.body.classList.add('go');$('#s-setup').classList.add('active');return}
 const t=$('#intro');t.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.18,.8,.24,1)',fill:'forwards'});await sleep(5600);const f=t.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'});await f.finished;$('#s-intro').classList.remove('active');document.body.classList.add('go');$('#s-setup').classList.add('active')})();
 /* vəziyyət */
-let cup='',P=[],N=2,cats=['','','','',''],Q=[0,1,2,3,4].map(()=>[null,null,null,null,null]),used=new Set(),curVal=0,savedGameId=null,saveMode=false,pendingSaveAction='';
-const R5=[0,1,2,3,4],val=r=>(r+1)*100;
+const R5=[0,1,2,3,4],C6=[0,1,2,3,4,5],val=r=>(r+1)*100;
+let cup='',P=[],N=2,cats=['','','','','',''],Q=C6.map(()=>[null,null,null,null,null]),used=new Set(),curVal=0,savedGameId=null,saveMode=false,pendingSaveAction='';
 /* oyunçu seçimi */
 function cnts(){const c=$('#cnts');c.replaceChildren();for(let k=1;k<=5;k++){const b=mk('button','cb'+(k===N?' on':''),k);b.type='button';b.onclick=()=>{N=k;cnts();names()};c.append(b)}}
 function names(){const g=$('#nm'),old=[...g.querySelectorAll('input')].map(x=>x.value);g.replaceChildren();for(let i=0;i<N;i++){const d=mk('div','slot'),x=mk('input','in');x.placeholder='Oyunçu adı';x.maxLength=24;x.value=old[i]||'';d.append(mk('b','',i+1),x);g.append(d)}}
 cnts();names();
-function packData(){const questions=[];R5.forEach(i=>R5.forEach(r=>{const q=Q[i][r];if(q)questions.push({categoryIndex:i,value:val(r),question:q.q,answer:q.a})}));return{id:savedGameId||undefined,title:cup,categories:cats,questions}}
+function packData(){const questions=[];C6.forEach(i=>R5.forEach(r=>{const q=Q[i][r];if(q)questions.push({categoryIndex:i,value:val(r),question:q.q,answer:q.a})}));return{id:savedGameId||undefined,title:cup,categories:cats,questions}}
 function checkTitle(){const input=$('#cup');cup=input.value.trim();input.classList.toggle('bad',!cup);if(!cup){shake(input);$('#setupMsg').textContent='Oyun üçün ad yazın.';return false}$('#setupMsg').textContent='';$('#ttl').textContent=cup;return true}
-function resetPackage(){savedGameId=null;cats=['','','','',''];Q=[0,1,2,3,4].map(()=>[null,null,null,null,null]);used.clear()}
+function resetPackage(){savedGameId=null;cats=['','','','','',''];Q=C6.map(()=>[null,null,null,null,null]);used.clear()}
 function enterEditor(){resetRoom();$('#cupEdit').value=cup;$('#ttl').textContent=cup;go('s-prep')}
 function resetRoom(){P=[];used.clear();curVal=0;window.onbeforeunload=null;document.body.classList.remove('room');$('#pl').classList.remove('on')}
 function hasSavedGameApi(){return !!(window.PikselAccount&&typeof window.PikselAccount.getProfile==='function'&&typeof window.PikselAccount.saveSavedGame==='function'&&typeof window.PikselAccount.getSavedGames==='function')}
@@ -162,7 +162,7 @@ async function savePackage(){if(!hasSavedGameApi()){$('#msg').textContent='Hesab
 const button=$('#savePack');button.disabled=true;$('#msg').textContent='Yadda saxlanılır…';try{await persistSavedGame();$('#msg').textContent='Oyun yadda saxlanıldı ✓'}catch(e){$('#msg').textContent=e.message||'Oyunu yadda saxlamaq alınmadı.'}finally{button.disabled=false}}
 function renderSavedGames(games){const section=$('#savedSection'),list=$('#savedGames');list.replaceChildren();section.hidden=!games.length;if(!games.length)return;games.forEach(game=>{const card=mk('div','box center'),title=mk('h3','',game.title),meta=mk('p','hint',(game.questions||[]).length+' sual');const actions=mk('div','actions'),edit=mk('button','btn ghost','Redaktə et'),play=mk('button','btn','Oyna');edit.onclick=()=>loadSavedGame(game,false);play.onclick=()=>loadSavedGame(game,true);actions.append(edit,play);card.append(title,meta,actions);list.append(card)})}
 async function refreshSavedGames(){if(!window.PikselAccount||typeof window.PikselAccount.getProfile!=='function'||!window.PikselAccount.getProfile()){renderSavedGames([]);return}if(typeof window.PikselAccount.getSavedGames!=='function'){renderSavedGames([]);$('#setupMsg').textContent='Hesab xidməti yenilənməlidir. Səhifəni yeniləyib yenidən cəhd edin.';return}try{renderSavedGames(await window.PikselAccount.getSavedGames())}catch(e){$('#setupMsg').textContent=e.message||'Yadda saxlanmış oyunları yükləmək alınmadı.'}}
-function loadSavedGame(game,play){cup=game.title;$('#cup').value=cup;$('#cupEdit').value=cup;cats=game.categories.slice();Q=[0,1,2,3,4].map(()=>[null,null,null,null,null]);(game.questions||[]).forEach(item=>{const row=item.value/100-1;if(Q[item.categoryIndex]&&row>=0&&row<5)Q[item.categoryIndex][row]={q:item.question,a:item.answer}});savedGameId=game.id;saveMode=true;used.clear();$('#ttl').textContent=cup;if(play)openPlayers();else go('s-prep')}
+function loadSavedGame(game,play){cup=game.title;$('#cup').value=cup;$('#cupEdit').value=cup;cats=(game.categories||[]).slice(0,6);while(cats.length<6)cats.push('');Q=C6.map(()=>[null,null,null,null,null]);(game.questions||[]).forEach(item=>{const row=item.value/100-1;if(Q[item.categoryIndex]&&row>=0&&row<5)Q[item.categoryIndex][row]={q:item.question,a:item.answer}});savedGameId=game.id;saveMode=true;used.clear();$('#ttl').textContent=cup;if(play)openPlayers();else go('s-prep')}
 $('#cupEdit').addEventListener('input',e=>{cup=e.target.value;$('#ttl').textContent=cup});
 $('#saveChoice').onclick=beginSavedGame;$('#guestChoice').onclick=()=>{if(checkTitle())guestWarning()};$('#savePack').onclick=savePackage;
 $('#create').onclick=()=>{const ins=[...$('#nm').querySelectorAll('input')];let bad=0;ins.forEach(x=>{const e=!x.value.trim();x.classList.toggle('bad',e);if(e){bad=1;shake(x)}});if(bad)return;
@@ -186,9 +186,9 @@ L.onclick=e=>{if(e.target===L)o.close()};stack.push(o);fn(c,o);return o}
 document.addEventListener('keydown',e=>{const o=stack[stack.length-1];if(!o)return;if(e.key==='Escape')o.close();else if(e.code==='Space'&&o.reveal){e.preventDefault();o.reveal()}});
 /* redaktor */
 $('#add').onclick=()=>openLayer($('#add'),980,640,(c,o)=>{c.append(mk('h2','','Sual əlavə et'));const g=mk('div','eg');
-R5.forEach(i=>{const w=mk('div','ch'),x=mk('input');x.placeholder='Kateqoriya '+(i+1);x.maxLength=30;x.value=cats[i];x.classList.toggle('f',!!x.value.trim());x.oninput=()=>{cats[i]=x.value;x.classList.toggle('f',!!x.value.trim())};
+C6.forEach(i=>{const w=mk('div','ch'),x=mk('input');x.placeholder='Kateqoriya '+(i+1);x.maxLength=30;x.value=cats[i];x.classList.toggle('f',!!x.value.trim());x.oninput=()=>{cats[i]=x.value;x.classList.toggle('f',!!x.value.trim())};
 w.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';w.prepend(x);g.append(w)});
-R5.forEach(r=>R5.forEach(i=>{const b=mk('button','ec'+(Q[i][r]?' on':''),val(r));b.type='button';b.onclick=()=>openCell(i,r,b);g.append(b)}));
+R5.forEach(r=>C6.forEach(i=>{const b=mk('button','ec'+(Q[i][r]?' on':''),val(r));b.type='button';b.onclick=()=>openCell(i,r,b);g.append(b)}));
 c.append(g);const a=mk('div','actions');a.style.marginTop='auto';const k=mk('button','btn','Bağla');k.onclick=()=>o.close();a.append(k);c.append(a)});
 function openCell(i,r,el){const cur=Q[i][r]||{q:'',a:''};openLayer(el,720,460,(c,o)=>{c.append(mk('h2','',(cats[i].trim()||'Kateqoriya '+(i+1))+' · '+val(r)));
 const q=mk('textarea','ta'),a=mk('textarea','ta');q.placeholder='Sual';a.placeholder='Cavab';q.value=cur.q;a.value=cur.a;a.style.flex='.5';
@@ -197,11 +197,11 @@ s.onclick=()=>{const qv=q.value.trim(),av=a.value.trim();if(qv&&av)Q[i][r]={q:qv
 b.append(x,s);c.append(q,a,b);q.focus()})}
 /* başlama */
 const fs=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){const m=$('#msg');if(m)m.textContent='Tam ekran rejimini aktivləşdirmək mümkün olmadı.'}};$('#fs').onclick=$('#fs2').onclick=fs;
-async function openPlayers(){const cols=R5.filter(i=>Q[i].some(Boolean)).length,mr=Math.max(-1,...R5.map(r=>Q.some(c=>c[r])?r:-1)),m=$('#msg');
+async function openPlayers(){const cols=C6.filter(i=>Q[i].some(Boolean)).length,mr=Math.max(-1,...R5.map(r=>Q.some(c=>c[r])?r:-1)),m=$('#msg');
 if(cols<3||mr<1){m.textContent='Oyuna başlamaq üçün ən azı 3 kateqoriyada sual olmalı və xal həddi ən azı 200 olmalıdır.';shake(m);return}if(saveMode){m.textContent='Yadda saxlanılır…';try{await persistSavedGame()}catch(e){m.textContent=e.message||'Oyunu yadda saxlamaq alınmadı.';return}}m.textContent='';$('#guestWarning').hidden=saveMode;$('#nm').querySelectorAll('input').forEach(x=>x.value='');names();go('s-players')}
 $('#start').onclick=openPlayers;
 $('#edit').onclick=()=>go('s-prep');
-function drawBoard(){const B=$('#board'),cs=R5.filter(i=>Q[i].some(Boolean)),rs=R5.filter(r=>Q.some(c=>c[r]));B.style.gridTemplateColumns='repeat('+cs.length+',minmax(0,1fr))';B.replaceChildren();
+function drawBoard(){const B=$('#board'),cs=C6.filter(i=>Q[i].some(Boolean)),rs=R5.filter(r=>Q.some(c=>c[r]));B.style.gridTemplateColumns='repeat('+cs.length+',minmax(0,1fr))';B.replaceChildren();
 cs.forEach(i=>B.append(mk('div','hd',cats[i].trim()||'Kateqoriya '+(i+1))));
 rs.forEach(r=>cs.forEach(i=>{if(!Q[i][r]){B.append(mk('div'));return}const t=mk('button','tile',val(r));t.type='button';t.disabled=used.has(i+'-'+r);t.onclick=()=>openQ(i,r,t);B.append(t)}))}
 function openQ(i,r,el){curVal=val(r);let shown=0,tm;
