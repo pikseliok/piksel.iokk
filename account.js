@@ -140,13 +140,15 @@
       var teams = item.teams || [];
       var own = ownTeamOf(item);
       if (!own) return;
-      var ownScore = item.game === "xemse-voice" && Number.isInteger(item.playerScore)
-        ? item.playerScore
-        : Number(own.score) || 0;
+      var ownTeamScore = Number(own.score) || 0;
       var topScore = teams.reduce(function (m, x) { return Math.max(m, Number(x.score) || 0); }, -Infinity);
       t.games += 1;
-      if (ownScore === topScore) t.first += 1;
-      t.points += ownScore; // qalib də olsa, uduzsa da toplanır
+      if (ownTeamScore === topScore) t.first += 1;
+      if (item.game === "xemse-voice") {
+        if (Number.isInteger(item.playerScore)) t.points += item.playerScore;
+      } else {
+        t.points += ownTeamScore;
+      }
     });
 
     STAT_GAMES.forEach(function (g) {
