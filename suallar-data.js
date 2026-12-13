@@ -3271,6 +3271,3 @@ V("Maykl Cordanın \"Çikaqo Bullz\"dan ayrıldığı mövsümündən bəhs edə
 ],
 }});
 })();
-/* CMS_PACKAGE:as:START */
-window.SUAL_DATA.push({"id":"as","title":"Salam","type":"nhn","date":"2026-12-13","link":"/as","tours":{"1":[{"question":"saasas","answer":"asasas asa","comment":"","source":"","criteria":"sas","handout":"sasasasas","reqImg":"","extraImage":"","author":""},{"question":"sasasasadad","answer":"adasasa","comment":"","source":"","criteria":"sasassasa","handout":"sasasasasassssssss","reqImg":"","extraImage":"","author":""},{"question":"asasasasasa","answer":"sasa","comment":"","source":"","criteria":"asa","handout":"","reqImg":"","extraImage":"","author":"sasasas"}]}});
-/* CMS_PACKAGE:as:END */
