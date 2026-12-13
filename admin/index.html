@@ -1,168 +1,266 @@
 <!doctype html>
 <html lang="az">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#b8d5ff">
-  <title>πksel - Admin paneli</title>
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
-  <script src="/theme-boot.js"></script>
-  <link rel="stylesheet" href="/admin/admin.css">
-  <script src="/admin/config.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="/admin/admin.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#b8d5ff">
+<title>πksel - Admin paneli</title>
+<link href="https://cdn.phototourl.com/member/2026-10-03-7c990532-b6d4-4529-87ea-f322379e1f97.png" rel="icon" type="image/png">
+<link href="https://cdn.phototourl.com/member/2026-10-03-7c990532-b6d4-4529-87ea-f322379e1f97.png" rel="apple-touch-icon">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<script src="/theme-boot.js"></script>
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/admin/config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="/admin/admin.js" defer></script>
+<style>.rte{margin:6px 0 12px;border:1px solid rgba(100,130,190,.45);border-radius:12px;overflow:hidden}
+.rte-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid rgba(100,130,190,.3)}
+.rte-bar button,.rte-bar input,.rte-bar select{font:inherit;color:inherit;background:transparent;border:1px solid rgba(100,130,190,.4);border-radius:8px;min-width:34px;height:32px;cursor:pointer}
+.rte-bar select option{color:#000}
+.rte-bar input{width:40px;padding:2px}
+.rte-area{min-height:72px;padding:10px 12px;outline:none;overflow-wrap:anywhere}
+.rte-area:focus{box-shadow:inset 0 0 0 2px #5b8def}
+.rte-source{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;pointer-events:none}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="/">πksel</a>
-      <span>Admin paneli</span>
-      <button id="signOut" class="button button-quiet" type="button" hidden>Çıxış</button>
-    </header>
+<main class="shell">
+<header class="topbar"><a class="brand" href="/">πksel</a><span>Admin paneli</span><button id="signOut" class="button button-quiet" type="button" hidden>Çıxış</button></header>
 
-    <section id="loginPanel" class="panel login-panel">
-      <p class="eyebrow">Təhlükəsiz giriş</p>
-      <h1>Google hesabı ilə daxil olun</h1>
-      <p class="muted">Yalnız admin siyahısındakı təsdiqlənmiş hesablar məzmunu idarə edə bilər.</p>
-      <div id="googleButton"></div>
-      <p id="configWarning" class="notice notice-warn" hidden></p>
-      <p id="loginStatus" class="status" role="status"></p>
-    </section>
+<section id="loginPanel" class="panel login-panel">
+<p class="eyebrow">Təhlükəsiz giriş</p><h1>Google hesabı ilə daxil olun</h1>
+<p class="muted">Yalnız admin siyahısındakı təsdiqlənmiş hesablar məzmunu idarə edə bilər.</p>
+<div id="googleButton"></div>
+<p id="configWarning" class="notice notice-warn" hidden></p>
+<p id="loginStatus" class="status" role="status"></p>
+</section>
 
-    <section id="cmsPanel" hidden>
-      <nav class="section-tabs" aria-label="Admin bölmələri">
-        <button id="notificationsTab" class="section-tab" type="button" aria-selected="false">Bildirişlər</button>
-        <button id="packagesTab" class="section-tab is-active" type="button" aria-selected="true">Paketlər</button>
-        <button id="announcementsTab" class="section-tab" type="button" aria-selected="false">Elanlar</button>
-      </nav>
+<section id="cmsPanel" hidden>
+<nav class="section-tabs" aria-label="Admin bölmələri">
+<button id="notificationsTab" class="section-tab" type="button" aria-selected="false">Bildirişlər</button>
+<button id="packagesTab" class="section-tab is-active" type="button" aria-selected="true">Paketlər</button>
+<button id="announcementsTab" class="section-tab" type="button" aria-selected="false">Elanlar</button>
+</nav>
 
-      <section id="packagesPanel">
-        <div class="page-heading">
-          <div>
-            <p class="eyebrow">GitHub-da saxlanılır</p>
-            <h1>Suallar paketləri</h1>
-            <p class="muted">Dəyişikliklər GitHub-a bir commit kimi göndərilir; ayrıca kontent bazası yoxdur.</p>
-          </div>
-          <button id="newPackage" class="button button-primary" type="button">+ Yeni paket</button>
-        </div>
-        <p id="cmsStatus" class="status" role="status"></p>
-        <div class="workspace">
-          <aside class="panel package-list">
-            <h2>Yayımlanmış paketlər</h2>
-            <div id="packageList"></div>
-          </aside>
-          <section class="panel editor">
-            <div class="editor-heading">
-              <div>
-                <p class="eyebrow">Paket redaktoru</p>
-                <h2 id="editorTitle">Yeni paket</h2>
-              </div>
-              <button id="deletePackage" class="button button-danger" type="button" hidden>Sil</button>
-            </div>
-            <form id="packageForm">
-              <div class="form-grid">
-                <label class="field"><span>Paketin adı</span><input name="title" maxlength="200" required></label>
-                <label class="field"><span>Slug (URL)</span><input name="id" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="numune-paketi" required></label>
-                <label class="field"><span>Format</span><select name="type" required><option value="nhn">Nə? Harada? Nə Zaman?</option><option value="breyn">Breyn Rinq</option><option value="xemse">Xəmsə</option><option value="ferdi">Fərdi Oyun</option></select></label>
-                <label class="field"><span>Tarix</span><input name="date" type="date" required></label>
-                <label class="field field-wide"><span>Şəkil linki (istəyə görə)</span><input name="icon" type="text" placeholder="https://... və ya /images/..."></label>
-                <label class="field"><span>Paketi əlavə edən</span><input name="authorName" maxlength="120" required></label>
-                <label class="field"><span>Instagram</span><input name="authorInstagram" maxlength="40" placeholder="/username"></label>
-              </div>
-              <div class="content-heading">
-                <div><h3>Sual məzmunu</h3><p class="muted" id="packageTypeHint"></p></div>
-                <button id="addSection" class="button button-secondary" type="button">+ Tur/bölmə</button>
-              </div>
-              <div id="sections"></div>
-              <div class="form-actions">
-                <button class="button button-primary" type="submit">GitHub-da yayımla</button>
-                <button id="resetForm" class="button button-quiet" type="button">Təmizlə</button>
-              </div>
-            </form>
-          </section>
-        </div>
-      </section>
+<section id="packagesPanel">
+<div class="page-heading"><div><p class="eyebrow">Platformada saxlanılır</p><h1>Suallar paketləri</h1><p class="muted">Dəyişikliklər birbaşa Platformaya göndərilir.</p></div>
+<button id="newPackage" class="button button-primary" type="button">+ Yeni paket</button></div>
+<p id="cmsStatus" class="status" role="status"></p>
+<div class="workspace">
+<aside class="panel package-list"><h2>Yayımlanmış paketlər</h2><div id="packageList"></div></aside>
+<section class="panel editor">
+<div class="editor-heading"><div><p class="eyebrow">Paket redaktoru</p><h2 id="editorTitle">Yeni paket</h2></div><button id="deletePackage" class="button button-danger" type="button" hidden>Sil</button></div>
+<form id="packageForm">
+<div class="form-grid">
+<label class="field"><span>Paketin adı</span><input name="title" maxlength="200" required></label>
+<label class="field"><span>Slug (URL)</span><input name="id" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="numune-paketi" required></label>
+<label class="field"><span>Format</span><select name="type" required><option value="nhn">Nə? Harada? Nə Zaman?</option><option value="breyn">Breyn Rinq</option><option value="xemse">Xəmsə</option><option value="ferdi">Fərdi Oyun</option></select></label>
+<label class="field"><span>Paketin oynanma tarixi</span><input name="date" type="date" required></label>
+<label class="field field-wide"><span>Şəkil linki (istəyə görə)</span><input name="icon" type="text" placeholder="https://... və ya /images/..."></label>
+<label class="field"><span>Paketi əlavə edən</span><input name="authorName" maxlength="120" required></label>
+<label class="field"><span>Instagram</span><input name="authorInstagram" maxlength="40" placeholder="/username"></label>
+</div>
+<div class="content-heading"><div><h3>Sual məzmunu</h3><p class="muted" id="packageTypeHint"></p></div><button id="addSection" class="button button-secondary" type="button">+ Tur/bölmə</button></div>
+<div id="sections"></div>
+<div class="form-actions"><button class="button button-primary" type="submit">Yayımla</button><button id="resetForm" class="button button-quiet" type="button">Təmizlə</button></div>
+</form>
+</section>
+</div>
+</section>
 
-      <section id="notificationsPanel" hidden>
-        <div class="page-heading">
-          <div><p class="eyebrow">GitHub-da saxlanılır</p><h1>Bildirişlər</h1><p class="muted">Aktiv bildirişlər saytda zəng düyməsindən görünür.</p></div>
-          <button id="newNotification" class="button button-primary" type="button">+ Yeni bildiriş</button>
-        </div>
-        <p id="notificationsStatus" class="status" role="status"></p>
-        <div class="workspace">
-          <aside class="panel package-list notification-list-panel">
-            <h2>Bildiriş siyahısı</h2>
-            <div id="notificationList"></div>
-          </aside>
-          <section class="panel editor">
-            <div class="editor-heading"><div><p class="eyebrow">Bildiriş redaktoru</p><h2 id="notificationEditorTitle">Yeni bildiriş</h2></div><button id="deleteNotification" class="button button-danger" type="button" hidden>Sil</button></div>
-            <form id="notificationForm">
-              <div class="form-grid">
-                <label class="field field-wide"><span>Başlıq</span><input name="title" maxlength="200" required></label>
-                <label class="field field-wide"><span>Mətn</span><textarea name="body" maxlength="4000" rows="5" required></textarea></label>
-                <label class="field field-wide"><span>Şəkil linki (istəyə görə)</span><input name="image" type="text" placeholder="https://... və ya /images/..."></label>
-                <label class="field"><span>Növ</span><select name="type" required><option value="elan">Elan</option><option value="turnir">Turnir</option><option value="yenilik">Yenilik</option><option value="umumi">Ümumi</option></select></label>
-                <label class="field check-field"><input name="active" type="checkbox" checked><span>Aktiv et və saytda yayımla</span></label>
-              </div>
-              <div class="form-actions">
-                <button class="button button-primary" type="submit">Bildirişi yadda saxla</button>
-                <button id="resetNotification" class="button button-quiet" type="button">Təmizlə</button>
-              </div>
-            </form>
-          </section>
-        </div>
-      </section>
+<section id="notificationsPanel" hidden>
+<div class="page-heading"><div><p class="eyebrow">Platformada saxlanılır</p><h1>Bildirişlər</h1><p class="muted">Aktiv bildirişlər saytda zəng düyməsindən görünür.</p></div>
+<button id="newNotification" class="button button-primary" type="button">+ Yeni bildiriş</button></div>
+<p id="notificationsStatus" class="status" role="status"></p>
+<div class="workspace">
+<aside class="panel package-list notification-list-panel"><h2>Bildiriş siyahısı</h2><div id="notificationList"></div></aside>
+<section class="panel editor">
+<div class="editor-heading"><div><p class="eyebrow">Bildiriş redaktoru</p><h2 id="notificationEditorTitle">Yeni bildiriş</h2></div><button id="deleteNotification" class="button button-danger" type="button" hidden>Sil</button></div>
+<form id="notificationForm">
+<div class="form-grid">
+<label class="field field-wide"><span>Başlıq</span><input name="title" maxlength="200" required></label>
+<label class="field field-wide"><span>Mətn</span><textarea name="body" maxlength="4000" rows="5" required></textarea></label>
+<label class="field field-wide"><span>Şəkil linki (istəyə görə)</span><input name="image" type="text" placeholder="https://... və ya /images/..."></label>
+<label class="field"><span>Növ</span><select name="type" required><option value="elan">Elan</option><option value="turnir">Turnir</option><option value="yenilik">Yenilik</option><option value="umumi">Ümumi</option></select></label>
+<label class="field check-field"><input name="active" type="checkbox" checked><span>Aktiv et və saytda yayımla</span></label>
+</div>
+<div class="form-actions"><button class="button button-primary" type="submit">Bildirişi yadda saxla</button><button id="resetNotification" class="button button-quiet" type="button">Təmizlə</button></div>
+</form>
+</section>
+</div>
+</section>
 
-      <section id="announcementsPanel" hidden>
-        <div class="page-heading">
-          <div><p class="eyebrow">Elan idarəetməsi</p><h1>Elanlar</h1><p class="muted">Komanda və oyunçu elanları ilə yanaşı oyun, yarış və turnir elanlarını da saytda yayımlayın.</p></div>
-          <button id="newAnnouncement" class="button button-primary" type="button">+ Yeni elan</button>
-        </div>
-        <p id="announcementsStatus" class="status" role="status"></p>
-        <div class="workspace">
-          <aside class="panel package-list">
-            <h2>Elan siyahısı</h2>
-            <div id="announcementList"></div>
-          </aside>
-          <section class="panel editor">
-            <div class="editor-heading"><div><p class="eyebrow">Elan redaktoru</p><h2 id="announcementEditorTitle">Yeni elan</h2></div><button id="deleteAnnouncement" class="button button-danger" type="button" hidden>Sil</button></div>
-            <form id="announcementForm">
-              <div class="form-grid">
-                <label class="field field-wide"><span>Elan növü</span><select name="type" required><option value="komanda">Komanda oyunçu axtarır</option><option value="oyuncu">Oyunçu komanda axtarır</option><option value="event">Oyun / yarış / turnir elanı</option></select></label>
-              </div>
-              <div id="announcementLegacyFields" class="form-grid">
-                <label class="field"><span>Ad və soyad / komanda kapitanı</span><input name="name" maxlength="160" required></label>
-                <label class="field" id="announcementTeamField"><span>Komanda</span><input name="team" maxlength="160"></label>
-                <label class="field"><span>Oyun</span><input name="game" maxlength="200" required></label>
-                <label class="field"><span>Əlaqə nömrəsi</span><input name="phone" maxlength="40" required></label>
-                <label class="field"><span>Instagram</span><input name="insta" maxlength="40"></label>
-              </div>
-              <div id="announcementEventFields" class="form-grid" hidden>
-                <label class="field"><span>Elan kateqoriyası</span><select name="eventType" required><option value="oyun">Oyun</option><option value="yarish">Yarış</option><option value="turnir">Turnir</option></select></label>
-                <label class="field"><span>Elanın başlığı</span><input name="title" maxlength="200" required></label>
-                <label class="field"><span>Oyun / yarışın adı</span><input name="eventGame" maxlength="200" required></label>
-                <label class="field"><span>Foto / afişa linki</span><input name="image" maxlength="2000" placeholder="https://... və ya /images/..."></label>
-                <label class="field field-wide"><span>Yarış haqqında</span><textarea name="about" maxlength="4000" rows="4" required></textarea></label>
-                <label class="field"><span>Yarışın keçiriləcəyi tarix</span><input name="date" type="date" required></label>
-                <label class="field"><span>Keçiriləcəyi yer (və ya onlayn)</span><input name="venue" maxlength="200" required></label>
-                <label class="field"><span>İştirak haqqı</span><input name="fee" maxlength="100" placeholder="Məsələn: 20 AZN və ya Ödənişsiz"></label>
-                <label class="field"><span>Müəllif / təşkilatçı</span><input name="author" maxlength="160" required></label>
-                <label class="field"><span>Əlaqə nömrəsi</span><input name="eventPhone" maxlength="40" required></label>
-                <label class="field"><span>Instagram</span><input name="eventInsta" maxlength="40"></label>
-                <label class="field check-field field-wide"><input name="active" type="checkbox" checked><span>Elanı saytda yayımla</span></label>
-              </div>
-              <div class="form-actions">
-                <button class="button button-primary" type="submit">Elanı yadda saxla</button>
-                <button id="resetAnnouncement" class="button button-quiet" type="button">Təmizlə</button>
-              </div>
-            </form>
-          </section>
-        </div>
-      </section>
-    </section>
-  </main>
+<section id="announcementsPanel" hidden>
+<div class="page-heading"><div><p class="eyebrow">Elan idarəetməsi</p><h1>Elanlar</h1><p class="muted">Komanda və oyunçu elanları ilə yanaşı oyun, yarış və turnir elanlarını da saytda yayımlayın.</p></div>
+<button id="newAnnouncement" class="button button-primary" type="button">+ Yeni elan</button></div>
+<p id="announcementsStatus" class="status" role="status"></p>
+<div class="workspace">
+<aside class="panel package-list"><h2>Elan siyahısı</h2><div id="announcementList"></div></aside>
+<section class="panel editor">
+<div class="editor-heading"><div><p class="eyebrow">Elan redaktoru</p><h2 id="announcementEditorTitle">Yeni elan</h2></div><button id="deleteAnnouncement" class="button button-danger" type="button" hidden>Sil</button></div>
+<form id="announcementForm">
+<div class="form-grid"><label class="field field-wide"><span>Elan növü</span><select name="type" required><option value="komanda">Komanda oyunçu axtarır</option><option value="oyuncu">Oyunçu komanda axtarır</option><option value="event">Oyun / yarış / turnir elanı</option></select></label></div>
+<div id="announcementLegacyFields" class="form-grid">
+<label class="field"><span>Ad və soyad / komanda kapitanı</span><input name="name" maxlength="160" required></label>
+<label class="field" id="announcementTeamField"><span>Komanda</span><input name="team" maxlength="160"></label>
+<label class="field"><span>Oyun</span><input name="game" maxlength="200" required></label>
+<label class="field"><span>Əlaqə nömrəsi</span><input name="phone" maxlength="40" required></label>
+<label class="field"><span>Instagram</span><input name="insta" maxlength="40"></label>
+</div>
+<div id="announcementEventFields" class="form-grid" hidden>
+<label class="field"><span>Elan kateqoriyası</span><select name="eventType" required><option value="oyun">Oyun</option><option value="yarish">Yarış</option><option value="turnir">Turnir</option></select></label>
+<label class="field"><span>Elanın başlığı</span><input name="title" maxlength="200" required></label>
+<label class="field"><span>Oyun / yarışın adı</span><input name="eventGame" maxlength="200" required></label>
+<label class="field"><span>Foto / afişa linki</span><input name="image" maxlength="2000" placeholder="https://... və ya /images/..."></label>
+<label class="field field-wide"><span>Yarış haqqında</span><textarea name="about" maxlength="4000" rows="4" required></textarea></label>
+<label class="field"><span>Yarışın keçiriləcəyi tarix</span><input name="date" type="date" required></label>
+<label class="field"><span>Keçiriləcəyi yer (və ya onlayn)</span><input name="venue" maxlength="200" required></label>
+<label class="field"><span>İştirak haqqı</span><input name="fee" maxlength="100" placeholder="Məsələn: 20 AZN və ya Ödənişsiz"></label>
+<label class="field"><span>Müəllif / təşkilatçı</span><input name="author" maxlength="160" required></label>
+<label class="field"><span>Əlaqə nömrəsi</span><input name="eventPhone" maxlength="40" required></label>
+<label class="field"><span>Instagram</span><input name="eventInsta" maxlength="40"></label>
+<label class="field check-field field-wide"><input name="active" type="checkbox" checked><span>Elanı saytda yayımla</span></label>
+</div>
+<div class="form-actions"><button class="button button-primary" type="submit">Elanı yadda saxla</button><button id="resetAnnouncement" class="button button-quiet" type="button">Təmizlə</button></div>
+</form>
+</section>
+</div>
+</section>
+</section>
+</main>
+<script>(() => {
+  // Sağ klik və Ctrl+U (həmçinin F12, Ctrl+Shift+I/J/C) bloku
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (k === "f12" || (mod && k === "u") || (mod && e.shiftKey && "ijc".includes(k))) e.preventDefault();
+  }, true);
+
+  const OK = ["B","STRONG","I","EM","U","S","STRIKE","BR","FONT","A","SUB","SUP","DIV","P"];
+  function clean(html) {
+    const doc = new DOMParser().parseFromString(html.replace(/\n/g, "<br>"), "text/html");
+    doc.querySelectorAll("script,style,iframe,object").forEach(n => n.remove());
+    [...doc.body.querySelectorAll("*")].reverse().forEach(n => {
+      if (!OK.includes(n.tagName)) return n.replaceWith(...n.childNodes);
+      [...n.attributes].forEach(a => {
+        const keep = (n.tagName === "FONT" && a.name === "color") ||
+          (n.tagName === "A" && a.name === "href" && /^https?:/i.test(a.value));
+        if (!keep) n.removeAttribute(a.name);
+      });
+    });
+    return doc.body.innerHTML;
+  }
+  const output = html => clean(html)
+    .replace(/<(div|p)>/gi, "<br>").replace(/<\/(div|p)>/gi, "")
+    .replace(/^(<br>)+|(<br>)+$/g, "");
+
+  const TOOLS = [["bold","<b>B</b>","Qalın"],["italic","<i>I</i>","Kursiv"],["underline","<u>U</u>","Altdan xətt"],
+    ["strikeThrough","<s>S</s>","Üstdən xətt"],["superscript","x²","Üst indeks"],["subscript","x₂","Alt indeks"],
+    ["createLink","🔗","Link"],["removeFormat","Tx","Formatı təmizlə"],["undo","↶","Geri"],["redo","↷","İrəli"]];
+  const native = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+
+  function enhance(source) {
+    if (source.dataset.rte) return;
+    source.dataset.rte = "1";
+    const box = document.createElement("div"), bar = document.createElement("div"), area = document.createElement("div");
+    box.className = "rte"; bar.className = "rte-bar"; area.className = "rte-area";
+    area.contentEditable = "true";
+    area.setAttribute("role", "textbox");
+    area.setAttribute("aria-multiline", "true");
+    area.setAttribute("aria-label", source.closest("label")?.textContent.trim() || "Mətn");
+
+    const sync = () => {
+      native.set.call(source, output(area.innerHTML));
+      source.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const run = (cmd, value) => {
+      area.focus();
+      document.execCommand("styleWithCSS", false, false);
+      document.execCommand(cmd, false, value);
+      sync();
+    };
+    TOOLS.forEach(([cmd, label, title]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.innerHTML = label; b.title = title;
+      b.onmousedown = e => e.preventDefault();
+      b.onclick = () => {
+        if (cmd !== "createLink") return run(cmd);
+        const sel = getSelection(), range = sel.rangeCount && sel.getRangeAt(0).cloneRange();
+        const url = prompt("Link (https://...)");
+        if (range && /^https?:\/\//i.test(url || "")) { area.focus(); sel.removeAllRanges(); sel.addRange(range); run(cmd, url); }
+      };
+      bar.append(b);
+    });
+    const color = document.createElement("input");
+    color.type = "color"; color.title = "Mətn rəngi"; color.value = "#d92d20";
+    let saved;
+    color.onpointerdown = () => { const s = getSelection(); saved = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
+    color.onchange = () => {
+      area.focus();
+      if (saved) { getSelection().removeAllRanges(); getSelection().addRange(saved); }
+      run("foreColor", color.value);
+    };
+    bar.append(color);
+
+    const load = () => { area.innerHTML = clean(native.get.call(source)); };
+    Object.defineProperty(source, "value", {
+      configurable: true,
+      get: () => native.get.call(source),
+      set: v => { native.set.call(source, v); load(); }
+    });
+    area.addEventListener("input", sync);
+    area.addEventListener("paste", e => {
+      e.preventDefault();
+      document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+    });
+    source.addEventListener("focus", () => area.focus());
+    source.addEventListener("invalid", () => setTimeout(() => area.focus()));
+    source.form?.addEventListener("reset", () => setTimeout(load));
+    source.classList.add("rte-source");
+    source.tabIndex = -1;
+    box.append(bar, area);
+    (source.closest("label") || source).after(box);
+    load();
+  }
+
+  const root = document.getElementById("sections");
+  if (!root) return;
+  const scan = () => root.querySelectorAll("textarea").forEach(enhance);
+  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  scan();
+})();
+
+// Yazılar, tarix etiketi və favicon
+(() => {
+  const icon = "https://cdn.phototourl.com/member/2026-10-03-7c990532-b6d4-4529-87ea-f322379e1f97.png";
+  ["icon", "apple-touch-icon"].forEach(rel => {
+    const l = document.createElement("link");
+    l.rel = rel; l.href = icon; document.head.append(l);
+  });
+  const RULES = [
+    [/Dəyişikliklər GitHub-a bir commit kimi göndərilir;.*$/, "Dəyişikliklər birbaşa Platformaya göndərilir."],
+    [/GitHub-da yayımla(?!\p{L})/giu, "Yayımla"],
+    [/GitHub-da saxlanılır/gi, "Platformada saxlanılır"],
+    [/GitHub-da/gi, "Platformada"],
+    [/GitHub-dan/gi, "Platformadan"],
+    [/GitHub-[ay]a/gi, "Platformaya"],
+    [/GitHub/gi, "Platforma"],
+    [/^Tarix$/, "Paketin oynanma tarixi"]
+  ];
+  const fix = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) {
+      if (n.parentElement.closest(".rte,textarea,script,style")) continue;
+      const t = RULES.reduce((s, [a, b]) => s.replace(a, b), n.nodeValue);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+  };
+  new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, characterData: true });
+  fix();
+})();
+</script>
 </body>
 </html>
