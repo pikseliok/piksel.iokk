@@ -6,9 +6,10 @@ event announcements use the private Cloudflare KV binding. Canonical package
 JSON, the generated package page, the package catalog, and search/author data
 are published together in one GitHub commit.
 
-Only packages created through this CMS appear in its management list. Existing
-legacy package pages are left unchanged and are not yet editable from this
-panel; importing them is a separate migration.
+Community-submitted packages are stored as canonical CMS packages and appear
+in the admin management list for review and editing. Legacy package pages
+without canonical package data are left unchanged and are not editable from
+this panel; importing them is a separate migration.
 
 Packages created here use the same `/paket.css` design as the existing package
 pages. Only Xəmsə and Fərdi Oyun packages render topic navigation. A package

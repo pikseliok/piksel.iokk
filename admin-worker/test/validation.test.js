@@ -568,11 +568,13 @@ test("stores event announcements privately and publishes only active events", as
   }
 });
 
-test("publishes canonical content and all generated surfaces in one GitHub commit", async () => {
+test("admin CMS can edit a community package and regenerate its public surfaces", async () => {
   const originalFetch = globalThis.fetch;
+  const communityPackage = packageData({ authorName: "Community User" });
   const blobs = {
     template: "<html><head><!-- PACKAGE_DATA --></head></html>",
     search: "window.SUAL_DATA = window.SUAL_DATA || [];\n",
+    community: JSON.stringify(communityPackage),
   };
   let treeRequest;
   let refUpdated = false;
@@ -599,12 +601,14 @@ test("publishes canonical content and all generated surfaces in one GitHub commi
         truncated: false,
         tree: [
           { path: "admin/package-template.html", type: "blob", sha: "template" },
+          { path: "admin/packages/numune-paketi.json", type: "blob", sha: "community" },
           { path: "suallar-data.js", type: "blob", sha: "search" },
         ],
       });
     }
-    if (url.pathname.endsWith("/git/blobs/template") || url.pathname.endsWith("/git/blobs/search")) {
-      const sha = url.pathname.endsWith("/template") ? "template" : "search";
+    if (url.pathname.endsWith("/git/blobs/template") || url.pathname.endsWith("/git/blobs/search") || url.pathname.endsWith("/git/blobs/community")) {
+      const sha = url.pathname.endsWith("/template") ? "template"
+        : url.pathname.endsWith("/search") ? "search" : "community";
       return Response.json({ encoding: "base64", content: Buffer.from(blobs[sha]).toString("base64") });
     }
     if (url.pathname.endsWith("/git/trees") && options.method === "POST") {
@@ -629,7 +633,10 @@ test("publishes canonical content and all generated surfaces in one GitHub commi
         Authorization: "Bearer test-id-token",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(packageData({ title: "Test <script>not executable</script>" })),
+      body: JSON.stringify(packageData({
+        title: "Test <script>not executable</script>",
+        authorName: "Community User",
+      })),
     });
     const result = await worker.fetch(request, {
       GOOGLE_CLIENT_ID: "public-client-id",
@@ -649,6 +656,9 @@ test("publishes canonical content and all generated surfaces in one GitHub commi
       "published-packages.js",
       "suallar-data.js",
     ]);
+    const updatedPackage = treeRequest.tree.find((entry) => entry.path === "admin/packages/numune-paketi.json").content;
+    assert.equal(JSON.parse(updatedPackage).title, "Test <script>not executable</script>");
+    assert.equal(JSON.parse(updatedPackage).authorName, "Community User");
     const catalog = treeRequest.tree.find((entry) => entry.path === "published-packages.js").content;
     assert.match(catalog, /\\u003cscript\\u003e/);
     assert.doesNotMatch(catalog, /<script>not executable<\/script>/);

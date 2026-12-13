@@ -2,6 +2,14 @@
 .add-package-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .add-package-button:active{transform:scale(.98)}
 .community-package-dialog{width:min(900px,calc(100vw - 24px));max-height:min(92dvh,920px);margin:auto;padding:0;border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);border-radius:24px;background:var(--c1);color:var(--fg);font-family:Montserrat,system-ui,sans-serif}
+.community-package-dialog[open]{animation:community-dialog-in .32s cubic-bezier(.16,1,.3,1) both}
+.community-package-dialog[open]::backdrop{animation:community-backdrop-in .28s ease both}
+.community-package-dialog.is-closing[open]{animation:community-dialog-out .24s ease-in both;pointer-events:none}
+.community-package-dialog.is-closing[open]::backdrop{animation:community-backdrop-out .22s ease-in both}
+@keyframes community-dialog-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes community-dialog-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes community-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes community-backdrop-out{from{opacity:1}to{opacity:0}}
 .community-package-dialog::backdrop{background:rgba(0,5,33,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .community-package-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid color-mix(in srgb,var(--fg) 22%,transparent)}
 .community-package-header h2{font-size:20px;line-height:1.2}
@@ -31,4 +39,4 @@
 .community-package-status[data-kind=success]{color:#9df0b4}
 .community-package-form>[data-submit]{margin-top:16px}
 @media(max-width:700px){.add-package-button{height:52px;border-radius:26px;font-size:16px}.community-package-header{padding:15px 16px}.community-package-header h2{font-size:17px}.community-package-body{padding:16px;max-height:calc(min(92dvh,920px) - 68px)}.community-package-grid{grid-template-columns:1fr}.community-package-field.wide,.community-package-author{grid-column:auto}.community-package-section,.community-package-group,.community-package-question{padding:11px}}
-@media(prefers-reduced-motion:reduce){.add-package-button{transition:none}}
+@media(prefers-reduced-motion:reduce){.add-package-button{transition:none}.community-package-dialog[open],.community-package-dialog[open]::backdrop,.community-package-dialog.is-closing[open],.community-package-dialog.is-closing[open]::backdrop{animation:none}}

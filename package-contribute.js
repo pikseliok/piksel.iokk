@@ -7,7 +7,7 @@
 
   var styles = document.createElement("link");
   styles.rel = "stylesheet";
-  styles.href = "/package-contribute.css?v=1";
+  styles.href = "/package-contribute.css?v=2";
   document.head.appendChild(styles);
 
   var addButton = document.createElement("button");
@@ -52,6 +52,9 @@
   var typeInput = form.elements.type;
   var slugManuallyEdited = false;
   var pendingOpen = false;
+  var cleanSnapshot = "";
+  var closeTimer = null;
+  var closeAnimationEnd = null;
   var draft;
 
   function emptyQuestion() {
@@ -90,6 +93,48 @@
     authorNode.textContent = profile.name || "";
     setStatus("");
     renderSections();
+    cleanSnapshot = editorSnapshot();
+  }
+
+  function editorSnapshot() {
+    return JSON.stringify({
+      draft: draft,
+      values: Array.from(form.querySelectorAll("input, textarea, select"), function (field) {
+        return field.value;
+      })
+    });
+  }
+
+  function closeDialog(skipConfirmation, onClosed) {
+    if (!dialog.open) {
+      if (onClosed) onClosed();
+      return;
+    }
+    if (dialog.classList.contains("is-closing")) return;
+    if (!skipConfirmation && cleanSnapshot !== editorSnapshot() &&
+      !window.confirm("Yadda saxlanmamış dəyişikliklər var. Pəncərəni bağlasanız, onlar itəcək. Çıxmaq istədiyinizə əminsiniz?")) {
+      return;
+    }
+
+    dialog.classList.add("is-closing");
+    var finish = function () {
+      if (!dialog.open || !dialog.classList.contains("is-closing")) return;
+      if (closeTimer !== null) window.clearTimeout(closeTimer);
+      closeTimer = null;
+      if (closeAnimationEnd) dialog.removeEventListener("animationend", closeAnimationEnd);
+      closeAnimationEnd = null;
+      dialog.classList.remove("is-closing");
+      dialog.close();
+      if (onClosed) onClosed();
+    };
+    closeAnimationEnd = function (event) {
+      if (event.target === dialog && event.animationName === "community-dialog-out") finish();
+    };
+    dialog.addEventListener("animationend", closeAnimationEnd);
+    closeTimer = window.setTimeout(
+      finish,
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280
+    );
   }
 
   function setStatus(message, kind) {
@@ -286,7 +331,10 @@
   function openForProfile(profile, reset) {
     if (reset) resetDraft(profile);
     else authorNode.textContent = profile.name || "";
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.classList.remove("is-closing");
+      dialog.showModal();
+    }
   }
 
   function signInThenOpen(reset) {
@@ -329,8 +377,7 @@
       setStatus("Hesab xidməti hələ yüklənməyib. Bir az sonra yenidən cəhd edin.", "error");
       return;
     }
-    dialog.close();
-    signInThenOpen(false);
+    closeDialog(true, function () { signInThenOpen(false); });
   }
 
   async function submitPackage() {
@@ -365,7 +412,7 @@
         return;
       }
       if (!result.ok) throw new Error(data.error || `Paket yayımlanmadı (${result.status}).`);
-      dialog.close();
+      closeDialog(true);
       showToast("Paket uğurla yayıma göndərildi. Saytda görünməsi bir az vaxt ala bilər.");
     } catch (error) {
       setStatus(error.message || "Paket yayımlanmadı. Yenidən cəhd edin.", "error");
@@ -404,10 +451,10 @@
     draft.sections.push(newSection(draft.sections.length, draft.type));
     renderSections();
   });
-  dialog.querySelector(".community-package-close").addEventListener("click", function () { dialog.close(); });
-  dialog.addEventListener("click", function (event) {
-    if (event.target === dialog) dialog.close();
+  dialog.querySelector(".community-package-close").addEventListener("click", function () {
+    closeDialog(false);
   });
+  dialog.addEventListener("cancel", function (event) { event.preventDefault(); });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (form.reportValidity()) submitPackage();
