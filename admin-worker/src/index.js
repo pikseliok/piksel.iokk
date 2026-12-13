@@ -105,7 +105,7 @@ const PAGE_TEMPLATE = [
   ".ans-label{font-weight:700}",
   ".ans-row a{text-decoration:underline;word-break:break-all}",
   ".author-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
-  ".added-strip{width:100%;margin-top:14px;padding:8px 14px;border-radius:14px;background:var(--c1);color:var(--fg);font-size:13px;font-weight:500;line-height:1.4;text-align:left}",
+  ".added-strip{width:100%;margin-top:14px;padding:8px 14px;border-radius:14px;background:var(--c1);color:var(--fg);font-size:var(--pq);font-weight:500;line-height:1.4;text-align:left}",
   ".added-strip b{font-weight:700}",
   ".added-strip a{color:inherit;text-decoration:none;cursor:pointer}",
   "@media (max-width:700px){.added-strip{padding:8px 12px;border-radius:12px}}",
@@ -778,7 +778,7 @@ function adderStripHtml(pkg) {
   const who = pkg.authorInstagram
     ? `<a href="https://www.instagram.com/${escapeHtml(pkg.authorInstagram)}" rel="noopener noreferrer" target="_blank" style="font-weight:700">${name}</a>`
     : `<b>${name}</b>`;
-  return `<div class="added-strip frame" style="--i:8">Paketi əlavə edən: ${who}</div>`;
+  return `<div class="added-strip frame" style="--i:8;font-size:var(--pq)">Paketi əlavə etdi: ${who}</div>`;
 }
 
 export function renderPackage(template, pkg) {

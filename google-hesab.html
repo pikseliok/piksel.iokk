@@ -95,7 +95,7 @@
       const packageAuthor = document.getElementById("packageAuthor");
       if (pkg.authorName || pkg.authorInstagram) {
         packageAuthor.hidden = false;
-        packageAuthor.append(document.createTextNode(`Paketi əlavə edən: ${pkg.authorName || ""}`));
+        packageAuthor.append(document.createTextNode(`Paketi əlavə etdi: ${pkg.authorName || ""}`));
         if (pkg.authorInstagram) {
           if (pkg.authorName) packageAuthor.append(document.createTextNode(" · "));
           const link = document.createElement("a");
