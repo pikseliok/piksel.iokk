@@ -16,14 +16,32 @@
 <script src="/admin/config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="/admin/admin.js" defer></script>
-<style>.rte{margin:6px 0 12px;border:1px solid rgba(100,130,190,.45);border-radius:12px;overflow:hidden}
-.rte-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid rgba(100,130,190,.3)}
-.rte-bar button,.rte-bar input,.rte-bar select{font:inherit;color:inherit;background:transparent;border:1px solid rgba(100,130,190,.4);border-radius:8px;min-width:34px;height:32px;cursor:pointer}
-.rte-bar select option{color:#000}
-.rte-bar input{width:40px;padding:2px}
-.rte-area{min-height:72px;padding:10px 12px;outline:none;overflow-wrap:anywhere}
-.rte-area:focus{box-shadow:inset 0 0 0 2px #5b8def}
-.rte-source{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;pointer-events:none}
+<style>
+*{box-sizing:border-box}
+html body .shell{max-width:920px;margin:0 auto;padding:16px}
+html body .workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+html body .package-list{max-height:280px;overflow:auto;position:static}
+html body .panel{border:2px solid #5b7fd6;border-radius:18px;padding:18px;margin:0 0 16px;width:100%}
+html body .section-card{border:2px solid #5b7fd6;border-radius:16px;padding:14px;margin:0 0 16px}
+html body .group-card,html body .question-card{border:2px solid #8aa6e6;border-radius:14px;padding:14px;margin:12px 0}
+html body .form-grid,html body .question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+html body .form-grid[hidden]{display:none}
+html body .field{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0}
+html body .field[hidden]{display:none}
+html body .field-wide{grid-column:1/-1}
+html body .field input:not([type=checkbox]),html body .field select,html body .field textarea{width:100%;min-height:44px;border:1.5px solid #8aa6e6;border-radius:12px;padding:10px 12px}
+html body .check-field{flex-direction:row;align-items:center;min-height:44px}
+html body .card-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;margin-bottom:10px}
+html body .inline-actions,html body .form-actions{display:flex;justify-content:center;gap:10px;margin-top:14px}
+@media(max-width:600px){html body .form-grid,html body .question-grid{grid-template-columns:minmax(0,1fr)}html body .panel{padding:12px}html body .section-card,html body .group-card,html body .question-card{padding:10px}}
+.rte{border:1.5px solid #8aa6e6;border-radius:12px}
+.rte-area{min-height:72px;padding:10px 12px;outline:none;overflow-wrap:anywhere;border-radius:11px}
+.rte-area:focus{box-shadow:0 0 0 2px #5b7fd6}
+html body .field textarea.rte-source{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;pointer-events:none}
+.rte-bar{position:fixed;z-index:10000;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;width:max-content;max-width:min(340px,calc(100vw - 16px));background:#0b1340;border:2px solid #5b7fd6;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.rte-bar[hidden]{display:none}
+.rte-bar button{font:inherit;color:#fff;background:transparent;border:1px solid #6b7fc4;border-radius:8px;min-width:34px;height:34px;cursor:pointer}
+.rte-bar .swatch{min-width:34px;width:34px;border:2px solid #fff;border-radius:50%}
 </style>
 </head>
 <body>
