@@ -87,12 +87,12 @@
     });
     const add = (label, key, multi = false, required = false) =>
       grid.append(field(label, question[key], (v) => { question[key] = key.endsWith("Img") || key === "extraImage" ? v.trim() : v; }, multi, required, multi));
-    if (draft.type === "nhn") grid.append(kindField(question));
+    if (draft.type === "nhn") { grid.append(kindField(question)); add("Sual müəllifi (istəyə görə)", "author"); }
     add("Sual", "question", true, true);
     add("Cavab", "answer", true, true);
     add("Sayılma meyarı", "criteria", true);
     add("Şərh", "comment", true);
-    if (draft.type !== "xemse") add("Sual müəllifi (istəyə görə)", "author");
+    if (draft.type === "breyn" || draft.type === "ferdi") { add("Sual müəllifi (istəyə görə)", "author"); grid.lastChild.classList.add("field-wide"); }
     add("Paylama materialı", "handout", true);
     add("Rekvizit şəkli (HTTPS və ya / yol)", "reqImg");
     add("Cavab üçün əlavə şəkil", "extraImage");
@@ -125,7 +125,7 @@
           const label = breyn ? "Döyüş" : "Mövzu";
           if (breyn && (!group.name || group.name === "Sual bloku")) group.name = `${ROMAN[gi] || gi + 1} Döyüş`;
           box.append(heading(`${label} ${gi + 1}`, breyn ? "Döyüşü sil" : "Mövzunu sil", section.groups.length > 1 && (() => section.groups.splice(gi, 1))));
-          fields.append(field(breyn ? "Döyüşün adı" : "Mövzunun adı", group.name, (v) => { group.name = v; }, false, true));
+          fields.append(field(breyn ? "Döyüşün adı" : "Mövzunun adı", group.name, (v) => { group.name = v; }, false, true, breyn));
           if (!breyn) fields.append(field(draft.type === "xemse" ? "Müəllif (vacibdir)" : "Müəllif (istəyə görə)", group.author, (v) => { group.author = v; }, false, draft.type === "xemse"));
           box.append(fields);
           group.questions.forEach((q, i) => box.append(questionCard(section, group, q, i + 1, group.questions.length > 1)));
@@ -478,51 +478,69 @@
 
   const TOOLS = [["bold","<b>B</b>","Qalın"],["italic","<i>I</i>","Kursiv"],["underline","<u>U</u>","Altdan xətt"],
     ["strikeThrough","<s>S</s>","Üstdən xətt"],["superscript","x²","Üst indeks"],["subscript","x₂","Alt indeks"],
-    ["createLink","🔗","Link"],["removeFormat","Tx","Formatı təmizlə"],["undo","↶","Geri"],["redo","↷","İrəli"]];
+    ["createLink","🔗","Link"],["removeFormat","Tx","Formatı təmizlə"]];
+  const bar = document.createElement("div");
+  bar.className = "rte-bar";
+  bar.hidden = true;
+  document.body.append(bar);
+  let area = null, range = null;
+  const hide = () => { bar.hidden = true; };
+  const place = () => {
+    const s = getSelection();
+    if (!s.rangeCount || s.isCollapsed) return hide();
+    const r = s.getRangeAt(0), node = r.commonAncestorContainer;
+    const host = (node.nodeType === 1 ? node : node.parentElement)?.closest(".rte-area");
+    if (!host) return hide();
+    area = host; range = r.cloneRange();
+    bar.hidden = false;
+    const box = r.getBoundingClientRect(), w = bar.offsetWidth, h = bar.offsetHeight;
+    const below = box.bottom + 10;
+    bar.style.left = Math.max(8, Math.min(box.left + box.width / 2 - w / 2, innerWidth - w - 8)) + "px";
+    bar.style.top = Math.max(8, below + h > innerHeight ? box.top - h - 10 : below) + "px";
+  };
+  document.addEventListener("selectionchange", place);
+  addEventListener("scroll", place, true);
+  addEventListener("resize", place);
+  const run = (cmd, value) => {
+    if (!area?.isConnected) return hide();
+    area.focus();
+    const s = getSelection(); s.removeAllRanges(); s.addRange(range);
+    document.execCommand("styleWithCSS", false, false);
+    document.execCommand(cmd, false, value);
+    area.dispatchEvent(new Event("input", { bubbles: true }));
+    place();
+  };
+  const addTool = (label, title, onClick, color) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.innerHTML = label; b.title = title; b.setAttribute("aria-label", title);
+    if (color) { b.className = "swatch"; b.style.background = color; }
+    b.onpointerdown = b.onmousedown = e => e.preventDefault();
+    b.onclick = onClick;
+    bar.append(b);
+  };
+  TOOLS.forEach(([cmd, label, title]) => addTool(label, title, () => {
+    if (cmd !== "createLink") return run(cmd);
+    const url = prompt("Link (https://...)");
+    if (/^https?:\/\//i.test(url || "")) run(cmd, url);
+  }));
+  [["#d92d20","Qırmızı"],["#e8710a","Narıncı"],["#15803d","Yaşıl"],["#1d4ed8","Mavi"],["#7e22ce","Bənövşəyi"],["#000000","Qara"],["#ffffff","Ağ"]]
+    .forEach(([c, name]) => addTool("", name, () => run("foreColor", c), c));
+
   const native = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
 
   function enhance(source) {
     if (source.dataset.rte) return;
     source.dataset.rte = "1";
-    const box = document.createElement("div"), bar = document.createElement("div"), area = document.createElement("div");
-    box.className = "rte"; bar.className = "rte-bar"; area.className = "rte-area";
+    const box = document.createElement("div"), area = document.createElement("div");
+    box.className = "rte"; area.className = "rte-area";
     area.contentEditable = "true";
     area.setAttribute("role", "textbox");
     area.setAttribute("aria-multiline", "true");
-    area.setAttribute("aria-label", source.closest("label")?.textContent.trim() || "Mətn");
-
+    area.setAttribute("aria-label", source.getAttribute("aria-label") || "Mətn");
     const sync = () => {
       native.set.call(source, output(area.innerHTML));
       source.dispatchEvent(new Event("input", { bubbles: true }));
     };
-    const run = (cmd, value) => {
-      area.focus();
-      document.execCommand("styleWithCSS", false, false);
-      document.execCommand(cmd, false, value);
-      sync();
-    };
-    TOOLS.forEach(([cmd, label, title]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.innerHTML = label; b.title = title;
-      b.onmousedown = e => e.preventDefault();
-      b.onclick = () => {
-        if (cmd !== "createLink") return run(cmd);
-        const sel = getSelection(), range = sel.rangeCount && sel.getRangeAt(0).cloneRange();
-        const url = prompt("Link (https://...)");
-        if (range && /^https?:\/\//i.test(url || "")) { area.focus(); sel.removeAllRanges(); sel.addRange(range); run(cmd, url); }
-      };
-      bar.append(b);
-    });
-    const color = document.createElement("input");
-    color.type = "color"; color.title = "Mətn rəngi"; color.value = "#d92d20";
-    let saved;
-    color.onpointerdown = () => { const s = getSelection(); saved = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
-    color.onchange = () => {
-      area.focus();
-      if (saved) { getSelection().removeAllRanges(); getSelection().addRange(saved); }
-      run("foreColor", color.value);
-    };
-    bar.append(color);
 
     const load = () => { area.innerHTML = clean(native.get.call(source)); };
     Object.defineProperty(source, "value", {
@@ -540,14 +558,14 @@
     source.form?.addEventListener("reset", () => setTimeout(load));
     source.classList.add("rte-source");
     source.tabIndex = -1;
-    box.append(bar, area);
+    box.append(area);
     (source.closest("label") || source).after(box);
     load();
   }
 
   const root = document.getElementById("sections");
   if (!root) return;
-  const scan = () => root.querySelectorAll("textarea").forEach(enhance);
+  const scan = () => (hide(), root.querySelectorAll("textarea").forEach(enhance));
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
