@@ -762,13 +762,6 @@ function infoCardHtml(pkg, tours) {
   const row = (label, valueHtml) =>
     `<div class="rise info-row"><span class="info-label">${label}</span> <span class="info-val">${valueHtml}</span></div>`;
   let html = `<div class="rise game-title">${escapeHtml(pkg.title)}</div>`;
-  if (pkg.authorName) {
-    const name = escapeHtml(pkg.authorName);
-    const adder = pkg.authorInstagram
-      ? `<a href="https://www.instagram.com/${escapeHtml(pkg.authorInstagram)}" rel="noopener noreferrer" target="_blank">${name}</a>`
-      : name;
-    html += row("Paketi əlavə edən:", adder);
-  }
   if (authors.length) html += row("Müəllif(lər):", escapeHtml(authors.join(", ")));
   html += row("Oynadığı tarix:", dmy(pkg.date));
   if (pkg.addedDate) html += row("Əlavə olunduğu tarix:", dmy(pkg.addedDate));
