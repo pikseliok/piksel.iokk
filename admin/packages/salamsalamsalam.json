@@ -1,0 +1,89 @@
+{
+  "id": "salamsalamsalam",
+  "title": "salamsalamsalam",
+  "type": "nhn",
+  "date": "2026-12-14",
+  "icon": "https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png",
+  "authorName": "Onur Əlizadə",
+  "authorInstagram": "onurelzh",
+  "addedDate": "2026-12-14",
+  "sections": [
+    {
+      "name": "1-ci tur",
+      "groups": [
+        {
+          "name": "Sual bloku",
+          "author": "",
+          "questions": [
+            {
+              "question": "salam",
+              "answer": "salam",
+              "comment": "",
+              "source": "",
+              "criteria": "",
+              "handout": "",
+              "reqImg": "",
+              "extraImage": "",
+              "author": "salamsalam"
+            },
+            {
+              "question": "salam",
+              "answer": "salam",
+              "comment": "salam",
+              "source": "",
+              "criteria": "",
+              "handout": "salam",
+              "reqImg": "",
+              "extraImage": "",
+              "author": "salam"
+            },
+            {
+              "question": "salam",
+              "answer": "salam",
+              "comment": "",
+              "source": "salam",
+              "criteria": "salam",
+              "handout": "",
+              "reqImg": "",
+              "extraImage": "",
+              "author": "salam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2-ci tur",
+      "groups": [
+        {
+          "name": "Sual bloku",
+          "author": "",
+          "questions": [
+            {
+              "question": "salam",
+              "answer": "salam",
+              "comment": "",
+              "source": "salam",
+              "criteria": "salam",
+              "handout": "",
+              "reqImg": "https://i.ibb.co/s972wc8q/Yeni-Post-2.png",
+              "extraImage": "",
+              "author": "salam"
+            },
+            {
+              "question": "salaslassasassasa",
+              "answer": "sasasaasasasa",
+              "comment": "",
+              "source": "",
+              "criteria": "",
+              "handout": "",
+              "reqImg": "https://i.ibb.co/s972wc8q/Yeni-Post-2.png",
+              "extraImage": "",
+              "author": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
