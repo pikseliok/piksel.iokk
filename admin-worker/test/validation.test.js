@@ -137,6 +137,146 @@ test("renders JSON safely into exactly one package-template marker", () => {
   assert.throws(() => renderPackage("missing marker", validatePackage(packageData())), /marker/);
 });
 
+test("requires a registered account session for community package submissions", async () => {
+  const result = await worker.fetch(new Request("https://worker.example/api/community/packages", {
+    method: "POST",
+    headers: {
+      Origin: "https://peaksel.az",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ accountId: "12345678901234567890", package: packageData() }),
+  }), { ALLOWED_ORIGINS: "https://peaksel.az" });
+
+  assert.equal(result.status, 401);
+  assert.match((await result.json()).error, /Google hesabınızla qeydiyyatdan keçin/);
+});
+
+test("publishes community packages using the verified account name", async () => {
+  const originalFetch = globalThis.fetch;
+  let treeRequest;
+  let commitRequest;
+  let refUpdated = false;
+  globalThis.fetch = async (input, options = {}) => {
+    const url = new URL(input);
+    if (url.hostname === "piksel-nhn.pikseliok.workers.dev") {
+      assert.equal(url.pathname, "/account/12345678901234567890");
+      assert.equal(options.headers.Authorization, "Bearer 12345678-1234-1234-1234-123456789012");
+      return Response.json({ profile: { id: "12345678901234567890", name: "Google User" } });
+    }
+    if (url.hostname !== "api.github.com") throw new Error("Unexpected network request");
+    if (url.pathname.endsWith("/git/ref/heads/main") && options.method !== "PATCH") {
+      return Response.json({ object: { sha: "head-sha" } });
+    }
+    if (url.pathname.endsWith("/git/commits/head-sha")) {
+      return Response.json({ tree: { sha: "base-tree" } });
+    }
+    if (url.pathname.endsWith("/git/trees/base-tree")) {
+      return Response.json({
+        truncated: false,
+        tree: [
+          { path: "admin/package-template.html", type: "blob", sha: "template" },
+          { path: "suallar-data.js", type: "blob", sha: "search" },
+        ],
+      });
+    }
+    if (url.pathname.endsWith("/git/blobs/template") || url.pathname.endsWith("/git/blobs/search")) {
+      const sha = url.pathname.endsWith("/template") ? "template" : "search";
+      const content = sha === "template" ? "<head><!-- PACKAGE_DATA --></head>" : "window.SUAL_DATA = window.SUAL_DATA || [];\n";
+      return Response.json({ encoding: "base64", content: Buffer.from(content).toString("base64") });
+    }
+    if (url.pathname.endsWith("/git/trees") && options.method === "POST") {
+      treeRequest = JSON.parse(options.body);
+      return Response.json({ sha: "new-tree" });
+    }
+    if (url.pathname.endsWith("/git/commits") && options.method === "POST") {
+      commitRequest = JSON.parse(options.body);
+      return Response.json({ sha: "new-commit" });
+    }
+    if (url.pathname.endsWith("/git/refs/heads/main") && options.method === "PATCH") {
+      refUpdated = true;
+      return Response.json({ object: { sha: "new-commit" } });
+    }
+    throw new Error(`Unexpected GitHub request: ${options.method || "GET"} ${url.pathname}`);
+  };
+
+  try {
+    const result = await worker.fetch(new Request("https://worker.example/api/community/packages", {
+      method: "POST",
+      headers: {
+        Origin: "https://peaksel.az",
+        Authorization: "Bearer 12345678-1234-1234-1234-123456789012",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        accountId: "12345678901234567890",
+        package: packageData({ id: "community-sample", authorName: "Unverified Name" }),
+      }),
+    }), {
+      ALLOWED_ORIGINS: "https://peaksel.az",
+      GITHUB_TOKEN: "test-token",
+      REPO_OWNER: "owner",
+      REPO_NAME: "repo",
+      REPO_BRANCH: "main",
+    });
+
+    assert.equal(result.status, 201);
+    assert.equal((await result.json()).packageId, "community-sample");
+    assert.equal(refUpdated, true);
+    assert.equal(commitRequest.message, "Add community package community-sample");
+    const pkgFile = treeRequest.tree.find((entry) => entry.path === "admin/packages/community-sample.json");
+    assert.ok(pkgFile);
+    assert.equal(JSON.parse(pkgFile.content).authorName, "Google User");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("community submissions cannot overwrite an existing package slug", async () => {
+  const originalFetch = globalThis.fetch;
+  let githubWrites = 0;
+  globalThis.fetch = async (input, options = {}) => {
+    const url = new URL(input);
+    if (url.hostname === "piksel-nhn.pikseliok.workers.dev") {
+      return Response.json({ profile: { id: "12345678901234567890", name: "Google User" } });
+    }
+    if (url.hostname !== "api.github.com") throw new Error("Unexpected network request");
+    if (url.pathname.endsWith("/git/ref/heads/main")) return Response.json({ object: { sha: "head-sha" } });
+    if (url.pathname.endsWith("/git/commits/head-sha")) return Response.json({ tree: { sha: "base-tree" } });
+    if (url.pathname.endsWith("/git/trees/base-tree")) {
+      return Response.json({
+        truncated: false,
+        tree: [{ path: "admin/packages/numune-paketi.json", type: "blob", sha: "existing" }],
+      });
+    }
+    githubWrites += 1;
+    throw new Error(`Unexpected GitHub write: ${options.method || "GET"} ${url.pathname}`);
+  };
+
+  try {
+    const result = await worker.fetch(new Request("https://worker.example/api/community/packages", {
+      method: "POST",
+      headers: {
+        Origin: "https://peaksel.az",
+        Authorization: "Bearer 12345678-1234-1234-1234-123456789012",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ accountId: "12345678901234567890", package: packageData() }),
+    }), {
+      ALLOWED_ORIGINS: "https://peaksel.az",
+      GITHUB_TOKEN: "test-token",
+      REPO_OWNER: "owner",
+      REPO_NAME: "repo",
+      REPO_BRANCH: "main",
+    });
+
+    assert.equal(result.status, 409);
+    assert.match((await result.json()).error, /başqa slug seçin/i);
+    assert.equal(githubWrites, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("health endpoint is public and returns service status", async () => {
   const result = await worker.fetch(new Request("https://worker.example/api/health"), {});
   assert.equal(result.status, 200);

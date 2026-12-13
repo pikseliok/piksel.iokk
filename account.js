@@ -8,6 +8,7 @@
   var welcomeAnimationTimer = null;
   var menuCloseTimer = null;
   var dialogCloseTimer = null;
+  var signInSuccessAction = null;
   var queue = window.PikselAccountQueue = window.PikselAccountQueue || [];
   var activeView = "signin";
   var trigger, triggerName, triggerAvatar, menu, dialog, dialogTitle, statusNode, googleButton, signInIntro;
@@ -200,16 +201,23 @@
     }));
   }
 
-  function closeDialog() {
-    if (!dialog || !dialog.open || dialog.classList.contains("pa-closing")) return;
+  function closeDialog(onClosed) {
+    if (typeof onClosed !== "function") signInSuccessAction = null;
+    if (!dialog || !dialog.open) {
+      if (onClosed) onClosed();
+      return;
+    }
+    if (dialog.classList.contains("pa-closing")) return;
     if (reducedMotionRequested()) {
       dialog.close();
+      if (onClosed) onClosed();
       return;
     }
     dialog.classList.add("pa-closing");
     dialogCloseTimer = window.setTimeout(function () {
       dialogCloseTimer = null;
       if (dialog.open) dialog.close();
+      if (onClosed) onClosed();
     }, 500);
   }
 
@@ -318,9 +326,12 @@
       state.profile = data.profile;
       storeSession();
       await refreshAccount();
-      showView("profile");
       setStatus("Giriş uğurla tamamlandı.");
       notifyAccountChange();
+      var onSuccess = signInSuccessAction;
+      signInSuccessAction = null;
+      if (onSuccess) closeDialog(function () { onSuccess(state.profile); });
+      else showView("profile");
     } catch (error) {
       setStatus(error.message, true);
     }
@@ -770,11 +781,15 @@
     window.PikselAccount = {
       saveResult: saveResult,
       getProfile: function () { return state.profile; },
+      getAuthContext: function () {
+        return state.session ? { uid: state.session.uid, token: state.session.token } : null;
+      },
       getSavedGames: getSavedGames,
       saveSavedGame: saveSavedGame,
       deleteSavedGame: deleteSavedGame,
-      openSignIn: function (message) {
+      openSignIn: function (message, onSuccess) {
         signInIntro.textContent = message || "Google hesabınızla daxil olun və ya hesab yaradın.";
+        signInSuccessAction = typeof onSuccess === "function" ? onSuccess : null;
         showView("signin");
       },
       closeDialog: closeDialog

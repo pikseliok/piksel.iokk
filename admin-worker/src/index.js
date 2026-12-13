@@ -1,5 +1,6 @@
 const API = "https://api.github.com";
 const TOKEN_INFO = "https://oauth2.googleapis.com/tokeninfo";
+const ACCOUNT_API = "https://piksel-nhn.pikseliok.workers.dev";
 const ANNOUNCEMENTS_API = "https://script.google.com/macros/s/AKfycbwN4XLEMdN1bTnOfpqVR-Nh-ILpkhAo08Bi6bbm21jwJB75XrNW3geEivf9ASJPusDv9Q/exec";
 const ANNOUNCEMENTS_ADMIN_DEVICE = "00000000-0000-4000-8000-000000000001";
 const MAX_BODY_BYTES = 900_000;
@@ -96,6 +97,38 @@ async function authenticate(request, env) {
   if (!admins.includes(claims.email.trim().toLowerCase())) {
     throw new HttpError(403, "Bu Google hesabının admin icazəsi yoxdur.");
   }
+}
+
+async function authenticateAccountSession(request, accountId) {
+  const authorization = request.headers.get("Authorization") || "";
+  const tokenMatch = /^Bearer\s+([A-Za-z0-9-]{36})$/i.exec(authorization);
+  if (!tokenMatch || typeof accountId !== "string" || !/^[0-9]{5,30}$/.test(accountId)) {
+    throw new HttpError(401, "Paket əlavə etmək üçün Google hesabınızla qeydiyyatdan keçin.");
+  }
+
+  let result;
+  try {
+    result = await fetch(`${ACCOUNT_API}/account/${encodeURIComponent(accountId)}`, {
+      headers: { Authorization: `Bearer ${tokenMatch[1]}` },
+    });
+  } catch {
+    throw new HttpError(502, "Google hesab sessiyasını yoxlamaq mümkün olmadı. Yenidən cəhd edin.");
+  }
+  if (result.status === 401 || result.status === 403) {
+    throw new HttpError(401, "Google hesab sessiyasının vaxtı bitib. Yenidən daxil olun.");
+  }
+  if (!result.ok) throw new HttpError(502, "Google hesab sessiyasını yoxlamaq mümkün olmadı.");
+
+  let data;
+  try {
+    data = await result.json();
+  } catch {
+    throw new HttpError(502, "Google hesab xidmətindən düzgün cavab alınmadı.");
+  }
+  if (!data.profile || data.profile.id !== accountId || !data.profile.name) {
+    throw new HttpError(401, "Google hesabı təsdiqlənmədi. Yenidən daxil olun.");
+  }
+  return data.profile;
 }
 
 function githubHeaders(env) {
@@ -460,12 +493,15 @@ async function commitFiles(env, snapshot, changes, message = "Update public ques
   return commit.sha;
 }
 
-async function publish(env, input) {
+async function publish(env, input, { allowExisting = true, message } = {}) {
   const pkg = validatePackage(input);
   const snapshot = await getRepositoryTree(env);
   const canonicalPath = packagePath(pkg.id);
   const oldCanonical = entryFor(snapshot.entries, canonicalPath);
   const detailPath = `${pkg.id}.html`;
+  if (!allowExisting && oldCanonical) {
+    throw new HttpError(409, "Bu slug artıq saytda mövcuddur. Başqa slug seçin.");
+  }
   if (!oldCanonical && entryFor(snapshot.entries, detailPath)) {
     throw new HttpError(409, "Bu slug artıq saytda mövcuddur və CMS onu əvəz etməyəcək.");
   }
@@ -481,7 +517,7 @@ async function publish(env, input) {
     { path: CATALOG_PATH, content: toCatalog(nextPackages) },
     { path: SEARCH_PATH, content: updatedSearch },
   ];
-  return commitFiles(env, snapshot, changes);
+  return commitFiles(env, snapshot, changes, message);
 }
 
 async function removePackage(env, id) {
@@ -738,6 +774,16 @@ async function route(request, env) {
     const announcements = await readAnnouncementEvents(env);
     const active = announcements.filter((item) => item.active === true).sort((a, b) => a.date.localeCompare(b.date));
     return response({ announcements: active }, 200, { "Cache-Control": "public, max-age=60, s-maxage=60" });
+  }
+  if (request.method === "POST" && url.pathname === "/api/community/packages") {
+    const body = await parseRequestBody(request);
+    const profile = await authenticateAccountSession(request, body.accountId);
+    const pkg = validatePackage({ ...body.package, authorName: profile.name });
+    const commit = await publish(env, pkg, {
+      allowExisting: false,
+      message: `Add community package ${pkg.id}`,
+    });
+    return response({ ok: true, commit, packageId: pkg.id }, 201);
   }
   await authenticate(request, env);
 
