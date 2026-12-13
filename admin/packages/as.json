@@ -1,0 +1,55 @@
+{
+  "id": "as",
+  "title": "Salam",
+  "type": "nhn",
+  "date": "2026-12-13",
+  "icon": "https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png",
+  "authorName": "Onur Əlizadə",
+  "authorInstagram": "onurelzh",
+  "sections": [
+    {
+      "name": "1-ci tur",
+      "groups": [
+        {
+          "name": "Sual bloku",
+          "author": "",
+          "questions": [
+            {
+              "question": "saasas",
+              "answer": "asasas<font color=\"#15803d\">asa</font>",
+              "comment": "",
+              "source": "",
+              "criteria": "sas",
+              "handout": "sasasasas",
+              "reqImg": "",
+              "extraImage": "",
+              "author": ""
+            },
+            {
+              "question": "sasasasadad",
+              "answer": "adasasa",
+              "comment": "",
+              "source": "",
+              "criteria": "sasassasa",
+              "handout": "sasasasasassssssss",
+              "reqImg": "",
+              "extraImage": "",
+              "author": ""
+            },
+            {
+              "question": "asasasasasa",
+              "answer": "sasa",
+              "comment": "",
+              "source": "",
+              "criteria": "asa",
+              "handout": "",
+              "reqImg": "",
+              "extraImage": "",
+              "author": "sasasas"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
