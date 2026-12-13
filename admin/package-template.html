@@ -17,7 +17,6 @@
     .topic-btn{cursor:pointer}
     .q-card .q-text{cursor:pointer}
     .added-strip{margin-top:14px}
-    .added-strip a{text-decoration:underline}
     @media(prefers-reduced-motion:reduce){.package-nav-group,.topic-btn{animation:none!important}}
   </style>
   <!-- PACKAGE_DATA -->
@@ -223,6 +222,7 @@
             questions.append(card);
           });
         });
+        if (!packageAuthor.hidden) questions.append(packageAuthor);
       }
 
       function renderNavigation() {

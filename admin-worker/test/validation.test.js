@@ -131,11 +131,24 @@ test("upserts and removes only the matching generated search-data block", () => 
 });
 
 test("renders each package template marker once and escapes HTML content", () => {
-  const template = "<title>{{TITLE}}</title>{{INFO_CARD}}{{TOUR_BUTTONS}}<script>const id={{PKG_ID}},tours={{TOURS_DATA}}</script>";
+  const template = "<title>{{TITLE}}</title>{{INFO_CARD}}{{TOUR_BUTTONS}}<script>const id={{PKG_ID}},tours={{TOURS_DATA}},added={{ADDER}}</script>";
   const html = renderPackage(template, validatePackage(packageData({ title: "</script><script>alert(1)</script>" })));
   assert.match(html, /&lt;\/script&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
   assert.throws(() => renderPackage("missing marker", validatePackage(packageData())), /TITLE/);
+});
+
+test("renders the package creator as a non-underlined strip, not in package details", () => {
+  const template = "<title>{{TITLE}}</title>{{INFO_CARD}}{{TOUR_BUTTONS}}<script>const id={{PKG_ID}},tours={{TOURS_DATA}},added={{ADDER}}</script>";
+  const html = renderPackage(template, validatePackage(packageData({
+    authorName: "Paket müəllifi",
+    authorInstagram: "peaksel.iok",
+  })));
+  const infoCard = html.slice(0, html.indexOf("<script>"));
+  const adder = JSON.parse(html.match(/,added=(.*)<\/script>/)[1]);
+  assert.doesNotMatch(infoCard, /Paket müəllifi|Paketi əlavə edən/);
+  assert.match(adder, /class="added-strip frame"/);
+  assert.doesNotMatch(adder, /text-decoration:\s*underline/);
 });
 
 test("requires a registered account session for community package submissions", async () => {
