@@ -1,0 +1,34 @@
+{
+  "id": "salam",
+  "title": "Salam",
+  "type": "nhn",
+  "date": "2026-12-14",
+  "icon": "https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png",
+  "authorName": "Onur Əlizadə",
+  "authorInstagram": "onurelzh",
+  "addedDate": "2026-12-14",
+  "sections": [
+    {
+      "name": "1-ci tur",
+      "groups": [
+        {
+          "name": "Sual bloku",
+          "author": "",
+          "questions": [
+            {
+              "question": "salam sabahini zxeyir",
+              "answer": "salam sabahiniz",
+              "comment": "",
+              "source": "",
+              "criteria": "dalsamsllmsmas",
+              "handout": "",
+              "reqImg": "",
+              "extraImage": "",
+              "author": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
