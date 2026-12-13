@@ -148,6 +148,7 @@ test("renders the package creator as a non-underlined strip, not in package deta
   const adder = JSON.parse(html.match(/,added=(.*)<\/script>/)[1]);
   assert.doesNotMatch(infoCard, /Paket müəllifi|Paketi əlavə edən/);
   assert.match(adder, /class="added-strip frame"/);
+  assert.match(adder, /<span class="rise">Paketi əlavə etdi:/);
   assert.match(adder, /Paketi əlavə etdi:/);
   assert.match(adder, /font-size:var\(--pq\)/);
   assert.doesNotMatch(adder, /text-decoration:\s*underline/);

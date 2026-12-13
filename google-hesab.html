@@ -9,7 +9,7 @@
   <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
   <script src="/theme-boot.js"></script>
-  <link href="/paket.css?v=4" rel="stylesheet">
+  <link href="/paket.css?v=5" rel="stylesheet">
   <style>
     .package-icon{display:block;width:100%;max-height:300px;object-fit:cover;margin-top:16px;border-radius:18px}
     .package-author{margin-top:14px}
@@ -93,17 +93,20 @@
         if (row) info.append(row);
       });
       const packageAuthor = document.getElementById("packageAuthor");
+      const packageAuthorContent = document.createElement("span");
+      packageAuthorContent.className = "rise";
+      packageAuthor.append(packageAuthorContent);
       if (pkg.authorName || pkg.authorInstagram) {
         packageAuthor.hidden = false;
-        packageAuthor.append(document.createTextNode(`Paketi əlavə etdi: ${pkg.authorName || ""}`));
+        packageAuthorContent.append(document.createTextNode(`Paketi əlavə etdi: ${pkg.authorName || ""}`));
         if (pkg.authorInstagram) {
-          if (pkg.authorName) packageAuthor.append(document.createTextNode(" · "));
+          if (pkg.authorName) packageAuthorContent.append(document.createTextNode(" · "));
           const link = document.createElement("a");
           link.href = `https://www.instagram.com/${encodeURIComponent(pkg.authorInstagram)}`;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = `/${pkg.authorInstagram}`;
-          packageAuthor.append(link);
+          packageAuthorContent.append(link);
         }
       }
       if (pkg.icon) {
@@ -158,6 +161,7 @@
 
       function renderQuestions(groups) {
         questions.replaceChildren();
+        let questionCount = 0;
         groups.forEach((group) => {
           group.questions.forEach((question, index) => {
             const card = document.createElement("article");
@@ -165,12 +169,12 @@
             const author = question.author || group.author;
             if (author) {
               const authorRow = document.createElement("p");
-              authorRow.className = "author-row";
+              authorRow.className = "author-row rise";
               authorRow.textContent = `Müəllif: ${author}`;
               card.append(authorRow);
             }
             const prompt = document.createElement("div");
-            prompt.className = "q-text";
+            prompt.className = "q-text rise";
             prompt.setAttribute("role", "button");
             prompt.tabIndex = 0;
             prompt.setAttribute("aria-expanded", "false");
@@ -219,10 +223,37 @@
                 toggleAnswer();
               }
             });
+            card.style.setProperty("--i", String(4 + questionCount));
             questions.append(card);
+            questionCount += 1;
           });
         });
-        if (!packageAuthor.hidden) questions.append(packageAuthor);
+        if (!packageAuthor.hidden) {
+          packageAuthor.classList.add("frame");
+          packageAuthor.style.setProperty("--i", String(4 + questionCount));
+          questions.append(packageAuthor);
+        }
+        sequenceAnimations();
+      }
+
+      function sequenceAnimations() {
+        const frames = [...document.querySelectorAll(".layout .frame")];
+        const rises = [...document.querySelectorAll(".layout .rise")];
+        const frameStep = frames.length ? Math.min(0.1, 2 / frames.length) : 0;
+        const riseStep = rises.length ? Math.min(0.1, 2 / rises.length) : 0;
+        const riseStart = frames.length ? (frames.length - 1) * frameStep + 0.6 : 0;
+        frames.forEach((frame, index) => {
+          frame.style.setProperty("--i", String(index + 1));
+          frame.style.setProperty("--frame-delay", `${index * frameStep}s`);
+        });
+        rises.forEach((rise, index) => {
+          rise.style.setProperty("--rise-delay", `${riseStart + index * riseStep}s`);
+        });
+        if (!packageAuthor.hidden) {
+          packageAuthor.classList.remove("frame");
+          void packageAuthor.offsetWidth;
+          packageAuthor.classList.add("frame");
+        }
       }
 
       function renderNavigation() {
