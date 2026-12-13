@@ -3271,6 +3271,3 @@ V("Maykl Cordanın \"Çikaqo Bullz\"dan ayrıldığı mövsümündən bəhs edə
 ],
 }});
 })();
-/* CMS_PACKAGE:salamsalamsalam:START */
-window.SUAL_DATA.push({"id":"salamsalamsalam","title":"salamsalamsalam","type":"nhn","date":"2026-12-14","link":"/salamsalamsalam","tours":{"1":[{"question":"salam","answer":"salam","comment":"","source":"","criteria":"","handout":"","reqImg":"","extraImage":"","author":"salamsalam"},{"question":"salam","answer":"salam","comment":"salam","source":"","criteria":"","handout":"salam","reqImg":"","extraImage":"","author":"salam"},{"question":"salam","answer":"salam","comment":"","source":"salam","criteria":"salam","handout":"","reqImg":"","extraImage":"","author":"salam"}],"2":[{"question":"salam","answer":"salam","comment":"","source":"salam","criteria":"salam","handout":"","reqImg":"https://i.ibb.co/s972wc8q/Yeni-Post-2.png","extraImage":"","author":"salam"},{"question":"salaslassasassasa","answer":"sasasaasasasa","comment":"","source":"","criteria":"","handout":"","reqImg":"https://i.ibb.co/s972wc8q/Yeni-Post-2.png","extraImage":"","author":""}]}});
-/* CMS_PACKAGE:salamsalamsalam:END */
