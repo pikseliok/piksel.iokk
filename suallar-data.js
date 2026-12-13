@@ -3271,3 +3271,6 @@ V("Maykl Cordanın \"Çikaqo Bullz\"dan ayrıldığı mövsümündən bəhs edə
 ],
 }});
 })();
+/* CMS_PACKAGE:google-hesab:START */
+window.SUAL_DATA.push({"id":"google-hesab","title":"Google hesab","type":"nhn","date":"2026-12-14","link":"/google-hesab","tours":{"1":[{"question":"Google hesab sessiyasını yoxlamaq mümkün olmadı.","answer":"Google hesab sessiyasını yoxlamaq mümkün olmadı.","comment":"Google hesab sessiyasını yoxlamaq mümkün olmadı.","source":"","criteria":"Google hesab sessiyasını yoxlamaq mümkün olmadı.","handout":"","reqImg":"","extraImage":"","author":"Salam"}]}});
+/* CMS_PACKAGE:google-hesab:END */
