@@ -3277,3 +3277,6 @@ window.SUAL_DATA.push({"id":"google-hesab","title":"Google hesab","type":"nhn","
 /* CMS_PACKAGE:salam:START */
 window.SUAL_DATA.push({"id":"salam","title":"Salam","type":"nhn","date":"2026-12-14","link":"/salam","tours":{"1":[{"question":"salam sabahini zxeyir","answer":"salam sabahiniz","comment":"","source":"","criteria":"dalsamsllmsmas","handout":"","reqImg":"","extraImage":"","author":"Salam"}]}});
 /* CMS_PACKAGE:salam:END */
+/* CMS_PACKAGE:salammasmasmam:START */
+window.SUAL_DATA.push({"id":"salammasmasmam","title":"salammasmasmam","type":"nhn","date":"2026-12-14","link":"/salammasmasmam","tours":{"1":[{"question":"salammasmasmam","answer":"salammasmasmam","comment":"","source":"","criteria":"salammasmasmam","handout":"","reqImg":"","extraImage":"","author":"salammasmasmam"},{"question":"salammasmasmam","answer":"salammasmasmam","comment":"salammasmasmam","source":"","criteria":"salammasmasmam","handout":"","reqImg":"","extraImage":"","author":"salammasmasmam"}],"2":[{"question":"salammasmasmam","answer":"salammasmasmam","comment":"","source":"","criteria":"salammasmasmam","handout":"","reqImg":"","extraImage":"","author":"salammasmasmam"}]}});
+/* CMS_PACKAGE:salammasmasmam:END */
