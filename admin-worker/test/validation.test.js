@@ -130,11 +130,12 @@ test("upserts and removes only the matching generated search-data block", () => 
   assert.equal(updateSearchData(twice, "numune-paketi", null).includes("CMS_PACKAGE:numune-paketi"), false);
 });
 
-test("renders JSON safely into exactly one package-template marker", () => {
-  const template = "<head><!-- PACKAGE_DATA --></head>";
+test("renders each package template marker once and escapes HTML content", () => {
+  const template = "<title>{{TITLE}}</title>{{INFO_CARD}}{{TOUR_BUTTONS}}<script>const id={{PKG_ID}},tours={{TOURS_DATA}}</script>";
   const html = renderPackage(template, validatePackage(packageData({ title: "</script><script>alert(1)</script>" })));
-  assert.match(html, /\\u003c\/script\\u003e/);
-  assert.throws(() => renderPackage("missing marker", validatePackage(packageData())), /marker/);
+  assert.match(html, /&lt;\/script&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
+  assert.throws(() => renderPackage("missing marker", validatePackage(packageData())), /TITLE/);
 });
 
 test("requires a registered account session for community package submissions", async () => {
