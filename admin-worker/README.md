@@ -14,6 +14,8 @@ Packages created here use the same `/paket.css` design as the existing package
 pages. Only Xəmsə and Fərdi Oyun packages render topic navigation. A package
 creator name is required for new packages; the Instagram handle is optional and
 is rendered as a `/username` link.
+Community package submissions validate sign-in sessions through the
+`ACCOUNT_API` service binding, which targets the `piksel-nhn` Worker.
 
 ## Notifications and announcements
 

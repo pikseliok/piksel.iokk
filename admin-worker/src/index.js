@@ -99,25 +99,32 @@ async function authenticate(request, env) {
   }
 }
 
-async function authenticateAccountSession(request, accountId) {
+async function authenticateAccountSession(request, accountId, env) {
   const authorization = request.headers.get("Authorization") || "";
   const tokenMatch = /^Bearer\s+([A-Za-z0-9-]{36})$/i.exec(authorization);
   if (!tokenMatch || typeof accountId !== "string" || !/^[0-9]{5,30}$/.test(accountId)) {
     throw new HttpError(401, "Paket əlavə etmək üçün Google hesabınızla qeydiyyatdan keçin.");
   }
+  if (!env.ACCOUNT_API || typeof env.ACCOUNT_API.fetch !== "function") {
+    throw new HttpError(503, "Google hesab xidməti konfiqurasiya edilməyib.");
+  }
 
   let result;
   try {
-    result = await fetch(`${ACCOUNT_API}/account/${encodeURIComponent(accountId)}`, {
+    result = await env.ACCOUNT_API.fetch(`${ACCOUNT_API}/account/${encodeURIComponent(accountId)}`, {
       headers: { Authorization: `Bearer ${tokenMatch[1]}` },
     });
-  } catch {
+  } catch (error) {
+    console.error("Community account session verification request failed.", error);
     throw new HttpError(502, "Google hesab sessiyasını yoxlamaq mümkün olmadı. Yenidən cəhd edin.");
   }
   if (result.status === 401 || result.status === 403) {
     throw new HttpError(401, "Google hesab sessiyasının vaxtı bitib. Yenidən daxil olun.");
   }
-  if (!result.ok) throw new HttpError(502, "Google hesab sessiyasını yoxlamaq mümkün olmadı.");
+  if (!result.ok) {
+    console.error("Community account session verification returned an error.", { status: result.status });
+    throw new HttpError(502, "Google hesab sessiyasını yoxlamaq mümkün olmadı.");
+  }
 
   let data;
   try {
@@ -777,7 +784,7 @@ async function route(request, env) {
   }
   if (request.method === "POST" && url.pathname === "/api/community/packages") {
     const body = await parseRequestBody(request);
-    const profile = await authenticateAccountSession(request, body.accountId);
+    const profile = await authenticateAccountSession(request, body.accountId, env);
     const pkg = validatePackage({ ...body.package, authorName: profile.name });
     const commit = await publish(env, pkg, {
       allowExisting: false,

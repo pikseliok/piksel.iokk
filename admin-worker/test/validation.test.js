@@ -151,6 +151,21 @@ test("requires a registered account session for community package submissions", 
   assert.match((await result.json()).error, /Google hesabınızla qeydiyyatdan keçin/);
 });
 
+test("reports missing account service binding before community package submission", async () => {
+  const result = await worker.fetch(new Request("https://worker.example/api/community/packages", {
+    method: "POST",
+    headers: {
+      Origin: "https://peaksel.az",
+      Authorization: "Bearer 12345678-1234-1234-1234-123456789012",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ accountId: "12345678901234567890", package: packageData() }),
+  }), { ALLOWED_ORIGINS: "https://peaksel.az" });
+
+  assert.equal(result.status, 503);
+  assert.match((await result.json()).error, /hesab xidməti konfiqurasiya edilməyib/i);
+});
+
 test("publishes community packages using the verified account name", async () => {
   const originalFetch = globalThis.fetch;
   let treeRequest;
@@ -213,6 +228,7 @@ test("publishes community packages using the verified account name", async () =>
       }),
     }), {
       ALLOWED_ORIGINS: "https://peaksel.az",
+      ACCOUNT_API: { fetch: (input, options) => globalThis.fetch(input, options) },
       GITHUB_TOKEN: "test-token",
       REPO_OWNER: "owner",
       REPO_NAME: "repo",
@@ -263,6 +279,7 @@ test("community submissions cannot overwrite an existing package slug", async ()
       body: JSON.stringify({ accountId: "12345678901234567890", package: packageData() }),
     }), {
       ALLOWED_ORIGINS: "https://peaksel.az",
+      ACCOUNT_API: { fetch: (input, options) => globalThis.fetch(input, options) },
       GITHUB_TOKEN: "test-token",
       REPO_OWNER: "owner",
       REPO_NAME: "repo",
