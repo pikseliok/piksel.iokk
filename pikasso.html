@@ -316,5 +316,25 @@ function netice(text){
   scrollDown();
 }
 </script>
+  <script>
+// Sağ klik bloklanır
+document.addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+});
+
+// Ctrl + U, Ctrl + Shift + I, F12 bloklanır
+document.addEventListener("keydown", function(e) {
+    if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.key.toLowerCase() === "u") ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+        (e.metaKey && e.altKey && ["i", "j", "u"].includes(e.key.toLowerCase()))
+    ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+    }
+});
+</script>
 </body>
 </html>
