@@ -7,7 +7,7 @@
 
   var styles = document.createElement("link");
   styles.rel = "stylesheet";
-  styles.href = "/package-contribute.css?v=2";
+  styles.href = "/package-contribute.css?v=3";
   document.head.appendChild(styles);
 
   var addButton = document.createElement("button");
@@ -28,10 +28,13 @@
     '<label class="community-package-field">Paketin adı<input name="title" maxlength="200" required></label>',
     '<label class="community-package-field">Slug (URL)<input name="id" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>',
     '<label class="community-package-field">Format<select name="type" required><option value="nhn">Nə? Harada? Nə Zaman?</option><option value="breyn">Breyn Rinq</option><option value="xemse">Xəmsə</option><option value="ferdi">Fərdi Oyun</option></select></label>',
-    '<label class="community-package-field">Tarix<input name="date" type="date" required></label>',
+    '<label class="community-package-field">Oynandığı tarix<input name="date" type="date" required></label>',
+    '<label class="community-package-field">Təşkilatçı<input name="organizer" maxlength="120"></label>',
+    '<label class="community-package-field">Redaktor<input name="editor" maxlength="120" placeholder="Rüfət Əlizadə"></label>',
+    '<label class="community-package-field wide">Müəllif(lər)<input name="authors" maxlength="300" placeholder="Bir neçə müəllif vergüllə ayrılsın"></label>',
     '<label class="community-package-field wide">Şəkil linki (istəyə görə)<input name="icon" maxlength="2000" placeholder="https://... və ya /images/..."></label>',
     '<label class="community-package-field wide">Instagram (istəyə görə)<input name="authorInstagram" maxlength="40" placeholder="@istifadeci"></label>',
-    '<div class="community-package-author">Paketi əlavə edən:<strong id="communityPackageAuthor"></strong></div>',
+    '<div class="community-package-author">Paketi əlavə etdi:<strong id="communityPackageAuthor"></strong></div>',
     '</div>',
     '<div id="communityPackageSections"></div>',
     '<div class="community-package-actions"><button class="community-package-button" type="button" data-action="add-section">+ Tur/bölmə</button></div>',
@@ -59,7 +62,7 @@
 
   function emptyQuestion() {
     return {
-      kind: "sade", question: "", answer: "", criteria: "", comment: "",
+      kind: "sade", hostNote: "", question: "", answer: "", criteria: "", comment: "",
       source: "", handout: "", reqImg: "", extraImage: "", author: ""
     };
   }
@@ -182,6 +185,7 @@
     card.appendChild(heading);
     var grid = document.createElement("div");
     grid.className = "community-package-grid";
+    addField(grid, "Aparıcı üçün qeyd", question.hostNote, function (value) { question.hostNote = value; }, { multiline: true, wide: true });
     if (type === "nhn") {
       var kindLabel = document.createElement("label");
       kindLabel.className = "community-package-field";
@@ -300,6 +304,9 @@
     data.date = form.elements.date.value;
     data.icon = form.elements.icon.value.trim();
     data.authorInstagram = form.elements.authorInstagram.value.trim();
+    data.organizer = form.elements.organizer.value.trim();
+    data.editor = form.elements.editor.value.trim();
+    data.authors = form.elements.authors.value.trim();
     data.authorName = profile.name;
     data.sections.forEach(function (section) {
       if (data.type === "nhn") {
