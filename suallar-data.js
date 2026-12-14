@@ -3271,6 +3271,3 @@ V("Maykl Cordanın \"Çikaqo Bullz\"dan ayrıldığı mövsümündən bəhs edə
 ],
 }});
 })();
-/* CMS_PACKAGE:yoxlama-paketi:START */
-window.SUAL_DATA.push({"id":"yoxlama-paketi","title":"Yoxlama paketi","type":"nhn","date":"2026-12-14","link":"/yoxlama-paketi","tours":{"1":[{"question":"Salam","answer":"Salam","comment":"","source":"https://qafqazinfo.az/news/detail/iki-qardas-iki-dusmen-iki-dunya-brendi-adidas-ve-pumanin-hekayesi-275136","criteria":"","handout":"","reqImg":"","extraImage":"","author":""}]}});
-/* CMS_PACKAGE:yoxlama-paketi:END */
