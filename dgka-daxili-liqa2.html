@@ -90,10 +90,10 @@ body.dark .global-toggle-btn::before{background:radial-gradient(ellipse 72% 48% 
 .ans-label{font-weight:700}
 .ans-row a{text-decoration:underline;word-break:break-all}
 .author-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.added-strip{width:100%;margin-top:14px;padding:8px 14px;border-radius:14px;background:var(--c1);color:var(--fg);font-size:var(--pq);font-weight:500;line-height:1.4;text-align:left}
+.added-strip{width:100%;margin-top:25px;padding:8px 14px;border-radius:14px;background:var(--c1);color:var(--fg);font-size:var(--pq);font-weight:500;line-height:1.4;text-align:left}
 .added-strip b{font-weight:700}
 .added-strip a{color:inherit;text-decoration:none;cursor:pointer}
-@media (max-width:700px){.added-strip{padding:8px 12px;border-radius:12px}}
+@media (max-width:700px){.added-strip{padding:8px 12px;border-radius:23px}}
 .act-group{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px}
 .like-wrap{display:flex;flex-direction:column;align-items:center}
 .copy-btn,.like-btn{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;background:var(--soft);color:var(--fg);transition:background .25s ease,color .25s ease,transform .2s ease}
@@ -169,7 +169,7 @@ footer{background:var(--c1);color:var(--fg);min-height:110px;padding:20px 20px 9
 <main>
 <div class="layout">
 <aside class="side">
-<div class="frame card info-card" style="--i:1"><div class="rise game-title">DGKA Daxili Liqa #2</div><div class="rise info-row"><span class="info-label">Müəllif(lər):</span> <span class="info-val">Əhməd Gülmalıyev, Kərim Bağırlı, Aysun Əhmədova, Kərim Bağırlı, Aysun Əhmədova, Əhməd Gülmalıyev</span></div><div class="rise info-row"><span class="info-label">Oynadığı tarix:</span> <span class="info-val">15.12.2026</span></div><div class="rise info-row"><span class="info-label">Əlavə olunduğu tarix:</span> <span class="info-val">15.12.2026</span></div></div>
+<div class="frame card info-card" style="--i:1"><div class="rise game-title">DGKA Daxili Liqa #2</div><div class="rise info-row"><span class="info-label">Müəllif(lər):</span> <div class="rise info-row"><span class="info-label">Təşkilatçı:</span> <span class="info-val">DGKA İntellektual Oyunlar Klubu</span></div><div class="rise info-row"><span class="info-label">Redaktor:</span> <span class="info-val">Kərim Bağırlı</span></div><span class="info-val">Əhməd Gülmalıyev, Kərim Bağırlı, Aysun Əhmədova, Kərim Bağırlı, Aysun Əhmədova, Əhməd Gülmalıyev</span></div><div class="rise info-row"><span class="info-label">Oynadığı tarix:</span> <span class="info-val">15.12.2026</span></div><div class="rise info-row"><span class="info-label">Əlavə olunduğu tarix:</span> <span class="info-val">15.12.2026</span></div></div>
 <div class="frame card tours-card" style="--i:2"><div class="rise tour-buttons"><button class="active tour-btn" onclick="loadTour(1)">I tur</button> <button class="tour-btn" onclick="loadTour(2)">II tur</button></div></div>
 <button class="frame global-toggle-btn" onclick="toggleAllAnswers()" id="globalToggleBtn" style="--i:3"><span class="rise" id="globalToggleLabel">Bütün cavabları göstər</span></button>
 </aside>
