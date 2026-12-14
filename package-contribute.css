@@ -22,7 +22,7 @@
 .community-package-field input,.community-package-field textarea,.community-package-field select{width:100%;min-height:42px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:11px;background:color-mix(in srgb,var(--c1) 88%,var(--fg));color:var(--fg);font:500 13px/1.45 Montserrat,system-ui,sans-serif}
 .community-package-field textarea{min-height:76px;resize:vertical}
 .community-package-field input:focus,.community-package-field textarea:focus,.community-package-field select:focus{border-color:var(--fg)}
-.community-package-author{grid-column:1/-1;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--fg) 9%,transparent);font-size:13px}
+.community-package-author{grid-column:1/-1;padding:12px 16px;border-radius:20px;background:color-mix(in srgb,var(--fg) 9%,transparent);font-size:13px}
 .community-package-author strong{margin-left:4px}
 .community-package-section,.community-package-group,.community-package-question{margin-top:14px;padding:14px;border:1px solid color-mix(in srgb,var(--fg) 24%,transparent);border-radius:16px}
 .community-package-section{background:color-mix(in srgb,var(--fg) 5%,transparent)}
