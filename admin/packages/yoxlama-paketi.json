@@ -1,0 +1,34 @@
+{
+  "id": "yoxlama-paketi",
+  "title": "Yoxlama paketi",
+  "type": "nhn",
+  "date": "2026-12-14",
+  "icon": "https://i.ibb.co/5gPF8FZN/Yeni-Proje-23.png",
+  "authorName": "Onur Əlizadə",
+  "authorInstagram": "onurelzh",
+  "addedDate": "2026-12-14",
+  "sections": [
+    {
+      "name": "I tur",
+      "groups": [
+        {
+          "name": "Sual bloku",
+          "author": "",
+          "questions": [
+            {
+              "question": "Salam",
+              "answer": "Salam",
+              "comment": "",
+              "source": "https://qafqazinfo.az/news/detail/iki-qardas-iki-dusmen-iki-dunya-brendi-adidas-ve-pumanin-hekayesi-275136",
+              "criteria": "",
+              "handout": "",
+              "reqImg": "",
+              "extraImage": "",
+              "author": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
