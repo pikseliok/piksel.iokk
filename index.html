@@ -212,11 +212,8 @@ html.need-consent .consent-bar{display:block;animation:consentIn 1s cubic-bezier
 #p4{display:none!important}
 .mini-card{display:none}
 .cards{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.cards>a[href=paketler]{order:1}
-.cards>a[href=muellifler]{order:2}
-.cards>.mobile-mini-card{display:flex;order:3}
-.cards>a[href=elanlar]{order:4}
-.cards>a[href=paketler],.cards>a[href=elanlar],.cards>.mobile-mini-card,.cards>a[href=muellifler]{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1.25fr);align-items:center;gap:10px;min-height:104px;padding:14px;border-radius:22px}
+.cards>.mobile-mini-card{display:flex}
+.cards>a[href=paketler],.cards>a[href=elanlar],.cards>.mobile-mini-card,.cards>a[href=muellifler],.cards>a[href=sual_redaktoru]{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1.25fr);align-items:center;gap:10px;min-height:104px;padding:14px;border-radius:22px}
 .cards .card-head{gap:8px;align-items:center}
 .cards .card-icon{width:32px;height:32px;flex-basis:32px}
 .cards .card .card-title{font-size:14px;line-height:1.2;letter-spacing:-.25px}
@@ -272,23 +269,20 @@ body.settled{--t0:0s}
 .panel.leaving .track .ti{animation:tileOut .25s var(--e) forwards;animation-delay:0s}
 .panel.leaving .arr,.panel.leaving .dots{opacity:0;transition:opacity .2s ease}
 
-/* 4. aşağıdakı kartlar */
+/* 4. aşağıdakı kartlar (sıra: Paketlər, Müəlliflər, Sual Redaktoru, Mini oyunlar, Elanlar) */
 .cards>.card{--b:calc(var(--o,0) * .2s + 1.6s)}
 .cards.late>.card{--b:calc(var(--o,0) * .2s)}
 .cards>.card:nth-child(1){--o:0}.cards>.card:nth-child(2){--o:1}
-.cards>.card:nth-child(3){--o:2}.cards>.card:nth-child(4){--o:3}
+.cards>.card:nth-child(3){--o:2}.cards>.card:nth-child(4){--o:3}.cards>.card:nth-child(5){--o:4}
 .cards>.card.frame{animation:frameIn .6s var(--e) var(--b) backwards}
 .cards>.card>.rise{animation:riseIn .5s var(--e) backwards}
 .cards>.card>.rise:nth-child(1){animation-delay:calc(var(--b) + .3s)}
 .cards>.card>.rise:nth-child(2){animation-delay:calc(var(--b) + .4s)}
 .cards>.card>.rise:nth-child(3){animation-delay:calc(var(--b) + .5s)}
 .cards .card-icon{animation:popIn .5s cubic-bezier(.3,1.5,.5,1) calc(var(--b) + .35s) backwards}
-@media (max-width:700px){
-.cards>.card:nth-child(2){--o:1}.cards>.card:nth-child(4){--o:2}.cards>.card:nth-child(3){--o:3}
-}
 
 /* 5. Paketlər çərçivəsi */
-.package-showcase{--pb:2.7s}
+.package-showcase{--pb:2.9s}
 .package-showcase.late{--pb:0s}
 .package-showcase.frame{animation:frameIn .6s var(--e) var(--pb) backwards}
 .package-showcase-title{animation:riseIn .5s var(--e) calc(var(--pb) + .3s) backwards}
@@ -301,8 +295,11 @@ body.settled{--t0:0s}
 
 .cards:not(.go),.cards:not(.go) *,.package-showcase:not(.go),.package-showcase:not(.go) *{animation-play-state:paused}
 
+/* Elanlar kartı kompüter və planşetdə son sətirdə tam enli */
+.cards>a.c3{grid-column:1/-1}
+
 /* 6. navbar ən axırda */
-.navbar{animation:navIn .8s var(--e) 3.4s backwards}
+.navbar{animation:navIn .8s var(--e) 3.6s backwards}
 /* Temporary site update notice */
 .site-update-notice{position:fixed;right:20px;bottom:88px;z-index:950;width:min(460px,calc(100vw - 28px));padding:20px 48px 20px 20px;border:1px solid rgba(255,255,255,.28);border-radius:22px;background:linear-gradient(135deg,#d92d3a,#b51627);color:#fff;box-shadow:0 14px 38px rgba(105,0,14,.3);opacity:0;transform:translateY(calc(100% + 110px));pointer-events:none;transition:transform .65s cubic-bezier(.18,.8,.24,1),opacity .5s ease}
 .site-update-notice.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}.site-update-notice.is-dismissed{opacity:0;transform:translateY(calc(100% + 110px));pointer-events:none}
@@ -401,10 +398,11 @@ body.dark .notice-panel{color:var(--fg);background:var(--c1)}
 <section aria-label="πksel.iok bölmələri" class=cards>
 <a href=paketler class="frame card" style=--i:6><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><path d="M4 9.5C4 8.119 5.119 7 6.5 7H12L14.5 10H25.5C26.881 10 28 11.119 28 12.5V23.5C28 24.881 26.881 26 25.5 26H6.5C5.119 26 4 24.881 4 23.5V9.5Z" fill=currentColor /></svg></span><div class=card-title>Sual Paketləri</div></div><div class="rise card-divider"></div><p class="rise card-description">"Nə? Harada? Nə Zaman?", "Xəmsə", "Breyn Rinq", "Fərdi" intellektual oyunlarının sual paketləri</p></a>
 <a href=muellifler class="frame card" style=--i:7><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><circle cx=16 cy=8.5 r=5.5 fill=currentColor /><path d="M5 26a11 11 0 0 1 22 0 2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" fill=currentColor /></svg></span><div class=card-title>Müəlliflər</div></div><div class="rise card-divider"></div><p class="rise card-description">Sual paketləri üçün sual yazan müəlliflər</p></a>
-<a href=elanlar class="frame card c3" style=--i:8><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><g transform="rotate(-14 16 16)"><path d="M4 13.5A1.5 1.5 0 0 1 5.5 12H9l11-5.5v19L9 20H5.5A1.5 1.5 0 0 1 4 18.5z" fill=currentColor /><rect fill=currentColor height=8 width=4.2 x=9 y=19 rx=1.3 /><g stroke=currentColor stroke-linecap=round stroke-width=2><path d="M23.5 10.5Q26 9 27.5 6.5"/><path d="M24 16Q27 16.8 30 16"/><path d="M23.5 21.5Q26 23 27.5 25.5"/></g></g></svg></span><div class=card-title>Elanlar</div></div><div class="rise card-divider"></div><p class="rise card-description">Yaxın müddətdə baş tutacaq yarışlar, yarışlara komanda axtaran oyunçular, oyunçu axtaran komandalar üçün elanlar</p></a>
+<a href=/sual_redaktoru class="frame card" style=--i:8><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><g transform="rotate(45 16 16)"><path d="M13 3.5h6a1.5 1.5 0 0 1 1.5 1.5v3h-9V5A1.5 1.5 0 0 1 13 3.5z" fill=currentColor /><rect x=11.5 y=9.5 width=9 height=12.5 fill=currentColor /><path d="M11.5 23.5h9L16 30z" fill=currentColor /></g></svg></span><div class=card-title>Sual Redaktoru</div></div><div class="rise card-divider"></div><p class="rise card-description">Suallarınızı redaktə edib, şərh əlavə edəcək redaktor - Pikasso</p></a>
 <a href=/minioyunlar class="frame card mobile-mini-card" style=--i:9><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><path d="M9 5h14v6a7 7 0 0 1-14 0z" fill=currentColor /><path d="M9 7.5H6v1.5a4 4 0 0 0 3.6 4M23 7.5h3v1.5a4 4 0 0 1-3.6 4" stroke-linecap=round stroke-width=2 stroke=currentColor stroke-linejoin=round /><rect fill=currentColor height=4.5 width=2 x=15 y=17.5 /><rect fill=currentColor height=4.5 width=12 x=10 y=22 rx=1.5 /><polygon points="16,6.5 16.71,8.53 18.85,8.57 17.14,9.87 17.76,11.93 16,10.7 14.24,11.93 14.86,9.87 13.15,8.57 15.29,8.53" style=fill:var(--c1) /></svg></span><div class=card-title>Mini oyunlar</div></div><div class="rise card-divider"></div><p class="rise card-description">Qısa və əyləncəli intellektual mini oyunlar</p></a>
+<a href=elanlar class="frame card c3" style=--i:10><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><g transform="rotate(-14 16 16)"><path d="M4 13.5A1.5 1.5 0 0 1 5.5 12H9l11-5.5v19L9 20H5.5A1.5 1.5 0 0 1 4 18.5z" fill=currentColor /><rect fill=currentColor height=8 width=4.2 x=9 y=19 rx=1.3 /><g stroke=currentColor stroke-linecap=round stroke-width=2><path d="M23.5 10.5Q26 9 27.5 6.5"/><path d="M24 16Q27 16.8 30 16"/><path d="M23.5 21.5Q26 23 27.5 25.5"/></g></g></svg></span><div class=card-title>Elanlar</div></div><div class="rise card-divider"></div><p class="rise card-description">Yaxın müddətdə baş tutacaq yarışlar, yarışlara komanda axtaran oyunçular, oyunçu axtaran komandalar üçün elanlar</p></a>
 </section>
-<section class="package-showcase frame" style="--i:10" aria-label="Son paketlər"><h2 class="package-showcase-title">Paketlər</h2><a class="package-showcase-link" href="/paketler">Bütün paketləri gör</a><div class="package-list"><a class="showcase-card" href="/piksel_liqa_oyun_1"><img src="https://i.ibb.co/Rp0pXwvs/Yeni-Proje-f.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;πksel Liqası - Oyun #1&quot;</span><span class="showcase-date">23.11.2026</span></div></a><a class="showcase-card" href="/ag_bayqus_kuboku"><img src="https://i.ibb.co/rKp4bKkC/Carpe-Diem-Zarif-Hanedanl-k-Armas.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Ağ Bayquş&quot; kuboku</span><span class="showcase-date">18.11.2026</span></div></a><a class="showcase-card" href="/xezer_kuboku"><img src="https://i.ibb.co/Dg5Cyg53/Whats-App-mage-2026-11-09-at-21-52-07.jpg" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Xəzər&quot; kuboku</span><span class="showcase-date">09.11.2026</span></div></a><a class="showcase-blur-wrap" href="/paketler" aria-label="Bütün paketlər"><div class="showcase-card blurred"><img src="https://i.ibb.co/zTFzjjfC/Ekran-kli-2026-11-08-170653.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Maltus&quot; liqası II tur</span><span class="showcase-date">08.11.2026</span></div></div></a></div></section>
+<section class="package-showcase frame" style="--i:11" aria-label="Son paketlər"><h2 class="package-showcase-title">Paketlər</h2><a class="package-showcase-link" href="/paketler">Bütün paketləri gör</a><div class="package-list"><a class="showcase-card" href="/piksel_liqa_oyun_1"><img src="https://i.ibb.co/Rp0pXwvs/Yeni-Proje-f.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;πksel Liqası - Oyun #1&quot;</span><span class="showcase-date">23.11.2026</span></div></a><a class="showcase-card" href="/ag_bayqus_kuboku"><img src="https://i.ibb.co/rKp4bKkC/Carpe-Diem-Zarif-Hanedanl-k-Armas.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Ağ Bayquş&quot; kuboku</span><span class="showcase-date">18.11.2026</span></div></a><a class="showcase-card" href="/xezer_kuboku"><img src="https://i.ibb.co/Dg5Cyg53/Whats-App-mage-2026-11-09-at-21-52-07.jpg" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Xəzər&quot; kuboku</span><span class="showcase-date">09.11.2026</span></div></a><a class="showcase-blur-wrap" href="/paketler" aria-label="Bütün paketlər"><div class="showcase-card blurred"><img src="https://i.ibb.co/zTFzjjfC/Ekran-kli-2026-11-08-170653.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Maltus&quot; liqası II tur</span><span class="showcase-date">08.11.2026</span></div></div></a></div></section>
 </main></div>
 <aside class="site-update-notice" id="siteUpdateNotice" role="status" aria-live="polite" aria-labelledby="siteUpdateTitle"><button class="site-update-close" id="siteUpdateClose" type="button" aria-label="Bildirişi bağla">×</button><h2 id="siteUpdateTitle">Saytda yenilənmə işləri gedir</h2><p>Sayt qısa müddət ərzində yenilənir. Bu müddətdə sayt normal işləyəcək. Dizayn yenilənir və yeni funksiyalar əlavə olunur. Saytdan istifadə etməyə davam edə bilərsiniz.</p></aside><footer><div class=footer-line>Unikal İntellektual Oyunlar Platforması</div><a href=https://www.instagram.com/piksel.iok class="footer-line footer-link" rel="noreferrer" target=_blank>©πksel intellektual oyunlar klubu</a> <a href=https://www.instagram.com/onurelzh class="footer-line footer-link" rel="noreferrer" target=_blank>©Onur Əlizadə</a></footer>
 
