@@ -1,0 +1,103 @@
+<div id="piksel-ai-box" style="max-width: 740px; margin: 20px auto; font-family: sans-serif; border: 1px solid #ddd; border-radius: 12px; padding: 22px; background: #fafafa;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+    <h3 style="margin: 0;">πKSEL AI – İntellektual Sual Redaktoru</h3>
+    <span id="piksel-limit-badge" style="font-size: 13px; background: #e8f0fe; color: #1967d2; padding: 5px 10px; border-radius: 20px; font-weight: 600;"></span>
+  </div>
+
+  <label style="display: block; font-weight: 600; margin-bottom: 6px;">Sualın şərti (məcburi) *</label>
+  <textarea id="piksel-sual" rows="5" placeholder="Məsələn: Valentin Katayev bir əsərində..." style="width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; margin-bottom: 12px;"></textarea>
+
+  <label style="display: block; font-weight: 600; margin-bottom: 6px;">Cavab (məcburi) *</label>
+  <input id="piksel-cavab" type="text" placeholder="Sualın dəqiq cavabı..." style="width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; margin-bottom: 12px;" />
+
+  <label style="display: block; font-weight: 600; margin-bottom: 6px;">Şərh (varsa daxil edin)</label>
+  <textarea id="piksel-serh" rows="3" placeholder="Varsa sualın şərhini yazın, yoxdursa boş buraxın..." style="width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; margin-bottom: 14px;"></textarea>
+
+  <button id="piksel-btn" onclick="pikselGonder()" style="padding: 12px 24px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 600;">
+    Sualı və Şərhi Redaktə Et
+  </button>
+
+  <div id="piksel-netice" style="margin-top: 18px; white-space: pre-wrap; line-height: 1.65; background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #e0e0e0; display: none;"></div>
+</div>
+
+<script>
+  const WORKER_URL = "https://piksel-ai.SIZIN-AD.workers.dev"; // Öz Cloudflare Worker linkinizi yazın
+  const GUNLUK_LIMIT = 10; // Hər istifadəçi üçün günlük sorğu haqqı
+
+  function bugunTarixi() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function istifadeMelumatiAl() {
+    const bugun = bugunTarixi();
+    const saxlanan = JSON.parse(localStorage.getItem("piksel_quota") || "{}");
+    if (saxlanan.tarix !== bugun) {
+      return { tarix: bugun, say: 0 };
+    }
+    return saxlanan;
+  }
+
+  function limitiYenile() {
+    const melumat = istifadeMelumatiAl();
+    const qalan = Math.max(0, GUNLUK_LIMIT - melumat.say);
+    document.getElementById("piksel-limit-badge").textContent = `Bugünkü haqqınız: ${qalan} / ${GUNLUK_LIMIT}`;
+  }
+
+  limitiYenile();
+
+  async function pikselGonder() {
+    const sual = document.getElementById("piksel-sual").value.trim();
+    const cavab = document.getElementById("piksel-cavab").value.trim();
+    const serh = document.getElementById("piksel-serh").value.trim();
+    const btnEl = document.getElementById("piksel-btn");
+    const neticeEl = document.getElementById("piksel-netice");
+
+    const melumat = istifadeMelumatiAl();
+    if (melumat.say >= GUNLUK_LIMIT) {
+      neticeEl.style.display = "block";
+      neticeEl.textContent = "Bugünkü sual göndərmə haqqınız bitib. Sabah yenidən yoxlayın.";
+      return;
+    }
+
+    if (!sual || !cavab) {
+      neticeEl.style.display = "block";
+      neticeEl.textContent = "Zəhmət olmasa həm sualın şərtini, həm də cavabını daxil edin.";
+      return;
+    }
+
+    const qadaganSohbet = /^(salam|salamlar|necəsən|necesen|hi|hello|test)$/i;
+    if (qadaganSohbet.test(sual) || sual.length < 15) {
+      neticeEl.style.display = "block";
+      neticeEl.textContent = "Yalnız tam intellektual oyun sualları qəbul edilir. Salamlaşma və ya qısa mətn göndərmək olmaz.";
+      return;
+    }
+
+    btnEl.disabled = true;
+    btnEl.textContent = "Təhlil edilir...";
+    neticeEl.style.display = "block";
+    neticeEl.textContent = "πKSEL AI sualı və şərhi redaktə edir...";
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sual, cavab, serh }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.cavab) {
+        melumat.say += 1;
+        localStorage.setItem("piksel_quota", JSON.stringify(melumat));
+        limitiYenile();
+        neticeEl.textContent = data.cavab;
+      } else {
+        neticeEl.textContent = data.error || "Cavab alına bilmədi.";
+      }
+    } catch (e) {
+      neticeEl.textContent = "Bağlantı xətası baş verdi. Yenidən cəhd edin.";
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = "Sualı və Şərhi Redaktə Et";
+    }
+  }
+</script>
