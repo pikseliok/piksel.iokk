@@ -389,46 +389,12 @@ img.mi{animation:bob2 2.2s ease-in-out infinite}.mi0{animation:fly2 .8s .3s both
 .nf-item.un{border-color:#5ac8ff}
 .nf-top{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35;color:#eaf2ff}
 .nf-btns{display:flex;gap:8px}
-.nf-btns .fr-btn{flex:1;justify-content:center;padding:8px 10px}
+.nf-btns .fr-btn{flex:1;justify-content:center;padding:10px 14px;font-size:15px;border-radius:13px}
 
-html.sc-lk,html.sc-lk body{overscroll-behavior:none;touch-action:none}
+html.sc-lk,html.sc-lk body{overscroll-behavior:none}
 .wbk,.fr-full,.lesson,.res{overscroll-behavior:contain}
-.win,.box,.fr-pane-list,.ch-body,.dr{overscroll-behavior:contain;touch-action:pan-y}
+.win,.box,.fr-pane-list,.ch-body,.dr{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y!important}
 .ch-empty-txt{font-size:15px;font-weight:800;color:#8fa6cf;line-height:1.45;max-width:290px}
-@media(max-width:759px){
- .lesson .lh{font-size:23px!important}
- .lesson .bub{font-size:17px!important}
- .lesson .opt{font-size:15px!important;padding:13px 15px!important}
- .lesson .fbi b{font-size:16px!important}
- .lesson .fbi span{font-size:12px!important}
- .lesson .sp-clue{font-size:14px!important}
- .lesson .sp-cub{font-size:17px!important}
- .lesson .azk{font-size:12px!important}
- .lesson .btn,.res .btn,.win .btn,.box .btn,.fr-full .btn{font-size:13px!important}
- .res .r1{font-size:23px!important}
- .res .note,.win .note,.box .note{font-size:11px!important}
- .win .wh h2,.box h2{font-size:21px!important}
- .win,.box{font-size:13px!important}
- .win .rowi,.box .rowi{font-size:13px!important}
- .win .tx,.box .tx{font-size:13px!important}
- .win small,.box small,.win .pr,.box .pr{font-size:11px!important}
- .win .pc b,.box .pc b{font-size:18px!important}
- .win .pc small,.box .pc small{font-size:10px!important}
- .win .bcard b{font-size:10px!important}
- .win .bcard small{font-size:9px!important}
- .win .wrap-sub,.box .wrap-sub{font-size:14px!important}
- .win .wrap-sm,.box .wrap-sm{font-size:10px!important}
- .fr-top h2{font-size:17px!important}
- .ch-head h3{font-size:14px!important}
- .fr-code{font-size:10px!important}
- .fr-code b{font-size:12px!important}
- .fr-add input,.chat-in input{font-size:12px!important}
- .fr-row b{font-size:11.5px!important}
- .fr-btn{font-size:9.5px!important}
- .msg-b{font-size:11.5px!important}
- .chat-enc{font-size:9.5px!important}
- .ch-empty-txt{font-size:12px!important}
-}
 </style>
 </head>
 <body>
@@ -663,7 +629,7 @@ function drawFr(){
   return `<div class="fr-row ${sel?"sel":""}" onclick="${mut?`openChat('${f.code}')`:`toast('Dostluq istəyi hələ təsdiqlənməyib')`}">${un?'<span class="rdot"></span>':""}<div class="av" style="width:40px;height:40px;flex:none">${AV(f.av||{skin:0,bg:0,hair:0,acc:0},40)}</div>
   <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:14.5px;color:#fff">${f.n}</b><span class="fr-tag">${f.code||"π?"}</span>${mut?"":'<span class="fr-tag">İstək göndərilib</span>'}</div>
   <div style="font-size:11.5px;color:#8fa6cf;margin-top:2px">${f.sc||0} xal · ${f.sk||0} gün${un?` · <b style="color:#ff7b7b">${un} yeni mesaj</b>`:""}</div></div>
-  <div class="fr-acts" onclick="event.stopPropagation()">${mut?`<button class="fr-btn gd" onclick="openSendCoin('${f.code}')" title="Qəπk göndər">${COIN(15)}</button>`:""}<button class="fr-del" onclick="unfollowFr(${i})" aria-label="Sil">${XI}</button></div></div>`;
+  <div class="fr-acts" onclick="event.stopPropagation()">${mut?`<button class="fr-btn gd" onclick="openSendCoin('${f.code}')" title="Qəπk göndər">${COIN(15)}</button>`:""}<button class="fr-del" onclick="askUnfollowFr(${i})" aria-label="Sil">${XI}</button></div></div>`;
  }).join("");
  let left="";
  if(!CHAT_CODE){
@@ -681,7 +647,7 @@ function drawFr(){
   <div class="ch-body" id="chbody"><div class="chat-enc"><span>🔒</span><span>Bu söhbət şifrələnib. Yazılan mesajlar hər iki tərəf oxuyub söhbətdən çıxdıqdan sonra avtomatik silinir.</span></div><div class="chat-msgs">${msgs}</div></div>
   <div class="chat-in"><input id="chinp" type="text" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()" style="padding:10px 14px;font-size:14px">Göndər</button></div>`;
  }
- e.innerHTML=`<div class="fr-top"><button class="x" onclick="closeFr()">${XI}</button><h2>Dostlar</h2><div style="font-size:13px;font-weight:900;color:#ffc83d">${COIN(18)} ${S.coins}</div></div>
+ e.innerHTML=`<div class="fr-top"><button class="x" onclick="closeFr()">${XI}</button><h2>Dostlar</h2>${stC()}</div>
  <div class="fr-shell">
   <div class="fr-pane-chat">${left}</div>
   <div class="fr-pane-list">
@@ -708,7 +674,8 @@ function sendFrReq(preset){
  S.fr.push({n:val.startsWith("π")?"Oyunçu "+val:val,code,sc:0,sk:0,av:{skin:Math.random()*5|0,bg:Math.random()*6|0,hair:Math.random()*5|0,acc:0},iFollow:1,followsMe:0});
  save();toast("Dostluq istəyi göndərildi");drawFr();
 }
-function unfollowFr(i){ensureChats();const f=S.fr[i];if(!f)return;if(CHAT_CODE===f.code)CHAT_CODE=null;if(S.chats[f.code])delete S.chats[f.code];S.fr.splice(i,1);save();drawFr()}
+function askUnfollowFr(i){ensureChats();const f=S.fr[i];if(!f)return;modal(`<h2>Dostluqdan çıxar</h2><div style="text-align:center;color:#cfe2ff;line-height:1.45"><b>${f.n}</b> adlı istifadəçini dostluqdan çıxarmaq istəyirsən?</div><div class="nf-btns" style="margin-top:6px"><button class="fr-btn rd" onclick="closeM();unfollowFr(${i})">Hə</button><button class="fr-btn gy" onclick="closeM()">Yox</button></div>`)}
+function unfollowFr(i){ensureChats();const f=S.fr[i];if(!f)return;if(CHAT_CODE===f.code)CHAT_CODE=null;if(S.chats[f.code])delete S.chats[f.code];S.fr.splice(i,1);save();toast(f.n+" dostluqdan çıxarıldı");drawFr();render()}
 function openChat(code){
  ensureChats();const f=S.fr.find(x=>x.code===code);if(!f)return;
  if(!(f.iFollow&&f.followsMe))return toast("Mesajlaşmaq üçün qarşılıqlı dostluq lazımdır");
@@ -772,7 +739,31 @@ function buyAv(){const c=avCost();if(S.coins<c)return toast("Qəpik çatmır");S
 function openWin(k,soft){drawer(0);const old=document.getElementById("win");if(!soft)closeW();const t={lb:"Reytinq cədvəli",fr:"Dostlar",shop:"Mağaza",q:"Gündəlik tapşırıqlar",ex:"Məşq",pr:"Profil",av:"Avatarı düzəlt"}[k],c={lb:lbH,fr:frH,shop:shopH,q:dq,pr:prH,av:avE,ex:exH}[k]();if(soft&&old){const w=old.firstElementChild,sc=w.scrollTop;w.innerHTML=`<div class="wh"><h2>${t}</h2><button class="x" onclick="closeW()">${XI}</button></div>${c}`;w.scrollTop=sc;return}
  const d=document.createElement("div");d.className="wbk";d.id="win";d.onclick=e=>{if(e.target===d)closeW()};d.innerHTML=`<div class="win"><div class="wh"><h2>${t}</h2><button class="x" onclick="closeW()">${XI}</button></div>${c}</div>`;document.body.appendChild(d)}
 function closeW(){AVP=null;const w=document.getElementById("win");if(w)w.remove()}
-function drawer(o){const e=document.getElementById("dr");if(o)e.innerHTML=`${LOGO}${nav()}`;e.classList.toggle("on",!!o);document.getElementById("dim").classList.toggle("on",!!o);syncLock()}function syncLock(){const on=!!(document.getElementById("win")||document.getElementById("mod")||document.getElementById("les")||document.getElementById("resv")||document.getElementById("frscr")||document.getElementById("chatscr")||document.getElementById("mpop")||document.getElementById("mpdim")||(document.getElementById("dr")&&document.getElementById("dr").classList.contains("on")));window._scLk=on;document.documentElement.classList.toggle("sc-lk",on)}new MutationObserver(syncLock).observe(document.body,{childList:true});["wheel","touchmove"].forEach(ev=>document.addEventListener(ev,e=>{if(!window._scLk)return;const ok=e.target.closest(".win,.box,.lesson,.res,.dr,.fr-body,.fr-pane-list,.ch-body");if(!ok){e.preventDefault();return}const cs=getComputedStyle(ok);if(ok.scrollHeight<=ok.clientHeight+1&&(cs.overflowY==="auto"||cs.overflowY==="scroll")){/* allow tap */}},{passive:false,capture:true}));
+function drawer(o){const e=document.getElementById("dr");if(o)e.innerHTML=`${LOGO}${nav()}`;e.classList.toggle("on",!!o);document.getElementById("dim").classList.toggle("on",!!o);syncLock()}function _applyFsScale(){
+ const d=innerWidth>=760?3:-2;
+ if(window._fsDelta===d&&window._fsPass)return;
+ window._fsDelta=d;window._fsPass=1;
+ const els=document.querySelectorAll("body *");
+ for(let i=0;i<els.length;i++){
+  const el=els[i],tg=el.tagName;
+  if(tg==="SCRIPT"||tg==="STYLE"||tg==="SVG"||tg==="PATH"||tg==="CIRCLE"||tg==="RECT"||tg==="G"||tg==="DEFS"||tg==="LINEARGRADIENT"||tg==="STOP"||tg==="IMG"||tg==="BR"||tg==="TEXT")continue;
+  let hasTxt=0;
+  for(let j=0;j<el.childNodes.length;j++){if(el.childNodes[j].nodeType===3&&el.childNodes[j].nodeValue.trim()){hasTxt=1;break}}
+  if(!hasTxt&&tg!=="INPUT"&&tg!=="BUTTON")continue;
+  if(!el.dataset.fs0){
+   const cur=parseFloat(getComputedStyle(el).fontSize);
+   if(!cur||isNaN(cur))continue;
+   el.dataset.fs0=String(Math.round(cur*10)/10);
+  }
+  const base=parseFloat(el.dataset.fs0);
+  el.style.fontSize=Math.max(8,base+d)+"px";
+ }
+}
+let _fsRaf=0;function _schedFs(){if(_fsRaf)return;_fsRaf=requestAnimationFrame(()=>{_fsRaf=0;window._fsPass=0;_applyFsScale()})}
+new MutationObserver(_schedFs).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("resize",()=>{window._fsPass=0;_schedFs()},{passive:true});
+_schedFs();
+function syncLock(){const on=!!(document.getElementById("win")||document.getElementById("mod")||document.getElementById("les")||document.getElementById("resv")||document.getElementById("frscr")||document.getElementById("chatscr")||document.getElementById("mpop")||document.getElementById("mpdim")||(document.getElementById("dr")&&document.getElementById("dr").classList.contains("on")));window._scLk=on;document.documentElement.classList.toggle("sc-lk",on)}new MutationObserver(syncLock).observe(document.body,{childList:true});["wheel","touchmove"].forEach(ev=>document.addEventListener(ev,e=>{if(!window._scLk)return;const ok=e.target.closest(".win,.box,.lesson,.res,.dr,.fr-body,.fr-pane-list,.ch-body");if(!ok){e.preventDefault();return}const cs=getComputedStyle(ok);if(ok.scrollHeight<=ok.clientHeight+1&&(cs.overflowY==="auto"||cs.overflowY==="scroll")){/* allow tap */}},{passive:false,capture:true}));
 function buy(k,el){if(k=="a")return ad(()=>{addHeart();toast("+1 ürək");render();openWin("shop",1)});
  if(k=="c"){const r=el.getBoundingClientRect();return ad(()=>collect(10,r,6))}
  if(k=="x2"){if(xp2On())return toast("2x XP iksiri artıq aktivdir");if(S.coins<50)return toast("Qəpik çatmır");S.coins-=50;S.xp2Until=Date.now()+600000;save();toast("2x XP iksiri aktivləşdi (10 dəq)!");render();openWin("shop",1);return}
@@ -900,7 +891,7 @@ function home(){sync();syncSD();const ST=36,wbl=(S.wb||[]).length>=20;let h="";
   h+="</div></section>"});
  const funl=allSDone()||EXPLORE,m2u=!!S.m1done;
  h+=`<div class="fban ${funl&&!wbl?"unl":"lkd"}" onclick="tapFinal()"><div class="ftx"><small>${funl?"20 SUALLIQ FİNAL TESTİ":"KİLİDLİ · 10 SEZONU BİTİR"}</small><b>Mərhələ Sonu Finalı</b></div><button class="fi-b" onclick="finalInfo(event)" aria-label="Məlumat">i</button>${TROPHY(funl?"#ffd95e":"#5d7098")}</div>`;
- h+=`<div class="dv">2. Mərhələ · ${m2u?"açıq":"kilidli"}</div><div class="ban" style="position:static;display:flex;align-items:center;gap:12px;background:${m2u?"linear-gradient(135deg,#3ec96a,#1b8f4d)":"#1a2f5a"};opacity:${m2u?1:.65}">${m2u?"":LOCKIC("#8fa6cf")}<div><small>${m2u?"AÇIQ":"KİLİDLİ"}</small><b>2. Mərhələ</b></div></div>`;
+ h+=`<div class="dv">2. Mərhələ · ${m2u?"açıq":"kilidli"}</div><div class="fban ${m2u?"unl":"lkd"}" style="margin:10px 0 28px;cursor:default">${m2u?"":LOCKIC("#8fa6cf")}<div class="ftx"><small>${m2u?"AÇIQ · YENİ MƏRHƏLƏ":"KİLİDLİ · FİNALI KEÇ"}</small><b>2. Mərhələ</b></div></div>`;
  return `<div class="app"><nav class="sb">${LOGO}${nav()}</nav>
  <header class="top">${avH()}<div class="g" style="gap:0">${stF()}${stHn()}${stC()}${stH()}<button class="glass hb" style="margin-left:4px" onclick="drawer(1)" aria-label="Menyu">${MENU}${(wbl||hasUnreadMsg()||hasPendingReq())?'<span class="rdot" style="top:-3px;right:-3px"></span>':""}</button></div></header>
  <main>${h}</main>
