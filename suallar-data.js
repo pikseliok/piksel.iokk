@@ -3288,7 +3288,7 @@ window.SUAL_DATA.push({"id":"dgka-daxili-liqa3","title":"DGKA Daxili Liqa #3","t
 (function(){
 const V=(question,answer,comment,source,author,o)=>Object.assign({question,answer,comment,source,author},o||{});
 SUAL_DATA.push({
-title:"Daxili liqa",type:"nhn",date:"2026-12-20",link:"/daxili_liqa",
+title:"DGKA Daxili Liqa #3",type:"nhn",date:"2026-12-20",link:"/dgka-daxili-liqa3",
 tours:{
 /* Döyüşlər — I Döyüş */
 1:[
