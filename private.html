@@ -233,7 +233,7 @@ img.mi{animation:bob2 2.2s ease-in-out infinite}.mi0{animation:fly2 .8s .3s both
 .bub.fbub{padding:12px;display:flex;align-items:center;justify-content:center;background:rgba(12,29,66,.82)}
 .ms img,.mq .ms img,.res .ms img{filter:none!important}
 .exm .ms:before{display:block!important;opacity:.3}
-@media(max-width:480px){.mq{flex:0 0 136px;width:136px;height:170px}}
+@media(max-width:759px){.mq{flex:0 0 96px;width:96px;height:120px}.mq .ms-stage,.mq .ms{width:96px!important;height:120px!important}.mq img{max-width:96px!important;max-height:120px!important}}
 .hb{position:relative!important;background:#132a57!important;border:2px solid #2b549c!important;border-bottom:4px solid #0b1c3d!important;border-radius:13px!important;width:42px!important;height:40px!important;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .08s}
 .hb:active{transform:translateY(2px);border-bottom-width:2px!important}
 .rdot{position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:#ff4257;border:2px solid #0a1b40;box-shadow:0 0 8px rgba(255,66,87,.95);animation:rdp 1.2s ease-in-out infinite;pointer-events:none}
@@ -756,7 +756,7 @@ function drawer(o){const e=document.getElementById("dr");if(o)e.innerHTML=`${LOG
    el.dataset.fs0=String(Math.round(cur*10)/10);
   }
   const base=parseFloat(el.dataset.fs0);
-  el.style.fontSize=Math.max(8,base+d)+"px";
+  const qaEx=(d<0&&el.closest&&el.closest(".lesson .lh,.lesson .bub,.lesson .opt"))?-2:0;el.style.fontSize=Math.max(8,base+d+qaEx)+"px";
  }
 }
 let _fsRaf=0;function _schedFs(){if(_fsRaf)return;_fsRaf=requestAnimationFrame(()=>{_fsRaf=0;window._fsPass=0;_applyFsScale()})}
