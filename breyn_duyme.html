@@ -104,6 +104,7 @@ button,input{font-family:inherit}
 .card::before{
   content:"";
   position:absolute;inset:0;pointer-events:none;
+  z-index:0;
   background:radial-gradient(circle at 50% -20%,rgba(255,255,255,.14),transparent 55%);
 }
 .card>*:not(.kick-overlay){position:relative;z-index:1}
@@ -592,6 +593,22 @@ body.ready .bite,body.ready .core{transition:transform .55s cubic-bezier(.4,0,.2
 <script>
 document.addEventListener("contextmenu",function(e){return e.preventDefault(),e.stopPropagation(),!1},!0),window.addEventListener("keydown",function(e){var t=(e.key||"").toLowerCase();if(e.ctrlKey&&!e.altKey&&"u"===t||e.ctrlKey&&!e.altKey&&85===e.keyCode)return e.preventDefault(),e.stopImmediatePropagation(),!1},!0);
 
+/* ===== EKRAN KEÇİDLƏRİ (həmişə işləsin deyə ən başda) ===== */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(el){
+    el.classList.remove("active");
+  });
+  var target = document.getElementById(id);
+  if(target) target.classList.add("active");
+}
+function showHostCreate(){ showScreen("hostCreateScreen"); }
+function showPlayerJoin(){ showScreen("playerJoinScreen"); }
+function goHome(){
+  if(typeof stopPolling === "function") stopPolling();
+  roomCode = null; role = null; team = null; currentRoom = null;
+  showScreen("homeScreen");
+}
+
 /* Fullscreen mode */
 function isFullscreen(){return!!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement)}
 function updateFullscreenIcons(){
@@ -626,15 +643,17 @@ themeToggle.addEventListener("click",function(){setTheme(!document.body.classLis
 
 /* ================= DÜYMƏ SİSTEMİ ================= */
 const firebaseConfig={apiKey:"AIzaSyCZYcmev92Nok-VgmDFcZBdcZl0JhSWIls",authDomain:"piksel-breyn-rinq.firebaseapp.com",databaseURL:"https://piksel-breyn-rinq-default-rtdb.firebaseio.com",projectId:"piksel-breyn-rinq",storageBucket:"piksel-breyn-rinq.firebasestorage.app",messagingSenderId:"284823608972",appId:"1:284823608972:web:58dfcbcbfde0119affa5a9",measurementId:"G-GVZ4MN579R"};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.database(),KICK_REDIRECT="button.html";
+let db=null;
+try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.database();
+}catch(err){
+  console.error("Firebase xətası:",err);
+}
+const KICK_REDIRECT="button.html";
 let roomCode=null,role=null,team=null,roomRef=null,timerLoop=null,clockLoop=null,currentRoom=null,disqualificationVisible=!1,serverOffset=0,audioContext=null,lastStateKey="",audioUnlocked=!1,lastTimeUpEnd=null,lastStartedAt=void 0,lastBeepKey="",activeBeep=null,myTeamName=null,localFlags={start:!1,buzz:!1,fail:!1},gameMode="physical",kickTarget=null,kickOverlayOpen=!1,kickBusy=!1;
 const clientId=Math.random().toString(36).slice(2,10),EXPIRE_GRACE=1500,MS_DIGITS=3,FAIR_WINDOW=400;
 
-function showScreen(e){document.querySelectorAll(".screen").forEach(e=>e.classList.remove("active")),document.getElementById(e).classList.add("active")}
-function goHome(){stopPolling(),roomCode=null,role=null,team=null,currentRoom=null,showScreen("homeScreen")}
-function showHostCreate(){showScreen("hostCreateScreen")}
-function showPlayerJoin(){showScreen("playerJoinScreen")}
 function audioAllowed(){return!currentRoom||"physical"!==currentRoom.soundMode||"host"===role}
 function unlockAudio(){try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext),"suspended"===audioContext.state&&audioContext.resume(),audioUnlocked=!0}catch(e){}}
 function getCtx(){return audioAllowed()?(unlockAudio(),audioContext?("suspended"===audioContext.state&&audioContext.resume(),audioContext):null):null}
@@ -764,21 +783,25 @@ function localNow(){return _wA+(performance.now()-_pA)}
 function serverNow(){return localNow()+serverOffset}
 function eventServerTime(ev){const ts=ev&&ev.timeStamp,now=localNow();if("number"==typeof ts&&isFinite(ts)&&0<ts){const loc=1e12<ts?ts:_wA+(ts-_pA);if(loc<=now+5&&now-loc<=1500)return loc+serverOffset}return now+serverOffset}
 function sleep(t){return new Promise(function(e){setTimeout(e,t)})}
-async function syncClock(n){if(!syncing&&roomCode){syncing=!0;try{const r=db.ref("rooms/"+roomCode+"/sync/"+clientId),S=[];for(let i=0;i<n&&roomCode;i++){const t0=localNow();await r.set(firebase.database.ServerValue.TIMESTAMP);const t1=localNow(),v=(await r.once("value")).val();"number"==typeof v&&isFinite(v)&&S.push({rtt:t1-t0,off:v-(t0+t1)/2}),await sleep(60)}if(S.length&&roomCode){S.sort((a,b)=>a.rtt-b.rtt);const good=S.filter(s=>s.rtt<=S[0].rtt+25).sort((a,b)=>a.off-b.off),med=good[Math.floor(good.length/2)].off;isFinite(med)&&(serverOffset=Math.round(med),calibrated=!0)}}catch(e){}finally{syncing=!1}}}
+async function syncClock(n){if(!syncing&&roomCode&&db){syncing=!0;try{const r=db.ref("rooms/"+roomCode+"/sync/"+clientId),S=[];for(let i=0;i<n&&roomCode;i++){const t0=localNow();await r.set(firebase.database.ServerValue.TIMESTAMP);const t1=localNow(),v=(await r.once("value")).val();"number"==typeof v&&isFinite(v)&&S.push({rtt:t1-t0,off:v-(t0+t1)/2}),await sleep(60)}if(S.length&&roomCode){S.sort((a,b)=>a.rtt-b.rtt);const good=S.filter(s=>s.rtt<=S[0].rtt+25).sort((a,b)=>a.off-b.off),med=good[Math.floor(good.length/2)].off;isFinite(med)&&(serverOffset=Math.round(med),calibrated=!0)}}catch(e){}finally{syncing=!1}}}
 document.addEventListener("visibilitychange",function(){!document.hidden&&roomCode&&syncClock(5)});
-db.ref(".info/serverTimeOffset").on("value",function(e){e=e.val();"number"==typeof e&&(fbOffset=e,calibrated||(serverOffset=e)),offsetReady=!0,offsetReadyResolvers.forEach(function(e){e()}),offsetReadyResolvers=[]});
+if(db){
+  db.ref(".info/serverTimeOffset").on("value",function(e){e=e.val();"number"==typeof e&&(fbOffset=e,calibrated||(serverOffset=e)),offsetReady=!0,offsetReadyResolvers.forEach(function(e){e()}),offsetReadyResolvers=[]});
+  db.ref(".info/connected").on("value",function(e){e=!0===e.val();e&&!1===wasConnected&&roomCode&&setTimeout(function(){syncClock(3)},500),wasConnected=e});
+}
 let wasConnected=null;
 function generateRoomCode(){var t="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let n="";for(let e=0;e<6;e++)n+=t[Math.floor(Math.random()*t.length)];return n}
 function copyRoomCode(){if(roomCode){const t=document.getElementById("hostRoomCode"),n=roomCode,o=function(){t.textContent="KOPYALANDI",setTimeout(function(){t.textContent=n},1e3)};function e(){const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select();try{document.execCommand("copy")}catch(e){}e.remove(),o()}navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(n).then(o).catch(e):e()}}
 
-async function createRoom(){unlockAudio();var e="Aparıcı";const t=document.getElementById("hostCreateError");if(t.textContent="",e){await waitForOffset();try{let t=null;for(let e=0;e<10;e++){var n=generateRoomCode();const a=await db.ref("rooms/"+n).once("value");if(!a.exists()){t=n;break}}if(!t)throw new Error("Otaq kodu yaradıla bilmədi.");var o={createdAt:firebase.database.ServerValue.TIMESTAMP,status:"waiting",soundMode:gameMode,host:{name:e,connected:!0},blue:null,pink:null,blueScore:0,pinkScore:0,value:1,question:1,winner:null,startedAt:null,timerEnd:null,failBlue:!1,failPink:!1,wrongBlue:!1,wrongPink:!1,buzzAt:null,pausedMs:null};await db.ref("rooms/"+t).set(o),roomCode=t,role="host",document.getElementById("hostRoomCode").textContent=t,showScreen("hostScreen"),startPolling()}catch(e){t.textContent="Xəta: "+e.message}}else t.textContent="Aparıcının adını yazın."}
-async function joinRoom(){unlockAudio();var t=document.getElementById("roomInput").value.trim().toUpperCase();const n=document.getElementById("teamNameInput").value.trim(),o=document.getElementById("joinError");if(o.textContent="",6===t.length)if(n){await waitForOffset();try{var a="rooms/"+t;const r=await db.ref(a).once("value");var i=r.val();if(!i)return void(o.textContent="Belə otaq yoxdur.");if("finished"===i.status)return void(o.textContent="Bu oyun artıq bitib.");const s=i.blue?i.blue.name:i.pink?i.pink.name:null;if(s&&s.trim().toLowerCase()===n.toLowerCase())return void(o.textContent="Bu komanda adı artıq istifadə olunub, fərqli ad seçin.");let e=null;if(i.blue||await claimTeam(t,"blue",{name:n,connected:!0})&&(e="blue"),!e){const u=await db.ref(a).once("value");var l=u.val();l&&!l.pink&&await claimTeam(t,"pink",{name:n,connected:!0})&&(e="pink")}if(!e)return void(o.textContent="Bu otaqda artıq 2 komanda var.");roomCode=t,role="player",team=e,myTeamName=n,showScreen("playerScreen"),startPolling()}catch(e){o.textContent="Xəta: "+e.message}}else o.textContent="Komanda adını yazın.";else o.textContent="Otaq kodu 6 simvol olmalıdır."}
+async function createRoom(){unlockAudio();if(!db){document.getElementById("hostCreateError").textContent="Firebase bağlantısı yüklənmədi.";return}var e="Aparıcı";const t=document.getElementById("hostCreateError");if(t.textContent="",e){await waitForOffset();try{let t=null;for(let e=0;e<10;e++){var n=generateRoomCode();const a=await db.ref("rooms/"+n).once("value");if(!a.exists()){t=n;break}}if(!t)throw new Error("Otaq kodu yaradıla bilmədi.");var o={createdAt:firebase.database.ServerValue.TIMESTAMP,status:"waiting",soundMode:gameMode,host:{name:e,connected:!0},blue:null,pink:null,blueScore:0,pinkScore:0,value:1,question:1,winner:null,startedAt:null,timerEnd:null,failBlue:!1,failPink:!1,wrongBlue:!1,wrongPink:!1,buzzAt:null,pausedMs:null};await db.ref("rooms/"+t).set(o),roomCode=t,role="host",document.getElementById("hostRoomCode").textContent=t,showScreen("hostScreen"),startPolling()}catch(e){t.textContent="Xəta: "+e.message}}else t.textContent="Aparıcının adını yazın."}
+async function joinRoom(){unlockAudio();if(!db){document.getElementById("joinError").textContent="Firebase bağlantısı yüklənmədi.";return}var t=document.getElementById("roomInput").value.trim().toUpperCase();const n=document.getElementById("teamNameInput").value.trim(),o=document.getElementById("joinError");if(o.textContent="",6===t.length)if(n){await waitForOffset();try{var a="rooms/"+t;const r=await db.ref(a).once("value");var i=r.val();if(!i)return void(o.textContent="Belə otaq yoxdur.");if("finished"===i.status)return void(o.textContent="Bu oyun artıq bitib.");const s=i.blue?i.blue.name:i.pink?i.pink.name:null;if(s&&s.trim().toLowerCase()===n.toLowerCase())return void(o.textContent="Bu komanda adı artıq istifadə olunub, fərqli ad seçin.");let e=null;if(i.blue||await claimTeam(t,"blue",{name:n,connected:!0})&&(e="blue"),!e){const u=await db.ref(a).once("value");var l=u.val();l&&!l.pink&&await claimTeam(t,"pink",{name:n,connected:!0})&&(e="pink")}if(!e)return void(o.textContent="Bu otaqda artıq 2 komanda var.");roomCode=t,role="player",team=e,myTeamName=n,showScreen("playerScreen"),startPolling()}catch(e){o.textContent="Xəta: "+e.message}}else o.textContent="Komanda adını yazın.";else o.textContent="Otaq kodu 6 simvol olmalıdır."}
 async function claimTeam(e,t,n){try{const o=db.ref("rooms/"+e+"/"+t);return!!(await o.transaction(function(e){return null===e?n:void 0})).committed}catch(e){return!1}}
 function kickedOut(){var e="player"===role;stopPolling(),roomCode=null,role=null,team=null,currentRoom=null,e&&location.replace(KICK_REDIRECT)}
 
 let buzzRef=null,lastSig="";const buzzDone={};
 function attachRoomListener(){
   detachRoomListener();
+  if(!db)return;
   roomRef=db.ref("rooms/"+roomCode);
   roomRef.on("value",function(e){
     var t=e.val();
@@ -837,7 +860,6 @@ function updateTimerOnly(){
   }
 }
 
-db.ref(".info/connected").on("value",function(e){e=!0===e.val();e&&!1===wasConnected&&roomCode&&setTimeout(function(){syncClock(3)},500),wasConnected=e});
 function expireQuestion(){const e=currentRoom;if(!e||"running"!==e.status||!e.timerEnd||Number(e.timerEnd)+EXPIRE_GRACE>serverNow())return;currentRoom.status="expired";db.ref("rooms/"+roomCode).update({status:"expired",timerEnd:null}).catch(function(){})}
 let lockingOut=!1;
 async function checkAutoExpire(e){if("host"===role&&e){if("waiting"===e.status){if(!e.failBlue||!e.failPink)return}else{if("running"!==e.status)return;var t=!(!e.failBlue&&!e.wrongBlue),e=!(!e.failPink&&!e.wrongPink);if(!t||!e)return}if(!lockingOut){lockingOut=!0;try{const i=await db.ref("rooms/"+roomCode).once("value");var n=i.val();if(!n)return;var o="waiting"===n.status&&n.failBlue&&n.failPink,a="running"===n.status&&(n.failBlue||n.wrongBlue)&&(n.failPink||n.wrongPink);(o||a)&&await db.ref("rooms/"+roomCode).update({status:"expired",timerEnd:null})}catch(e){}finally{setTimeout(()=>{lockingOut=!1},500)}}}}
@@ -928,7 +950,7 @@ async function hostStart(){if(!startBusy){startBusy=!0,unlockAudio();try{const e
 let resetBusy=!1;
 async function resetButtons(){if(!resetBusy){resetBusy=!0;try{await db.ref("rooms/"+roomCode).update({failBlue:!1,failPink:!1,wrongBlue:!1,wrongPink:!1})}catch(e){}finally{setTimeout(()=>{resetBusy=!1},300)}}}
 let resetQVBusy=!1;
-async function resetQuestionValue(){if(!resetQVBusy&¤tRoom&&"waiting"===currentRoom.status){resetQVBusy=!0;try{await db.ref("rooms/"+roomCode).update({question:1,value:1})}catch(e){}finally{setTimeout(()=>{resetQVBusy=!1},300)}}}
+async function resetQuestionValue(){if(!resetQVBusy&&currentRoom&&"waiting"===currentRoom.status){resetQVBusy=!0;try{await db.ref("rooms/"+roomCode).update({question:1,value:1})}catch(e){}finally{setTimeout(()=>{resetQVBusy=!1},300)}}}
 
 function confirmKick(e){if(currentRoom&&"waiting"===currentRoom.status){var t=currentRoom[e];if(t){kickTarget=e,kickOverlayOpen=!0;const n=document.getElementById("kickOverlay"),o=document.getElementById("kickModal"),a=document.getElementById("kickModalText");a.textContent=t.name+" komandasını çıxarmaq istəyirsiniz?",n.style.display="flex",n.style.pointerEvents="auto",n.style.transition="background .2s ease, backdrop-filter .2s ease",o.style.transition="opacity .35s ease, transform .35s ease",requestAnimationFrame(function(){requestAnimationFrame(function(){n.style.background="rgba(0,7,44,.45)",n.style.backdropFilter="blur(8px)",o.style.opacity="1",o.style.transform="scale(1)"})})}}}
 function closeKickOverlay(e){const t=document.getElementById("kickOverlay"),n=document.getElementById("kickModal");n.style.transition="opacity .25s ease",n.style.opacity="0",t.style.transition="background .2s ease",t.style.background="rgba(0,7,44,0)",t.style.backdropFilter="none",setTimeout(function(){t.style.display="none",t.style.pointerEvents="none",kickOverlayOpen=!1,e||(kickTarget=null)},260)}
@@ -954,9 +976,9 @@ function playerBuzz(ev){
 }
 
 let hostActionBusy=!1;
-async function givePoints(t){if(!hostActionBusy&&"host"===role&&roomCode&¤tRoom){hostActionBusy=!0;try{var n=currentRoom.winner;if(!n)return;var o="blue"===n?"blueScore":"pinkScore",a=(currentRoom[o]||0)+t,i=(currentRoom.question||1)+1;let e={};5<=(e[o]=a)?(e.status="finished",e.winner=n):(e.status="waiting",e.winner=null,e.question=i,e.value=1,e.failBlue=!1,e.failPink=!1,e.wrongBlue=!1,e.wrongPink=!1,e.startedAt=null,e.timerEnd=null,e.pausedMs=null),await db.ref("rooms/"+roomCode).update(e)}catch(e){}finally{setTimeout(()=>{hostActionBusy=!1},300)}}}
-async function wrongAnswer(){if(!hostActionBusy&&"host"===role&&roomCode&¤tRoom){hostActionBusy=!0;try{var t=currentRoom.winner;if(!t)return;var n="blue"===t,o=n?"wrongBlue":"wrongPink";if(n?currentRoom.wrongPink||currentRoom.failPink:currentRoom.wrongBlue||currentRoom.failBlue)return void await unresolved();let rem=Number(currentRoom.pausedMs);isFinite(rem)||(rem=2e4);const i=serverNow();let e={};e[o]=!0,e.status="running",e.winner=null,e.startedAt=i,e.timerEnd=i+rem,e.pausedMs=null,localFlags.start=!0,beep(),await db.ref("rooms/"+roomCode).update(e)}catch(e){}finally{setTimeout(()=>{hostActionBusy=!1},300)}}}
-async function unresolved(){if("host"===role&&roomCode&¤tRoom)try{var e=(currentRoom.question||1)+1,t=3<=Number(currentRoom.value||1);const n={status:"waiting",winner:null,question:e,value:t?1:Number(currentRoom.value||1)+1,failBlue:!1,failPink:!1,wrongBlue:!1,wrongPink:!1,startedAt:null,timerEnd:null,pausedMs:null,disqualifiedUntil:t?serverNow()+3e3:null};t&&(n.blueScore=0,n.pinkScore=0),await db.ref("rooms/"+roomCode).update(n)}catch(e){}}
+async function givePoints(t){if(!hostActionBusy&&"host"===role&&roomCode&&currentRoom){hostActionBusy=!0;try{var n=currentRoom.winner;if(!n)return;var o="blue"===n?"blueScore":"pinkScore",a=(currentRoom[o]||0)+t,i=(currentRoom.question||1)+1;let e={};5<=(e[o]=a)?(e.status="finished",e.winner=n):(e.status="waiting",e.winner=null,e.question=i,e.value=1,e.failBlue=!1,e.failPink=!1,e.wrongBlue=!1,e.wrongPink=!1,e.startedAt=null,e.timerEnd=null,e.pausedMs=null),await db.ref("rooms/"+roomCode).update(e)}catch(e){}finally{setTimeout(()=>{hostActionBusy=!1},300)}}}
+async function wrongAnswer(){if(!hostActionBusy&&"host"===role&&roomCode&&currentRoom){hostActionBusy=!0;try{var t=currentRoom.winner;if(!t)return;var n="blue"===t,o=n?"wrongBlue":"wrongPink";if(n?currentRoom.wrongPink||currentRoom.failPink:currentRoom.wrongBlue||currentRoom.failBlue)return void await unresolved();let rem=Number(currentRoom.pausedMs);isFinite(rem)||(rem=2e4);const i=serverNow();let e={};e[o]=!0,e.status="running",e.winner=null,e.startedAt=i,e.timerEnd=i+rem,e.pausedMs=null,localFlags.start=!0,beep(),await db.ref("rooms/"+roomCode).update(e)}catch(e){}finally{setTimeout(()=>{hostActionBusy=!1},300)}}}
+async function unresolved(){if("host"===role&&roomCode&&currentRoom)try{var e=(currentRoom.question||1)+1,t=3<=Number(currentRoom.value||1);const n={status:"waiting",winner:null,question:e,value:t?1:Number(currentRoom.value||1)+1,failBlue:!1,failPink:!1,wrongBlue:!1,wrongPink:!1,startedAt:null,timerEnd:null,pausedMs:null,disqualifiedUntil:t?serverNow()+3e3:null};t&&(n.blueScore=0,n.pinkScore=0),await db.ref("rooms/"+roomCode).update(n)}catch(e){}}
 async function newGame(){if("host"===role&&roomCode)try{await db.ref("rooms/"+roomCode).update({status:"waiting",winner:null,blueScore:0,pinkScore:0,question:1,value:1,failBlue:!1,failPink:!1,wrongBlue:!1,wrongPink:!1,startedAt:null,timerEnd:null,pausedMs:null})}catch(e){}}
 function setConnection(e){var t="host"===role?"hostConnection":"playerConnection";const n=document.getElementById(t);n&&(e?(n.className="connection",n.textContent="Canlı bağlantı aktivdir"):(n.className="connection off",n.textContent="Xəta / Oflayn (Yenidən qoşulur...)"))}
 
@@ -970,4 +992,3 @@ document.querySelectorAll("a.nb").forEach(function(a){a.addEventListener("click"
 <script src="/footer.js?v=d768381"></script>
 </body>
 </html>
-```[cite: 1]
