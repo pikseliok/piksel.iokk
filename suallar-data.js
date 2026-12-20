@@ -3283,3 +3283,76 @@ window.SUAL_DATA.push({"id":"dgka-daxili-liqa2","title":"DGKA Daxili Liqa #2","t
 /* CMS_PACKAGE:dgka-daxili-liqa3:START */
 window.SUAL_DATA.push({"id":"dgka-daxili-liqa3","title":"DGKA Daxili Liqa #3","type":"breyn","date":"2026-12-20","link":"/dgka-daxili-liqa3","tours":{"1":[{"question":"a","answer":"a","comment":"","source":"a","criteria":"a","handout":"","reqImg":"","extraImage":"","author":""}]}});
 /* CMS_PACKAGE:dgka-daxili-liqa3:END */
+
+/* "Daxili liqa" */
+(function(){
+const V=(question,answer,comment,source,author,o)=>Object.assign({question,answer,comment,source,author},o||{});
+SUAL_DATA.push({
+title:"Daxili liqa",type:"nhn",date:"2026-12-20",link:"/daxili_liqa",
+tours:{
+/* Döyüşlər — I Döyüş */
+1:[
+V("Bu yaxınlarda Krasnoyarsk diyarının Sayan təpəsinin cənubunda, hündürlüyü 1921 metr olan “Erqak-Tarqak-Tayqa” zirvəsi “Yuri Vladimiroviç Nikulin” adını aldı. Bəs, sizcə niyə məhz bu zirvəni seçildi?","Nikulinin anadan olduğu il (1921) zirvənin hündürlüyü ilə üst-üstə düşür.","","","Kərim Bağırlı"),
+V("1981–1986-cı illərdə İngiltərə futbolunda Liqa Kuboku rəsmi olaraq “Süd Kuboku” (Milk Cup) adlanırdı. Bu dövrdə final oyunlarından əvvəl tribunada bəzi azarkeşlər rəqib komandanın qələbəsinə qarşı ironik jest olaraq stadiona BUNU gətirirdilər. Nəyi?","Boş süd qabları","","","Əhməd Gülmalıyev"),
+V("Qəribə olsa da bir çox yazıçı fantastlar onları məhz yaşıl rəngdə təsvir edirlər.","yadplanetlilər","","","Aysun Əhmədova"),
+V("Lev Tolstoyun bir əsərində Korney Vasilyev öləcəyini anlayır və vəfatından dərhal öncə qızından BUNU gətirməsini tələb edir. BU, Provaslav adətinə görə, ölüm ayağında olan insanların vəfatından sonra, ruhlarının işıq və imanla yola düşməsinə səbəb olur. BU ilə əvəz olunanı tapın.","Şam.","","","Kərim Bağırlı"),
+V("Məşhur fransız yazıçısı Qüstav Flober “Madam Bovari” romanını yazarkən bəzi cümlələri o qədər sərt şəkildə düzəldirdi ki, onları öz evindəki “qışqırıq otağı” adlandırdığı dəhlizə çıxıb BUNU edirdi.","Ucadan oxuyurdu.","","","Əhməd Gülmalıyev")
+],
+/* Döyüşlər — II Döyüş */
+2:[
+V("Bir serialda eynəkli personaj digərinə deyir sən onun sadəcə yaxşı tərəflərini görürsən,mən isə...","Görmürəm","","","Aysun Əhmədova"),
+V("1080-ci ildə Səlcuq türkləri indiki Anadolu ərazisində yerləşən bir şəhəri ələ keçirirlər. Bir müddət sonra Bizans imperiyası BU şəhəri işğal etsə də, 1175-ci ildə Qızıl Arslan şəhəri yenidən ələ keçirir, sonra isə şəhəri hazırkı adı ilə adlandırmışdı. Söhbət hansı şəhərdən gedir?","Eskişehir.","","","Kərim Bağırlı"),
+V("Qədim Çində imtahanlara hazırlaşan tələbələr arasında belə bir adət var idi: onlar gecə yatmamaq üçün saçlarını tavandan asılmış ipə bağlayırdılar ki, başları aşağı əyiləndə dərhal oyansınlar. Eyni məqsədlə bəziləri dizlərinin yanına məhz BUNU qoyurdular.","İynə","","","Əhməd Gülmalıyev"),
+V("Səməd Vurğunun məşhur dramında personaj Günəşdən qorxanları bu heyvanın adı ilə adlandırır.","Yarasa","","","Aysun Əhmədova"),
+V("Bu yaxınlarda oynanılan İngiltərə-Uels matçında komandalar təqdirəlayiq bir hərəkət edərək zehni cəhətdən qüsurlu olan insanlarla birgə matçöncəsi seremoniyaya çıxdılar. Amma yəqin ki, bu göstəriş bir qədər absurd olub, belə ki izləyicilərin bəziləri tərəfindən sarkazmla “heç vaxt unuda bilməyəcəkləri bir gün oldu” ifadəsi işlədildi. Bəs sizcə, izləyicilər nəyə görə belə düşünürdü?","Seremoniyaya çıxanlar Alzheimer xəstəsi idi.","","","Kərim Bağırlı")
+],
+/* Döyüşlər — III Döyüş */
+3:[
+V("XIX əsrdə sənaye mübahisələri zamanı yaranan bu söz, etimoloji rəvayətə görə, fəhlələrin dəzgahları sıradan çıxarmaq üçün maşınların arasına taxta başmaqlarını atması ilə ortaya çıxıb. Hansı sözdən söhbət getdiyini tapın.","Sabotaj (Taxta başmaq = sabot)","","","Əhməd Gülmalıyev"),
+V("İraqda doğulan və Azərbaycan radiosunda diktorluq edən, hətta sonradan duetləri ilə tanınan Sinan Səidin, işləyən zaman istifadə etdiyi ilk sözləri “Hünə Bakı” olmuşdur. Bəs “Hünə” sözü dilimizə necə tərcümə olunur, yaxud hansı sözün analoqu kimi işlədilir?","Danışır/bura (Danışır Bakı)","","","Aysun Əhmədova"),
+V("XIX əsrdə Parisdə keçirilən Ümumdünya Sərgisi üçün müvəqqəti olaraq bir tikili tikilmişdi. Hazırda isə hələ də Parisdədir. Hansı tikili?","Eyfel qülləsi","","","Kərim Bağırlı"),
+V("XIX əsrdə ABŞ-nin bəzi şəhərlərində poçt xidməti hələ tam formalaşmamışdı, buna görə də, qərbdəki səyyahlar xəbər qoymaq üçün xüsusi yerlərdən istifadə edirdilər. Məsələn, Oreqon yolunda “Poçt qutusu” adlanan məşhur təbii obyekt əslində BU idi.","Ağac","","","Əhməd Gülmalıyev"),
+V("Tapmacanın cavabını tapın: Bir ağacım var, on iki budağı, hər budağın otuz yarpağı.","İl, ay, gün","","","Aysun Əhmədova")
+],
+/* Döyüşlər — IV Döyüş */
+4:[
+V("Məşhur əfsanənin əksinə, bunu edən Pablo Pikasso yox, Vinçenzo Peruggia adlı bir italyan idi. Ötən il oxşar hadisənin baş verməsi, bu əfsanənin yenidən dünyaya yayılmasına səbəb olmuşdu.","Luvrdan Mona Lizanı oğurlamaq.","","","Kərim Bağırlı"),
+V("Məşhur alman filosofu İmmanuil Kantın gündəlik rejimi o qədər dəqiq idi ki, Köniqsberq sakinləri onun günorta gəzintisinə çıxdığını görəndə BUNU EDİRDİLƏR.","Saata baxırdılar.","","","Əhməd Gülmalıyev"),
+V("Bu şəhərin adı latın mənşəlidir və əsasən “çiçəklənən”, “inkişaf edən” və ya “bərəkətli” mənalarını verir.","Florensiya","","","Aysun Əhmədova"),
+V("Bildiyimiz kimi ilk maşınlar buxarla işləyirdi, bu səbəbdən yola çıxmadan öncə birinin maşını isitməsi lazım gəlirdi. Bəs, maşınını isitməklə məşğul olan bu şəxslərə, biz indi hansı peşə ilə müraciət edirik?","Şofer","Chauffer[şufi] fransız dilindən isitmək deməkdir, isidici isə şofer sözünü ərsəyə gətirir.","","Kərim Bağırlı"),
+V("Əfsanəyə görə, qədim Çində “xəritə” anlayışı hələ kağıza çəkilməzdən əvvəl bəzi hökmdarlar sərhədləri və yolları yadda saxlamaq üçün BUNLARI xəritə üzərində istifadə edərək dağ və ya başqa relyef formaları hazırayırdı. Nələri?","Taxıl dənələri","","","Əhməd Gülmalıyev")
+],
+/* Döyüşlər — V Döyüş */
+5:[
+V("Avtomobilsevərlər onu “Bavariya aslanı” adlandırırlar.","BMW","","","Aysun Əhmədova"),
+V("XX əsrdə film kameralarının patentini alan Edison, Nyu-York və ətrafında icazəsiz bu kameralardan istifadə edənlərin studiyalarına basqın edərək çəkilişə maneə olurdu. Film sektorundakı insanlar Edisonun bu davranışlarından bezib tam tərs istiqamətə köçür. Onların gəldiyi yer bütün Dünyada hazırda bu adla məşhurdur.","Hollywood","","","Kərim Bağırlı"),
+V("Qədim Misirdə fironların məzarlarında tapılan bəzi rəsmlərdə insanlar yan tərəfdən (profil), amma gözləri və çiyinləri qarşıdan çəkilmişdi. Sənətşünaslar bunu bacarıqsızlıq yox, insanı BU şəkildə göstərmək istəyi ilə izah edirlər. Necə?","Bütün bədən üzvlərinin göründüyü şəkildə.","","","Əhməd Əliyev"),
+V("Redditdə belə başlıq var: “Öz peşənizi illegal şəkildə izah edin”.Məsələn, insanların evlərinə və ofislərinə adətən onlar orada olmayanda girirəm və pul götürürəm -təmizlik işçisi. Və ya yoldan uşaq yığıb qaça bilməyəcəkləri yerə aparıram - avtobus şoferi. Siz isə mənə deyin, hansı peşə sahibi öz işini belə izah edir: Gözlənilməz tibbi xərclərini ödəmək üçün sabit gəliri olan insanlardan pul oğurlamaq.","Sığortaçı.","","","Aysun Əhmədova"),
+V("Bu sözlər fars dilindən “kral çarəsiz” kimi tərcümə edilir. Siz isə bunları bildiyimiz şəkildə deyin.","Şah, mat","","","Kərim Bağırlı")
+],
+/* Döyüşlər — VI Döyüş */
+6:[
+V("İngiltərədə köhnə bir qəbiristanlıqda başdaşının üzərində belə yazılıbmış: “Burada bir hüquqşünas və dürüst bir insan yatır.” Bunu oxuyan kəndli təəccüblə başını bulayıb deyir: “Qəribədir,...” lətifəni tamamlayın.","Görəsən niyə bir qəbirdə iki nəfəri basdırıblar?","","","Aysun Əhmədova"),
+V("Qədim Yunanıstanda Afina vətəndaşları “ostrakizm” səsverməsində şəhər üçün təhlükəli saydıqları siyasətçinin adını kağıza yox, məhz BUNUN üzərinə yazırdılar.","Sınmış saxsı parçaları","Saxsı mədəniyyəti inkişaf etdiyi üçün, ostrakizm səsverməsində sınmış parçalardan istifadə edilirdi.","","Əhməd Gülmalıyev"),
+V("Rəvayətlərdən birinə görə, orta əsrlərdə yayılan “vampir epidemiyası” bir kəndlinin ölümü ilə başlamışdı. Onun ruhunun kənddə gəzərək insanları öldürdüyü söylənilirdi. Bu “epidemiya”ya son qoymaq məqsədilə sakinlər cəsədi torpaqdan çıxararaq BUNU edir. Nəyi?","Cəsədin ağzına sarımsaq qoyurdu.","","","Kərim Bağırlı"),
+V("Bu şirniyyat ilk dəfə qədim İran (Fars) və Yaxın Şərq mətbəxində yaranıb, sözün kökü ərəbcə “şirin” mənasını verən “hulv” (حلاوة) sözündən gəlir.","Halva","","","Aysun Əhmədova"),
+V("Məşhur italyan rəssamı Mikelancelo, Sikstin kapellasının tavanını rəngləyərkən boya üzünə damcılayırdı, həm də boynu tutulurdu. Bu əziyyəti təsvir edən şeirində o, öz bədənini qəribə bir şəkildə BUNA bənzətmişdi.","Kaman","Şeirində o “qarnım çənəmə yapışıb, belim yay kimi əyilib” deyə şikayətlənirdi.","","Əhməd Gülmalıyev")
+],
+/* Döyüşlər — VII Döyüş */
+7:[
+V("“Fantaziyanızı işə salın” - Max Keith yeni firmasına ad seçərkən bu əmri işçilərinə vermişdi. II DM zamanı “Coca-Cola”nın Almaniyada bağlanmaq riskinin bu firmanın yaranmasına şərait yaratdığını bilərək, sözügedən markanın adını yazın.","Fanta.","","","Kərim Bağırlı"),
+V("Azərbaycan dilinin izahlı lüğətində bir mürəkkəb sözün izahı belə verilib: Cürbəcür sürünən heyvanlar; həşərat. Sifət kimi məcazi mənada: pis, oxunması mümkün olmayan, cızma-qara, anlaşılmaz.","İlan-qurbağa","","","Aysun Əhmədova"),
+V("Samovar, Padnos, Çaynik, İstəkan, Nəlbəki, Qaşıq, Maşa, Truba və Nökər Əli – siz bu əsərin personajlarının adlarını eşitdiniz?","Çay dəstgahı","","","Aysun Əhmədova"),
+V("Teatrlarda 19-cu əsrdə populyarlaşmağa başlayan bir fəaliyyət aktyorları o qədər qorxutmuşdu ki, onlar hətta zireh geyinməyi belə düşünürdülər. İndiki dönəmdə isə bu fəaliyyət əyləncə kimi hesab olunur. Söhbətin nədən getdiyini tapın.","Pomidor atmaq.","","","Kərim Bağırlı"),
+V("Kurort hesab olunan Baden-baden şəhərinin adının təkrar olunmasının(2 dəfə Baden deyilməsi) səbəbi, şəhərin nə ilə məşhur olduğuna işarədir. Belə ki, şəhərdə 12 ədəd isti mineral bulağı mövcuddur. Şəhərin nə ilə məşhur olduğunu tapın.","Hamam.","","","Kərim Bağırlı")
+],
+/* Döyüşlər — VIII Döyüş */
+8:[
+V("İngilis dilindən “maaş” kimi tərcümə edilən “salary” söznün tarixi Qədim Romaya qədər gedib çıxır. Belə ki, qədim Romada əsgərlərə BUNU ala bilməsi əlavə pul ödənilirdi və buna “salarium” deyirdilər. Bəs, sizcə, Qədim Romada əgərlərə nəyi almaq üçün əlavə pul verilirdi?","Duz (İngilis dilindən “salt”)","","","Kərim Bağırlı"),
+V("Bir zamanların məşhur qarmonçusu Angel Yordanov Kapsov akkordları o qədər sürətli hərəkət etdirirmiş ki, ona LADA-nın VAZ2101 modelinin hamımıza məlum adını ləqəb kimi vermişdilər. Həmin adı tapmalısınız.","Jiquli","","","Kərim Bağırlı"),
+V("İxtiraçı Vilhelm laboratoriyasında radiasiya üzərində işləyərkən, sınaq etdiyi yerdən bir az məsafədə yerləşən bir kağızın üstündə parıltı görür. Bunun səbəbini əvvəllərdə bilmədiyi üçün, həmin parıltını riyaziyyatın köməyi BELƏ adlandırır.","X-ray","Riyaziyyatda çox zaman məchul bir varlığı simvolizə etmək üçün X-dən istifadə edirlər və Vilhelm Rentgen adlı bu ixtiraçı da məhz bundan istifadə etmişdi.","","Kərim Bağırlı"),
+V("Latın dilində də olsa, maraqlıdır ki, biz bir ifadənin qısa halını termin kimi bəzən görə bilirik, xüsusi ilə idman zallarında. Əsas məqam isə budur ki, biz kq, yəni kiloqramdan istifdə edirik. Siz həmin ifadənin özünü və ya qısa halını deyin.","Libra Pondo və ya LB","","","Kərim Bağırlı"),
+V("Paqanizmə görə, fevral ayının ortasında qurban kəsilir və dərisi kişilərə geyindirilirdi. Siz bu ayinin günümüzdə hansı xüsusi günün ilkin versiyasını olduğunu tapın.","Sevgililər günü.","","","Kərim Bağırlı")
+],
+}});
+})();
