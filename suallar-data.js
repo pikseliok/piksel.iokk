@@ -3326,7 +3326,7 @@ V("Əfsanəyə görə, qədim Çində “xəritə” anlayışı hələ kağıza
 5:[
 V("Avtomobilsevərlər onu “Bavariya aslanı” adlandırırlar.","BMW","","","Aysun Əhmədova"),
 V("XX əsrdə film kameralarının patentini alan Edison, Nyu-York və ətrafında icazəsiz bu kameralardan istifadə edənlərin studiyalarına basqın edərək çəkilişə maneə olurdu. Film sektorundakı insanlar Edisonun bu davranışlarından bezib tam tərs istiqamətə köçür. Onların gəldiyi yer bütün Dünyada hazırda bu adla məşhurdur.","Hollywood","","","Kərim Bağırlı"),
-V("Qədim Misirdə fironların məzarlarında tapılan bəzi rəsmlərdə insanlar yan tərəfdən (profil), amma gözləri və çiyinləri qarşıdan çəkilmişdi. Sənətşünaslar bunu bacarıqsızlıq yox, insanı BU şəkildə göstərmək istəyi ilə izah edirlər. Necə?","Bütün bədən üzvlərinin göründüyü şəkildə.","","","Əhməd Əliyev"),
+V("Qədim Misirdə fironların məzarlarında tapılan bəzi rəsmlərdə insanlar yan tərəfdən (profil), amma gözləri və çiyinləri qarşıdan çəkilmişdi. Sənətşünaslar bunu bacarıqsızlıq yox, insanı BU şəkildə göstərmək istəyi ilə izah edirlər. Necə?","Bütün bədən üzvlərinin göründüyü şəkildə.","","","Əhməd Gülmalıyev"),
 V("Redditdə belə başlıq var: “Öz peşənizi illegal şəkildə izah edin”.Məsələn, insanların evlərinə və ofislərinə adətən onlar orada olmayanda girirəm və pul götürürəm -təmizlik işçisi. Və ya yoldan uşaq yığıb qaça bilməyəcəkləri yerə aparıram - avtobus şoferi. Siz isə mənə deyin, hansı peşə sahibi öz işini belə izah edir: Gözlənilməz tibbi xərclərini ödəmək üçün sabit gəliri olan insanlardan pul oğurlamaq.","Sığortaçı.","","","Aysun Əhmədova"),
 V("Bu sözlər fars dilindən “kral çarəsiz” kimi tərcümə edilir. Siz isə bunları bildiyimiz şəkildə deyin.","Şah, mat","","","Kərim Bağırlı")
 ],
