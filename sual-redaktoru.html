@@ -181,7 +181,7 @@ html.kb .navbar{transform:translate(-50%,160%);opacity:0;pointer-events:none}
         <div class="name">Pikasso <svg class="tick" viewBox="0 0 24 24" role="img" aria-label="Təsdiqlənmiş"><path fill="#1d9bf0" d="M12 1.6l2.5 1.9 3.1-.2 1.2 2.9 2.7 1.6-.7 3 1.2 2.9-2.2 2.2-.2 3.1-3 .8-1.9 2.5-2.9-1.2-2.9 1.2-1.9-2.5-3-.8-.2-3.1L1 14.8l1.2-2.9-.7-3 2.7-1.6L5.4 4.4l3.1.2z"/><path d="M7.8 12.2l3 3 5.6-6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="sub">πksel AI · NHN redaktə və ÇQK tərcümə</div>
       </div>
-      <div class="chance" aria-live="polite"><b id="cnt">8 / 8 haqq</b><div class="pips" id="pips"></div></div>
+      <div class="chance" aria-live="polite"><b id="cnt">6 / 6 haqq</b><div class="pips" id="pips"></div></div>
     </div>
   </header>
 
@@ -216,7 +216,7 @@ html.kb .navbar{transform:translate(-50%,160%);opacity:0;pointer-events:none}
 
 <script>
 const WORKER_URL = "https://piksel-ai.pikseliok.workers.dev/"; // Cloudflare Worker linkiniz
-const GUNLUK_LIMIT = 8;
+const GUNLUK_LIMIT = 6;
 const GOZLE_MS = 60000; // sual göndərildikdən sonra 1 dəqiqə gözləmə
 const MASCOT = "https://i.ibb.co/9kG5zHYq/G-zl-kl-Sevimli-Mavi-Bayku.png";
 const $ = (id) => document.getElementById(id);
@@ -311,12 +311,18 @@ const ruscadir = (s) => {
 
 /* aşağı çərçivələri gizlət / aç + taymer zolağı */
 let cdEnd = 0, cdTimer = null;
+let slowTimer = null;
 function stripState(mode){
+  clearTimeout(slowTimer);
   strip.classList.toggle("ready", mode === "ready");
   strip.classList.toggle("wait", mode !== "ready");
   const lbl = $("stLbl"), tm = $("stTime");
-  if(mode === "ready"){ lbl.textContent = "Yeni sual göndər"; tm.textContent = ""; strip.style.removeProperty("--p"); strip.setAttribute("aria-label","Yeni sual göndər"); }
-  else if(mode === "sending"){ lbl.textContent = "Göndərilir…"; tm.textContent = ""; strip.style.setProperty("--p","100%"); }
+  strip.removeAttribute("aria-label");
+  if(mode === "ready"){ lbl.textContent = "Yeni sual göndər"; tm.textContent = ""; strip.style.removeProperty("--p"); }
+  else if(mode === "sending"){
+    lbl.textContent = "Redaktor gözlənilir…"; tm.textContent = ""; strip.style.setProperty("--p","100%");
+    slowTimer = setTimeout(() => { lbl.textContent = "Redaktor məlumatı dəqiqləşdirir…"; }, 50000);
+  }
   else { lbl.textContent = "Yeni sual üçün gözlə"; }
 }
 function collapseDock(mode){
@@ -349,7 +355,7 @@ function startCooldown(){
   tick(); cdTimer = setInterval(tick, 250);
 }
 strip.onclick = () => {
-  if(cdTimer){ strip.classList.remove("shake"); void strip.offsetWidth; strip.classList.add("shake"); return; }
+  if(!strip.classList.contains("ready")){ strip.classList.remove("shake"); void strip.offsetWidth; strip.classList.add("shake"); return; }
   expandDock();
 };
 
@@ -361,7 +367,7 @@ $("hi").onclick = async () => {
   store.set("piksel_greet", bugun());
   if(ilk){
     await aiSay("Salam. Ümid edirəm yaxşısan. 🙂", 850);
-    await aiSay("İki rejimim var: 1) NHN Redaktə — sualını və şərhini redaktə edirəm. 2) ÇQK Tərcümə — rus dilindəki sual və cavabı Azərbaycan dilinə tərcümə və adaptasiya edirəm.", 1350);
+    await aiSay("İki rejimim var: 1) NHN Redaktə - sualını və şərhini redaktə edirəm. 2) ÇQK Tərcümə - rus dilindəki sual və cavabı Azərbaycan dilinə tərcümə və adaptasiya edirəm.", 1350);
     await aiSay("Bir də xəbərdarlıq edim: nəticəni kopyalamağı unutma, yaddaşda saxlamıram. Yaxşı mı? 😊", 1100);
   } else await aiSay("Yenə salam! Rejimi seçib sualı göndər.", 650);
   showForm();
@@ -377,9 +383,9 @@ function rejimYenile(yeni){
   err.textContent = "";
   if(isT){
     hint.textContent = "ÇQK Tərcümə rejimi: sual və cavab mütləq rus dilində daxil edilməlidir.";
-    sual.placeholder = "Например: В одном из произведений Валентин Катаев пишет...";
-    cavab.placeholder = "Точный ответ на русском языке...";
-    serh.placeholder = "Комментарий (необязательно)...";
+    sual.placeholder = "Sualı buraya rusca at...";
+    cavab.placeholder = "Cavabı buraya rusca at...";
+    serh.placeholder = "Şərhi buraya rusca at (məcburi deyil)...";
     $("send").innerHTML = "Tərcümə et " + IC.send;
   } else {
     hint.textContent = "NHN Redaktə rejimi: sualın şərti və cavabı Azərbaycan dilində daxil edin.";
@@ -464,6 +470,7 @@ async function gonder(){
 }
 
 function netice(text, rejim){
+  text = text.replace(/[\u2014\u2013]/g, "-");
   const {b} = aiRow(); b.append(el("div","",text));
   const a = el("div","acts"), like = el("button","act"), dis = el("button","act"), cp = el("button","act copy");
   like.type = dis.type = cp.type = "button";
