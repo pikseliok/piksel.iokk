@@ -380,6 +380,18 @@ body.dark .notice-panel{color:var(--fg);background:var(--c1)}
 @keyframes heroSweep{0%{left:-45%}45%,100%{left:130%}}
 @keyframes heroGlow{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
 @media(max-width:700px){.hero::before{width:240px;height:240px;margin-top:-120px;right:-30px}}
+
+/* ---------- minimal hero ---------- */
+.hero::before,.hero::after{display:none}
+/* ---------- Məşq kartı ---------- */
+.cards>.card:nth-child(6){--o:5}
+.package-showcase{--pb:3.1s}
+.db{transform-origin:16px 16px;animation:dbLift 2.4s cubic-bezier(.45,0,.25,1) 2.8s infinite}
+@keyframes dbLift{0%,55%,100%{transform:none}15%{transform:translateY(-3px) rotate(-18deg)}30%{transform:translateY(1px) rotate(4deg)}42%{transform:translateY(-1.5px) rotate(-6deg)}}
+.card:hover .db{animation-duration:1.2s;animation-delay:0s}
+@media(max-width:700px){.cards>a[href="/meshq"]{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1.25fr);align-items:center;gap:10px;min-height:104px;padding:14px;border-radius:22px}}
+
+a.hero-art{cursor:pointer}
 </style><link rel=manifest href=/site.webmanifest><script src=/ribbon.js></script>
 <body>
 
@@ -391,7 +403,7 @@ body.dark .notice-panel{color:var(--fg);background:var(--c1)}
 </div>
 
 <main>
-<section aria-label=πksel.iok class="frame hero" style=--i:1><canvas class=hero-fx id=heroFx aria-hidden=true></canvas><div class="rise hero-copy"><div class=hero-fixed>İntellektuallar üçün</div><div class=hero-changing-wrap><span class=hero-changing id=changingText>Hər şey</span></div><div class=hero-brand>πksel-də</div></div><div class=hero-art aria-hidden=true><img class=hero-image-dark alt="" src="https://i.ibb.co/d4RN04CG/Yeni-Proje-1.png"><img class=hero-image-light alt="" src="https://i.ibb.co/s9bLnYv4/Yeni-Proje-2.png"></div><div class=hero-install id=heroInstall hidden><button class=hero-install-primary id=installApp type=button>πksel-i tətbiq olaraq yüklə</button><button id=installLater type=button>Daha sonra</button><p class=hero-install-hint id=installHint aria-live=polite hidden></p></div></section>
+<section aria-label=πksel.iok class="frame hero" style=--i:1><div class="rise hero-copy"><div class=hero-fixed>İntellektuallar üçün</div><div class=hero-changing-wrap><span class=hero-changing id=changingText>Hər şey</span></div><div class=hero-brand>πksel-də</div></div><a class=hero-art href="https://www.instagram.com/piksel.iok" target=_blank rel=noreferrer aria-label="πksel Instagram səhifəsi"><img class=hero-image-dark alt="" src="https://i.ibb.co/d4RN04CG/Yeni-Proje-1.png"><img class=hero-image-light alt="" src="https://i.ibb.co/s9bLnYv4/Yeni-Proje-2.png"></a><div class=hero-install id=heroInstall hidden><button class=hero-install-primary id=installApp type=button>πksel-i tətbiq olaraq yüklə</button><button id=installLater type=button>Daha sonra</button><p class=hero-install-hint id=installHint aria-live=polite hidden></p></div></section>
 
 <div class=dock>
 <div class="dock-tabs" role="tablist" aria-label="Alət bölmələri"><button class="dock-tab active" type="button" role="tab" aria-selected="true" aria-controls=p1 data-panel=p1><svg viewBox="0 0 32 32" aria-hidden=true><defs><mask id=mkGearTab maskUnits=userSpaceOnUse x=0 y=0 width=32 height=32><rect width=32 height=32 fill=#fff stroke=none /><circle cx=16 cy=16 r=4.4 fill=#000 stroke=none /></mask></defs><g fill=currentColor stroke=none mask=url(#mkGearTab)><circle cx=16 cy=16 r=9.6 /><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 /><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(45 16 16)"/><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(90 16 16)"/><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(135 16 16)"/><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(180 16 16)"/><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(225 16 16)"/><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(270 16 16)"/><rect x=13.3 y=2 width=5.4 height=7 rx=1.5 transform="rotate(315 16 16)"/></g></svg><span>Aparıcı alətləri</span></button><button class=dock-tab type=button role=tab aria-selected=false aria-controls=p3 data-panel=p3><svg viewBox="0 0 32 32" aria-hidden=true><g fill=currentColor stroke=none><path d="M6.5 16a9.5 9.5 0 0 1 19 0z"/><rect x=3 y=19 width=26 height=8 rx=3.5 /></g></svg><span>Düymələr</span></button><button class=dock-tab type=button role=tab aria-selected=false aria-controls=p2 data-panel=p2><svg viewBox="0 0 24 24" aria-hidden=true><rect x=9 y=2.5 width=6 height=11 rx=3></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"></path></svg><span>Səsli otaqlar</span></button></div>
@@ -409,9 +421,10 @@ body.dark .notice-panel{color:var(--fg);background:var(--c1)}
 <a href=muellifler class="frame card" style=--i:7><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><circle cx=16 cy=8.5 r=5.5 fill=currentColor /><path d="M5 26a11 11 0 0 1 22 0 2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" fill=currentColor /></svg></span><div class=card-title>Müəlliflər</div></div><div class="rise card-divider"></div><p class="rise card-description">Sual paketləri üçün sual yazan müəlliflər</p></a>
 <a href=/pikasso class="frame card" style=--i:8><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><g transform="rotate(45 16 16)"><path d="M13 3.5h6a1.5 1.5 0 0 1 1.5 1.5v3h-9V5A1.5 1.5 0 0 1 13 3.5z" fill=currentColor /><rect x=11.5 y=9.5 width=9 height=12.5 fill=currentColor /><path d="M11.5 23.5h9L16 30z" fill=currentColor /></g></svg></span><div class=card-title>Sual Redaktoru</div></div><div class="rise card-divider"></div><p class="rise card-description">"Nə? Harada? Nə zaman?" oyunu üçün suallarınızı redaktə edib, şərh əlavə edəcək redaktor</p></a>
 <a href=/minioyunlar class="frame card mobile-mini-card" style=--i:9><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><path d="M9 5h14v6a7 7 0 0 1-14 0z" fill=currentColor /><path d="M9 7.5H6v1.5a4 4 0 0 0 3.6 4M23 7.5h3v1.5a4 4 0 0 1-3.6 4" stroke-linecap=round stroke-width=2 stroke=currentColor stroke-linejoin=round /><rect fill=currentColor height=4.5 width=2 x=15 y=17.5 /><rect fill=currentColor height=4.5 width=12 x=10 y=22 rx=1.5 /><polygon points="16,6.5 16.71,8.53 18.85,8.57 17.14,9.87 17.76,11.93 16,10.7 14.24,11.93 14.86,9.87 13.15,8.57 15.29,8.53" style=fill:var(--c1) /></svg></span><div class=card-title>Mini oyunlar</div></div><div class="rise card-divider"></div><p class="rise card-description">Qısa və əyləncəli intellektual mini oyunlar</p></a>
-<a href=elanlar class="frame card c3" style=--i:10><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><g transform="rotate(-14 16 16)"><path d="M4 13.5A1.5 1.5 0 0 1 5.5 12H9l11-5.5v19L9 20H5.5A1.5 1.5 0 0 1 4 18.5z" fill=currentColor /><rect fill=currentColor height=8 width=4.2 x=9 y=19 rx=1.3 /><g stroke=currentColor stroke-linecap=round stroke-width=2><path d="M23.5 10.5Q26 9 27.5 6.5"/><path d="M24 16Q27 16.8 30 16"/><path d="M23.5 21.5Q26 23 27.5 25.5"/></g></g></svg></span><div class=card-title>Elanlar</div></div><div class="rise card-divider"></div><p class="rise card-description">Yaxın müddətdə baş tutacaq yarışlar, yarışlara komanda axtaran oyunçular, oyunçu axtaran komandalar üçün elanlar</p></a>
+<a href="/meshq" class="frame card c3" style=--i:10><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill="currentColor" overflow="visible"><g class="db"><rect x="9" y="14" width="14" height="4"/><rect x="6" y="7" width="5" height="18" rx="2"/><rect x="21" y="7" width="5" height="18" rx="2"/><rect x="1.5" y="11" width="3.8" height="10" rx="1.5"/><rect x="26.7" y="11" width="3.8" height="10" rx="1.5"/></g></svg></span><div class=card-title>Məşq</div></div><div class="rise card-divider"></div><p class="rise card-description">"Nə? Harada? Nə Zaman?" sual paketləri ilə məşq</p></a>
+<a href=elanlar class="frame card c3" style=--i:11><div class="rise card-head"><span class=card-icon aria-hidden=true><svg viewBox="0 0 32 32" fill=none><g transform="rotate(-14 16 16)"><path d="M4 13.5A1.5 1.5 0 0 1 5.5 12H9l11-5.5v19L9 20H5.5A1.5 1.5 0 0 1 4 18.5z" fill=currentColor /><rect fill=currentColor height=8 width=4.2 x=9 y=19 rx=1.3 /><g stroke=currentColor stroke-linecap=round stroke-width=2><path d="M23.5 10.5Q26 9 27.5 6.5"/><path d="M24 16Q27 16.8 30 16"/><path d="M23.5 21.5Q26 23 27.5 25.5"/></g></g></svg></span><div class=card-title>Elanlar</div></div><div class="rise card-divider"></div><p class="rise card-description">Yaxın müddətdə baş tutacaq yarışlar, yarışlara komanda axtaran oyunçular, oyunçu axtaran komandalar üçün elanlar</p></a>
 </section>
-<section class="package-showcase frame" style="--i:11" aria-label="Son paketlər"><h2 class="package-showcase-title">Paketlər</h2><a class="package-showcase-link" href="/paketler">Bütün paketləri gör</a><div class="package-list"><a class="showcase-card" href="/piksel_liqa_oyun_1"><img src="https://i.ibb.co/Rp0pXwvs/Yeni-Proje-f.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;πksel Liqası - Oyun #1&quot;</span><span class="showcase-date">23.11.2026</span></div></a><a class="showcase-card" href="/ag_bayqus_kuboku"><img src="https://i.ibb.co/rKp4bKkC/Carpe-Diem-Zarif-Hanedanl-k-Armas.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Ağ Bayquş&quot; kuboku</span><span class="showcase-date">18.11.2026</span></div></a><a class="showcase-card" href="/xezer_kuboku"><img src="https://i.ibb.co/Dg5Cyg53/Whats-App-mage-2026-11-09-at-21-52-07.jpg" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Xəzər&quot; kuboku</span><span class="showcase-date">09.11.2026</span></div></a><a class="showcase-blur-wrap" href="/paketler" aria-label="Bütün paketlər"><div class="showcase-card blurred"><img src="https://i.ibb.co/zTFzjjfC/Ekran-kli-2026-11-08-170653.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Maltus&quot; liqası II tur</span><span class="showcase-date">08.11.2026</span></div></div></a></div></section>
+<section class="package-showcase frame" style="--i:12" aria-label="Son paketlər"><h2 class="package-showcase-title">Paketlər</h2><a class="package-showcase-link" href="/paketler">Bütün paketləri gör</a><div class="package-list"><a class="showcase-card" href="/piksel_liqa_oyun_1"><img src="https://i.ibb.co/Rp0pXwvs/Yeni-Proje-f.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;πksel Liqası - Oyun #1&quot;</span><span class="showcase-date">23.11.2026</span></div></a><a class="showcase-card" href="/ag_bayqus_kuboku"><img src="https://i.ibb.co/rKp4bKkC/Carpe-Diem-Zarif-Hanedanl-k-Armas.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Ağ Bayquş&quot; kuboku</span><span class="showcase-date">18.11.2026</span></div></a><a class="showcase-card" href="/xezer_kuboku"><img src="https://i.ibb.co/Dg5Cyg53/Whats-App-mage-2026-11-09-at-21-52-07.jpg" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Xəzər&quot; kuboku</span><span class="showcase-date">09.11.2026</span></div></a><a class="showcase-blur-wrap" href="/paketler" aria-label="Bütün paketlər"><div class="showcase-card blurred"><img src="https://i.ibb.co/zTFzjjfC/Ekran-kli-2026-11-08-170653.png" alt=""><div class="showcase-copy"><span class="showcase-name">&quot;Maltus&quot; liqası II tur</span><span class="showcase-date">08.11.2026</span></div></div></a></div></section>
 </main></div>
 <aside class="site-update-notice" id="siteUpdateNotice" role="status" aria-live="polite" aria-labelledby="siteUpdateTitle"><button class="site-update-close" id="siteUpdateClose" type="button" aria-label="Bildirişi bağla">×</button><h2 id="siteUpdateTitle">Saytda yenilənmə işləri gedir</h2><p>Sayt qısa müddət ərzində yenilənir. Bu müddətdə sayt normal işləyəcək. Dizayn yenilənir və yeni funksiyalar əlavə olunur. Saytdan istifadə etməyə davam edə bilərsiniz.</p></aside><footer><div class=footer-line>Unikal İntellektual Oyunlar Platforması</div><a href=https://www.instagram.com/piksel.iok class="footer-line footer-link" rel="noreferrer" target=_blank>©πksel intellektual oyunlar klubu</a> <a href=https://www.instagram.com/onurelzh class="footer-line footer-link" rel="noreferrer" target=_blank>©Onur Əlizadə</a></footer>
 
@@ -754,137 +767,7 @@ document.addEventListener("keydown",function(e){"Escape"===e.key&&closeAll()})})
 if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("go")});return}
 var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var e=en.target;if(performance.now()-t0>800)e.classList.add("late");e.classList.add("go");io.unobserve(e)})},{threshold:.15,rootMargin:"0px 0px -6% 0px"});
 els.forEach(function(e){io.observe(e)})})();</script>
-<script>
-/* hero: intellektual oyun mövzusu - piksel dalğası, ideya şəbəkəsi, üzən ikonlar, düymə dalğaları */
-(function(){
-var hero=document.querySelector(".hero"),cv=document.getElementById("heroFx");
-if(!hero||!cv||!cv.getContext)return;
-var ctx=cv.getContext("2d"),W=0,H=0,S=16,cols=0,rows=0,mx=-999,my=-999,vis=true,fc=0,col=[184,213,255],
-nodes=[],items=[],rip=[],nr=0,LD=110,
-still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,
-TY=["q","bulb","bubble","clock","buzz","spark","hour","e","star","bulb","buzz","q"];
-function rgb(){var m=getComputedStyle(hero).color.match(/[\d.]+/g);if(m&&m.length>=3)col=[+m[0],+m[1],+m[2]]}
-function spawn(it,first){
-  it.k=TY[Math.floor(Math.random()*TY.length)];
-  it.s=22+Math.random()*24;it.x=Math.random()*W;it.y=Math.random()*H;
-  it.vx=(Math.random()-.5)*.14;it.vy=-.07-Math.random()*.16;
-  it.r=(Math.random()-.5)*.7;it.p=Math.random()*6.28;
-  it.ttl=380+Math.random()*420;it.age=first?Math.random()*it.ttl:0;
-  return it
-}
-function size(){
-  var dpr=Math.min(2,window.devicePixelRatio||1),i;
-  W=hero.clientWidth;H=hero.clientHeight;if(!W||!H)return;
-  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  S=W<700?12:16;cols=Math.ceil(W/S);rows=Math.ceil(H/S);LD=W<700?80:110;
-  nodes=[];var nn=W<700?16:30;
-  for(i=0;i<nn;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5});
-  items=[];var n=W<700?9:15;
-  for(i=0;i<n;i++)items.push(spawn({},true));
-  rip=[];rgb()
-}
-function rr(x,y,w,h,r){if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
-function icon(k,s){
-  ctx.beginPath();
-  switch(k){
-    case"q":ctx.font="800 "+(s*1.5)+"px Montserrat,sans-serif";ctx.fillText("?",0,0);return;
-    case"e":ctx.font="800 "+(s*1.5)+"px Montserrat,sans-serif";ctx.fillText("!",0,0);return;
-    case"bulb":
-      ctx.arc(0,-.12*s,.4*s,.72*Math.PI,2.28*Math.PI);
-      ctx.moveTo(-.14*s,.27*s);ctx.lineTo(-.14*s,.42*s);ctx.moveTo(.14*s,.27*s);ctx.lineTo(.14*s,.42*s);
-      ctx.moveTo(-.2*s,.5*s);ctx.lineTo(.2*s,.5*s);ctx.moveTo(-.12*s,.6*s);ctx.lineTo(.12*s,.6*s);
-      ctx.moveTo(-.12*s,.1*s);ctx.lineTo(0,-.08*s);ctx.lineTo(.12*s,.1*s);
-      ctx.stroke();return;
-    case"bubble":
-      rr(-.5*s,-.36*s,s,.7*s,.2*s);ctx.moveTo(-.18*s,.34*s);ctx.lineTo(-.3*s,.56*s);ctx.lineTo(.04*s,.34*s);
-      ctx.stroke();ctx.font="800 "+(s*.62)+"px Montserrat,sans-serif";ctx.fillText("?",0,-.01*s);return;
-    case"clock":
-      ctx.arc(0,0,.46*s,0,6.2832);ctx.moveTo(0,-.26*s);ctx.lineTo(0,0);ctx.lineTo(.2*s,.12*s);
-      ctx.moveTo(-.16*s,-.58*s);ctx.lineTo(.16*s,-.58*s);ctx.stroke();return;
-    case"buzz":
-      ctx.arc(0,0,.5*s,0,6.2832);ctx.stroke();ctx.beginPath();ctx.arc(0,0,.24*s,0,6.2832);ctx.fill();return;
-    case"spark":
-      ctx.moveTo(0,-.55*s);ctx.quadraticCurveTo(0,0,.55*s,0);ctx.quadraticCurveTo(0,0,0,.55*s);
-      ctx.quadraticCurveTo(0,0,-.55*s,0);ctx.quadraticCurveTo(0,0,0,-.55*s);ctx.fill();return;
-    case"hour":
-      ctx.moveTo(-.3*s,-.5*s);ctx.lineTo(.3*s,-.5*s);ctx.lineTo(0,0);ctx.lineTo(.3*s,.5*s);ctx.lineTo(-.3*s,.5*s);ctx.lineTo(0,0);ctx.closePath();ctx.stroke();return;
-    case"star":
-      for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?.22*s:.52*s;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
-      ctx.closePath();ctx.stroke();return
-  }
-}
-function draw(t){
-  if(!W)return;
-  if(++fc%20===0)rgb();
-  ctx.clearRect(0,0,W,H);
-  var c=col[0]+","+col[1]+","+col[2],i,j,R=function(a){return "rgba("+c+","+a.toFixed(3)+")"};
-  /* 1. πksel: piksel dalğası */
-  for(i=0;i<cols;i++){
-    var nx=i/cols,bias=.15+.85*nx;
-    for(j=0;j<rows;j++){
-      var w=Math.sin(i*.33+t*.0012)+Math.sin(j*.55-t*.0016)+Math.sin((i+j)*.21+t*.0009),
-      a=(w+3)/6;a=a*a*a;
-      var x=i*S,y=j*S,dx=x+S/2-mx,dy=y+S/2-my,b=Math.max(0,1-Math.sqrt(dx*dx+dy*dy)/90),
-      al=a*bias*.26+b*.5;
-      if(al<.025)continue;
-      var sz=(S-5)*(.5+a*.5+b*.45);
-      ctx.fillStyle=R(Math.min(.8,al));
-      ctx.fillRect(x+(S-sz)/2,y+(S-sz)/2,sz,sz)
-    }
-  }
-  /* 2. ideya şəbəkəsi */
-  var nd,nb,d,f;
-  for(i=0;i<nodes.length;i++){
-    nd=nodes[i];nd.x+=nd.vx;nd.y+=nd.vy;
-    if(nd.x<0||nd.x>W)nd.vx*=-1;if(nd.y<0||nd.y>H)nd.vy*=-1;
-    var pdx=mx-nd.x,pdy=my-nd.y,pd=Math.sqrt(pdx*pdx+pdy*pdy);
-    if(pd<130&&pd>1){nd.x+=pdx/pd*.35;nd.y+=pdy/pd*.35}
-  }
-  ctx.lineWidth=1;
-  for(i=0;i<nodes.length;i++){
-    nd=nodes[i];f=.15+.85*(nd.x/W);
-    for(j=i+1;j<nodes.length;j++){
-      nb=nodes[j];var ddx=nd.x-nb.x,ddy=nd.y-nb.y;d=Math.sqrt(ddx*ddx+ddy*ddy);
-      if(d<LD){ctx.strokeStyle=R((1-d/LD)*.4*(f+.15*nb.x/W));ctx.beginPath();ctx.moveTo(nd.x,nd.y);ctx.lineTo(nb.x,nb.y);ctx.stroke()}
-    }
-    var ppx=mx-nd.x,ppy=my-nd.y,pp=Math.sqrt(ppx*ppx+ppy*ppy);
-    if(pp<140){ctx.strokeStyle=R((1-pp/140)*.75);ctx.beginPath();ctx.moveTo(nd.x,nd.y);ctx.lineTo(mx,my);ctx.stroke()}
-    ctx.fillStyle=R(.25+.5*f);ctx.beginPath();ctx.arc(nd.x,nd.y,2+f*1.2,0,6.2832);ctx.fill()
-  }
-  /* 3. düymə basılma dalğaları */
-  if(t>nr){nr=t+3000+Math.random()*2200;rip.push({x:W*(.5+Math.random()*.45),y:H*(.25+Math.random()*.5),r:0})}
-  for(i=rip.length-1;i>=0;i--){
-    var rp=rip[i];rp.r+=1.7;
-    if(rp.r>150){rip.splice(i,1);continue}
-    var ra=1-rp.r/150;
-    ctx.lineWidth=2;ctx.strokeStyle=R(ra*.55);ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r,0,6.2832);ctx.stroke();
-    ctx.strokeStyle=R(ra*.35);ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r*.6,0,6.2832);ctx.stroke();
-    ctx.fillStyle=R(ra*.8);ctx.beginPath();ctx.arc(rp.x,rp.y,5*ra+1,0,6.2832);ctx.fill()
-  }
-  /* 4. üzən intellektual ikonlar */
-  ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=2.2;ctx.lineCap="round";ctx.lineJoin="round";
-  for(i=0;i<items.length;i++){
-    var it=items[i];it.age++;it.x+=it.vx;it.y+=it.vy;
-    if(it.age>it.ttl||it.y<-40){spawn(it,false);it.y=H+30}
-    var life=Math.sin(Math.PI*it.age/it.ttl),fade=.12+.88*(it.x/W),
-    ex=it.x-mx,ey=it.y-my,bo=Math.max(0,1-Math.sqrt(ex*ex+ey*ey)/110),
-    al=Math.min(.95,life*(.4*fade+bo*.55));
-    if(al<.02)continue;
-    ctx.save();ctx.translate(it.x,it.y+Math.sin(t*.001+it.p)*4);ctx.rotate(it.r*Math.sin(t*.0005+it.p));ctx.scale(1+bo*.3,1+bo*.3);
-    ctx.strokeStyle=R(al);ctx.fillStyle=R(al);icon(it.k,it.s);ctx.restore()
-  }
-}
-function loop(t){if(vis&&!document.hidden)draw(t);requestAnimationFrame(loop)}
-function pm(e){var r=hero.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top}
-hero.addEventListener("pointermove",pm);
-hero.addEventListener("pointerdown",function(e){pm(e);rip.push({x:mx,y:my,r:0})});
-hero.addEventListener("pointerleave",function(){mx=my=-999});
-if("ResizeObserver"in window)new ResizeObserver(size).observe(hero);else window.addEventListener("resize",size);
-if("IntersectionObserver"in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(hero);
-size();
-if(still)draw(0);else requestAnimationFrame(loop)
-})();
-</script>
+
 <script src=/gravity.js></script><script src=/footer.js?v=d768381></script><script src=/pwa-install.js></script><script src="/son-paketler.js"></script>
 <script src="/newyear.js" defer></script>
 </body></html>
