@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>πksel - Faktlar</title>
+<link href="https://cdn.phototourl.com/member/2026-10-03-7c990532-b6d4-4529-87ea-f322379e1f97.png" rel="icon" type="image/png">
+<link href="https://cdn.phototourl.com/member/2026-10-03-7c990532-b6d4-4529-87ea-f322379e1f97.png" rel="apple-touch-icon">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body{--page:#b8d5ff;--c1:#00269C;--fg:#b8d5ff;--accent:#00269C;--nav:rgba(255,255,255,.35);--navb:rgba(17,92,251,.2);--bl:32%;--glass:rgba(255,255,255,.2);--shine:rgba(255,255,255,.5);--edge:rgba(255,255,255,.6)}
@@ -21,8 +23,10 @@ button,a{font:inherit;color:inherit}a{text-decoration:none}button{cursor:pointer
 @media(hover:hover){.deck .card:not(.big):hover{transform:rotate(0) translateY(-5px)}}
 .card.tall,.ph.tall{grid-row:span 2}.card.tall{height:auto}
 body.dark .card{color:#b8d5ff;background:radial-gradient(ellipse 72% 48% at 8% 0%,var(--shine),transparent 72%),linear-gradient(135deg,rgba(108,162,249,.14),rgba(0,5,33,.28) 48%,rgba(108,162,249,.08))}
+.author{cursor:inherit}
+.fx{position:fixed;z-index:1200;pointer-events:none;font-size:18px}
 .react.on{background:var(--c1);box-shadow:0 0 0 3px var(--navb)}
-.card.big{position:fixed;max-height:none;z-index:1001;margin:0;cursor:default;transform:none;transition:none;overflow-y:auto;overscroll-behavior:contain}
+.card.big{-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1.5px 0 var(--edge),inset 0 -1px 0 var(--edge),inset 0 0 24px var(--shine),0 20px 50px rgba(0,20,100,.16);position:fixed;max-height:none;z-index:1001;margin:0;cursor:default;transform:none;transition:none;overflow-y:auto;overscroll-behavior:contain}
 .big .body{flex:1 0 auto;overflow:visible}.big .body img{height:auto;max-height:420px;object-fit:contain}
 .big>*{flex-shrink:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin-bottom:14px}
@@ -47,7 +51,8 @@ h2{font-size:24px;line-height:1.22;font-weight:800;letter-spacing:-.5px;margin-b
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;font-size:13px;font-weight:700}
 .author{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.layer{position:fixed;inset:0;z-index:1000;overflow-y:auto;overscroll-behavior:contain;background:rgba(0,13,56,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;transition:opacity .35s}
+body{--veil:rgba(184,213,255,.74)}body.dark{--veil:rgba(0,5,33,.76)}
+.layer{position:fixed;inset:0;z-index:1000;overflow:hidden;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);opacity:0;transition:opacity .35s}
 .layer[hidden]{display:none}.layer.on{opacity:1}
 .close{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;background:var(--page)}
 @media(max-width:700px){.card{padding:16px}}
@@ -110,12 +115,9 @@ body.dark .core{transform:scale(1)}body.dark .bite{transform:none}
 /* ===== FAKTLAR: yeni post əlavə etmək üçün bu siyahını dəyişin =====
    date: paylaşılma vaxtı, img: istəyə bağlı şəkil linki */
 const FACTS=[
-{id:"f1",date:"2026-12-27T12:00",author:"Onur Əlizadə",title:"Osminoqun üç ürəyi var",text:"İki ürək qanı qəlsəmələrə, üçüncüsü isə bədənin qalan hissəsinə vurur. Qanı mavi rəngdədir, çünki oksigeni dəmirli hemoqlobin yox, misli hemosianin daşıyır."},
-{id:"f2",date:"2026-12-26T18:00",author:"Onur Əlizadə",title:"Venerada bir gün bir ildən uzundur",text:"Venera öz oxu ətrafında təxminən 243 Yer gününə, Günəş ətrafında isə təxminən 225 Yer gününə dövr edir."},
-{id:"f3",date:"2026-12-23T10:00",author:"Onur Əlizadə",title:"Xəzər: dənizmi, gölmü?",text:"Xəzər Yer üzündəki ən böyük qapalı su hövzəsidir. Sahəsi təxminən 371 min kvadrat kilometrdir və okeanla təbii bağlantısı yoxdur.\n\nOna tökülən suyun təxminən 80 faizini Volqa çayı gətirir. Səviyyəsi okean səviyyəsindən aşağıdır və zaman keçdikcə nəzərəçarpacaq dərəcədə dəyişir.\n\nXəzərdə yaşayan yeganə dəniz məməlisi Xəzər suitisidir. Bu növ yalnız burada yaşayır və nəsli kəsilmək təhlükəsi altındadır."},
-{id:"f4",date:"2026-12-17T09:00",author:"Onur Əlizadə",title:"Eyfel qülləsi yayda hündürləşir",text:"İstidən metal genişlənir və qüllənin hündürlüyü təxminən 15 santimetrə qədər arta bilər."},
-{id:"f5",date:"2026-12-07T09:00",author:"Onur Əlizadə",title:"Banan giləmeyvədir, çiyələk isə yox",text:"Botanikada giləmeyvə bir çiçəyin yumurtalığından yaranan ətli meyvədir. Banan bu tərifə uyğundur. Çiyələyin ətli hissəsi isə çiçək yatağından əmələ gəlir."},
-{id:"f6",date:"2026-11-20T09:00",author:"Onur Əlizadə",title:"Bal niyə uzun müddət xarab olmur?",text:"Balda su azdır və turşuluq yüksəkdir. Belə mühitdə əksər mikroblar çoxala bilmir. Ağzı bağlı saxlanmalıdır, əks halda rütubət çəkir."}
+{id:"tesla-3",date:"2026-12-27T03:40:00+04:00",author:"Onur Əlizadə",title:"Teslanın 3-ü",text:"Deyilənə görə, Nikola Teslanın 3 rəqəminə qarşı güclü obsesiyası var imiş. Binaya girməzdən əvvəl ətrafında 3 dəfə dövrə vurur, 3-ə bölünən masalarda oturur, otellərdə yalnız nömrəsi 3-ə bölünən otaqlarda qalırmış."},
+{id:"eyfel",date:"2026-12-27T03:35:00+04:00",author:"Onur Əlizadə",title:"Eyfel qülləsi yayda hündürləşir",text:"İstidən metal genişlənir və qüllənin hündürlüyü təxminən 15 santimetrə qədər arta bilər."},
+{id:"barisiq-skamyasi",date:"2026-12-27T03:30:00+04:00",author:"Onur Əlizadə",title:"Barışıq skamyası",img:"https://i.ibb.co/v57fFfb/Ekran-kli-2026-12-27-032527.png",text:"Barışıq skamyası küsülü insanları yaxınlaşdıraraq barışdırmaq məqsədilə yaradılmış simvolik skamyadır. İlk nümunəsi 1985-ci ildə Soçidə heykəltəraş Xrisanov tərəfindən ağ mərmərdən hazırlanmış, 2000-ci ildə bərpa edilmişdir. Oturacağının mərkəzə doğru maili və ya çökək olması əks tərəflərdə əyləşən insanları bir-birinə doğru sürüşdürür. Psixoloqların fikrincə, bu gözlənilməz yaxınlaşma təbəssüm yaradır, gərginliyi azaldır və söhbəti asanlaşdırır. 2011-ci ildən Bakı Apellyasiya Məhkəməsinin qarşısında da belə skamya mövcuddur. Yerli mənbəyə görə, 2019-cu ildə hakim İsmayıl Xəlilov boşanmaq istəyən bir cütlüyü bu skamyaya yönləndirərək barışdırmışdır. Belə skamyalar parklarda da yerləşdirilir və sevgililərin, dostların, ailə üzvlərinin barışmasını, qarşılıqlı anlaşmanı simvolizə edir."}
 ];
 const R={like:"👍",heart:"❤️",owl:"🦉",wow:"😮"},HUES=[355,268,160,28,315,195];
 const KEY="piksel-fakt-reactions",$=id=>document.getElementById(id);
@@ -130,7 +132,7 @@ function card(f,i){const r=R[mine[f.id]];
   return `<article class="card" data-id="${f.id}" tabindex="0" style="--h:${HUES[i%HUES.length]};--tilt:${TILTS[i%TILTS.length]}deg">
   <div class="top"><span class="badge">FAKT</span><span class="date">${ago(f.date)}</span></div>
   <h2>${esc(f.title)}</h2>
-  <div class="body">${f.img?`<img src="${esc(f.img)}" alt="" crossorigin="anonymous">`:""}<p>${esc(f.text)}</p></div>
+  <div class="body">${f.img?`<img src="${esc(f.img)}" alt="">`:""}<p>${esc(f.text)}</p></div>
   <span class="more">Daha çox</span>
   <div class="foot"><span class="author">${esc(f.author)}</span><div class="tools">
     <div class="picks">${Object.entries(R).map(([k,v])=>`<button class="round" type="button" data-r="${k}" aria-label="${k}">${v}</button>`).join("")}</div>
@@ -179,9 +181,10 @@ document.addEventListener("click",e=>{
   if(t.closest("#closeBtn")||t===layer)return closeFact();
   if(!c)return;
   const pick=t.closest("[data-r]");
-  if(pick)return setReaction(c.dataset.id,pick.dataset.r);
+  if(pick){const k=pick.dataset.r;setReaction(c.dataset.id,k);if(mine[c.dataset.id]===k)celebrate(c.querySelector(".react"),k);return}
   if(t.closest(".react"))return c.classList.toggle("open");
   if(t.closest(".dl"))return download(c.dataset.id);
+  if(t.closest(".author"))return void window.open("https://www.instagram.com/onurelzh","_blank","noopener");
   if(c.classList.contains("open"))return c.classList.remove("open");
   if(!c.classList.contains("big"))openFact(c)});
 document.addEventListener("keydown",e=>{
@@ -194,6 +197,28 @@ addEventListener("wheel",e=>{
   if(scrollY>2||(d>0&&deck.scrollLeft>=end-2)||(d<0&&deck.scrollLeft<=2))return;
   e.preventDefault();if(Date.now()-last<550)return;last=Date.now();
   deck.scrollBy({left:d*(deck.clientWidth+4),behavior:"smooth"})},{passive:false});
+
+/* ===== hər reaksiyanın öz animasiyası ===== */
+const T=(x,y,sc=1,r=0)=>`translate(${x}px,${y}px) scale(${sc}) rotate(${r}deg)`;
+const FX={
+ like:{icon:"✨",n:8,time:700,btn:[T(0,0),T(0,4,.8,20),T(0,-16,1.5,-28),T(0,0,.95,8),T(0,0)],
+  path:i=>{const a=i*Math.PI/4;return[T(0,0,.3),T(Math.cos(a)*46,Math.sin(a)*46,1,90)]}},
+ heart:{icon:"❤️",n:7,time:1100,btn:[T(0,0),T(0,0,1.45),T(0,0),T(0,0,1.35),T(0,0)],
+  path:i=>{const x=(i-3)*13;return[T(0,0,.4),T(x+(i%2?14:-14),-50-i*5),T(x,-105-i*9,1.2)]}},
+ owl:{icon:"🪶",n:6,time:1300,btn:[T(0,0),T(-3,0,1.2,-35),T(3,0,1.2,35),T(-2,0,1.1,-20),T(0,0)],
+  path:i=>{const x=(i-2.5)*18;return[T(0,-10,.5),T(x+16,10,1,40),T(x-10,40,1,-40),T(x+8,75,.9,30)]}},
+ wow:{icon:"❗",n:5,time:800,btn:[T(0,0),T(0,0,.6),T(0,0,1.9),T(-5,0,1.7,-6),T(5,0,1.7,6),T(0,0)],
+  path:i=>{const a=Math.PI*(1.1+i*.2);return[T(0,0,.2),T(Math.cos(a)*58,Math.sin(a)*58,1.4),T(Math.cos(a)*70,Math.sin(a)*70,.6)]}}
+};
+function celebrate(btn,k){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const f=FX[k],r=btn.getBoundingClientRect();
+  btn.animate(f.btn.map(transform=>({transform})),{duration:f.time*.8,easing:"ease-in-out"});
+  for(let i=0;i<f.n;i++){const p=document.createElement("span");p.className="fx";p.textContent=f.icon;
+    p.style.left=r.left+r.width/2-10+"px";p.style.top=r.top+r.height/2-12+"px";document.body.appendChild(p);
+    const steps=f.path(i);
+    p.animate(steps.map((transform,n)=>({transform,opacity:n===steps.length-1?0:1})),{duration:f.time,easing:"ease-out",fill:"forwards"}).onfinish=()=>p.remove()}
+}
 
 /* ===== PNG ===== */
 let tt;function toast(m){$("toast").textContent=m;clearTimeout(tt);tt=setTimeout(()=>$("toast").textContent="",3000)}
@@ -211,7 +236,7 @@ async function download(id){
   try{
     const i=FACTS.findIndex(f=>f.id===id),f=FACTS[i],dark=document.body.classList.contains("dark");
     await Promise.all([500,600,700,800].map(w=>document.fonts.load(font(w,20),f.title+f.text+"FAKT əvvəl")));
-    const img=f.img?await load(f.img):null;
+    const img=f.img?await load(f.img+"?png"):null;
     if(f.img&&!img)toast("Şəkil yüklənmədi, PNG şəkilsiz hazırlanır.");
     const W=600,M=24,P=30,cw=W-2*M,tw=cw-2*P,cv=document.createElement("canvas"),x=cv.getContext("2d");
     x.font=font(800,30);const title=wrap(x,f.title,tw);
