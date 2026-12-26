@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="az" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>πksel — Harmonic Prism / Living Signal Deck</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page:#b8d5ff; --c1:#00269C; --c2:#00269C; --fg:#b8d5ff;
+      --accent:#00269C; --nav:rgba(255,255,255,.35); --navb:rgba(17,92,251,.2);
+      --bg:var(--page); --surface:rgba(255,255,255,.20); --surface-solid:#dceaff;
+      --ink:var(--c1); --ink-muted:rgba(0,38,156,.68);
+      --line:rgba(255,255,255,.42); --line-strong:rgba(255,255,255,.62);
+      --glass:var(--nav); --shadow-hard:0 8px 24px rgba(0,20,100,.07);
+      --shadow-float:0 10px 30px rgba(0,20,110,.12);
+      --accent-red:#00269C; --accent-lime:#6ca2f9; --accent-blue:#2563eb; --accent-amber:#6ca2f9;
+    }
+    html[data-theme="dark"] {
+      --page:#000521; --c1:#6ca2f9; --c2:#6ca2f9; --fg:#000521;
+      --accent:#6ca2f9; --nav:rgba(108,162,249,.20); --navb:rgba(108,162,249,.20);
+      --bg:var(--page); --surface:rgba(108,162,249,.12); --surface-solid:#071333;
+      --ink:#6ca2f9; --ink-muted:rgba(184,213,255,.7);
+      --line:rgba(108,162,249,.24); --line-strong:rgba(108,162,249,.34);
+      --glass:var(--nav); --shadow-hard:0 8px 28px rgba(0,0,0,.22);
+      --shadow-float:0 12px 34px rgba(0,0,0,.28);
+      --accent-red:#6ca2f9; --accent-lime:#6ca2f9; --accent-blue:#6ca2f9; --accent-amber:#6ca2f9;
+    }
+    * { box-sizing:border-box; }
+    html,body { margin:0; padding:0; width:100%; min-height:100%; background:var(--page); color:var(--accent); font-family:Montserrat,system-ui,sans-serif; overflow-x:hidden; overflow-y:auto; transition:background .6s ease,color .6s ease; -webkit-font-smoothing:antialiased; }
+    .font-display,.font-mono-tech { font-family:Montserrat,system-ui,sans-serif; }
+    .drafting-bg { background:var(--page); }
+    .chrome-pill { background:var(--glass); backdrop-filter:blur(20px) saturate(1.5); -webkit-backdrop-filter:blur(20px) saturate(1.5); border:1px solid rgba(255,255,255,.45); box-shadow:0 10px 30px rgba(0,20,110,.10),inset 0 1px 0 rgba(255,255,255,.3); }
+    .font-display { font-family: "Space Grotesk", "Instrument Sans", sans-serif; }
+    .font-mono-tech { font-family: "JetBrains Mono", monospace; }
+
+    /* Architect's millimeter drafting grid background */
+    .drafting-bg {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to right, var(--bg-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid-major) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    }
+
+    /* Glassy tactile chrome */
+    .chrome-pill {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-float);
+    }
+
+    /* Horizontal Magnetic Deck */
+    #signal-deck {
+      position: relative;
+      width:100%;
+      min-height: calc(100vh - 170px);
+      padding: 104px 40px 38px 40px;
+      margin:0 auto;
+      overflow-x: auto;
+      overflow-y: auto;
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(2, minmax(220px, 1fr));
+      grid-auto-columns: 330px;
+      gap: 28px 34px;
+      align-content: center;
+      cursor: grab;
+      scrollbar-width: none;
+    }
+
+    #signal-deck::-webkit-scrollbar {
+      display: none;
+    }
+
+    #signal-deck.grabbing {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      #signal-deck {
+        min-height:0;
+        padding: 94px 16px 112px 16px;
+        grid-auto-flow: row;
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-columns: auto;
+        align-content: start;
+        overflow-x: hidden;
+        overflow-y: auto;
+        cursor: default;
+      }
+    }
+
+    /* Physical Artifact Base */
+    .artifact {
+      position: relative;
+      background:linear-gradient(135deg,rgba(255,255,255,.27),rgba(255,255,255,.09) 52%,rgba(255,255,255,.18));
+      border:1px solid rgba(255,255,255,.52);
+      border-radius:28px;
+      box-shadow:0 8px 24px rgba(0,20,100,.07),inset 0 1px 0 rgba(255,255,255,.52);
+      -webkit-backdrop-filter:blur(22px) saturate(1.55);
+      backdrop-filter:blur(22px) saturate(1.55);
+      color:var(--accent);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, opacity 220ms ease;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .artifact:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+      box-shadow:0 14px 32px rgba(0,20,100,.13),inset 0 1px 0 rgba(255,255,255,.55);
+      z-index: 15;
+    }
+
+    html[data-theme="dark"] .artifact:hover {
+      box-shadow:0 14px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(108,162,249,.18);
+    }
+
+    /* Span variations for asymmetric bento-ribbon */
+    .artifact.tall {
+      grid-row: span 2;
+    }
+
+    @media (max-width: 768px) {
+      .artifact.tall {
+        grid-row: span 1;
+      }
+    }
+
+    /* Ticket stub perforated edge */
+    .ticket-cut {
+      position: relative;
+      border-style: dashed;
+    }
+    .ticket-divider {
+      border-top: 1.5px dashed var(--line-strong);
+      position: relative;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: "";
+      position: absolute;
+      top: -9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--bg);
+      border: 1.5px solid var(--line-strong);
+    }
+    .ticket-divider::before { left: -24px; }
+    .ticket-divider::after { right: -24px; }
+
+    /* Punched paper holes for note slip */
+    .punch-holes {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .punch-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+    }
+
+    /* Crop marks for visual frame */
+    .crop-mark {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--ink);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .crop-tl { top: 6px; left: 6px; border-top: 1.5px solid; border-left: 1.5px solid; }
+    .crop-tr { top: 6px; right: 6px; border-top: 1.5px solid; border-right: 1.5px solid; }
+    .crop-bl { bottom: 6px; left: 6px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+    .crop-br { bottom: 6px; right: 6px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+    /* Waveform animation */
+    .wave-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: currentColor;
+      transition: height 180ms ease;
+    }
+    .playing .wave-bar {
+      animation: waveBounce 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes waveBounce {
+      0% { transform: scaleY(0.3); }
+      100% { transform: scaleY(1.15); }
+    }
+
+    /* Rubber ink stamp overlay */
+    .ink-stamp {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 3px 9px;
+      border: 2px solid currentColor;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-11deg);
+      opacity: 0.88;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      animation: stampSlam 260ms cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+    html[data-theme="dark"] .ink-stamp {
+      mix-blend-mode: screen;
+    }
+    @keyframes stampSlam {
+      0% { transform: rotate(-18deg) scale(1.85); opacity: 0; }
+      100% { transform: rotate(-11deg) scale(1); opacity: 0.92; }
+    }
+
+    /* New artifact drop-in animation */
+    @keyframes dropIn {
+      0% { opacity: 0; transform: translateY(-28px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .artifact-new {
+      animation: dropIn 420ms cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+    }
+
+    /* Inspector Drawer */
+    #inspector-drawer {
+      transform: translateX(100%);
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #inspector-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Echo timeline line */
+    .echo-line {
+      position: relative;
+      padding-left: 18px;
+      border-left: 1.5px solid var(--line-strong);
+    }
+    .echo-node-dot {
+      position: absolute;
+      left: -5.5px;
+      top: 12px;
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--bg);
+      border: 2px solid var(--ink);
+    }
+
+
+    /* πksel index visual system */
+    body{--page:#b8d5ff;--c1:#00269C;--c2:#00269C;--fg:#b8d5ff;--accent:#00269C;--nav:rgba(255,255,255,.35);--navb:rgba(17,92,251,.2)}
+    html[data-theme="dark"] body{--page:#000521;--c1:#6ca2f9;--c2:#6ca2f9;--fg:#000521;--accent:#6ca2f9;--nav:rgba(108,162,249,.2);--navb:rgba(108,162,249,.2)}
+    body{background:var(--page);color:var(--accent);font-family:Montserrat,system-ui,sans-serif}
+    header{top:16px!important;left:16px!important}
+    header .chrome-pill{border:1px solid rgba(255,255,255,.45);border-radius:44px;box-shadow:0 10px 30px rgba(0,20,110,.12),inset 0 1px 0 rgba(255,255,255,.25)}
+    #signal-deck{padding-top:96px}
+    .artifact{border-radius:28px!important;border:1px solid rgba(255,255,255,.48)!important;background:linear-gradient(135deg,rgba(255,255,255,.27),rgba(255,255,255,.08) 55%,rgba(255,255,255,.18))!important;box-shadow:0 8px 24px rgba(0,20,100,.07),inset 0 1px 0 rgba(255,255,255,.45)!important;-webkit-backdrop-filter:blur(22px) saturate(1.55);backdrop-filter:blur(22px) saturate(1.55);color:var(--accent)!important}
+    html[data-theme="dark"] .artifact{background:linear-gradient(135deg,rgba(108,162,249,.17),rgba(0,5,33,.18))!important;border-color:rgba(108,162,249,.28)!important;color:#b8d5ff!important}
+    .artifact h3,.artifact p,.artifact span,.artifact div{font-family:Montserrat,system-ui,sans-serif}
+    .artifact:hover{transform:translateY(-4px)!important;box-shadow:0 14px 32px rgba(0,20,100,.14),inset 0 1px 0 rgba(255,255,255,.5)!important}
+    .artifact pre{border-radius:16px!important}
+    #inspector-drawer{background:var(--page)!important;color:var(--accent);border-color:rgba(255,255,255,.3)!important;box-shadow:-18px 0 48px rgba(0,20,100,.14)!important}
+    #inspector-drawer input,#inspector-drawer button{border-radius:18px}
+    #insp-content>div,#insp-echo-list>div{border-radius:20px}
+    #toast{border:0!important;border-radius:18px!important;background:var(--c1)!important;color:var(--fg)!important;box-shadow:0 10px 30px rgba(0,20,110,.18)}
+    footer{width:100%;min-height:110px;padding:20px 20px 112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--c1);color:var(--fg);font-family:Montserrat,system-ui,sans-serif}
+    .footer-line{font-size:16px;line-height:1.4;font-weight:500}
+    .footer-link{transition:opacity .25s ease,transform .25s ease}
+    .footer-link:hover{opacity:.72;transform:translateY(-1px)}
+    .navbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;gap:10px;padding:8px;border-radius:44px;background:var(--nav);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 10px 30px rgba(0,20,110,.14),inset 0 0 0 1px rgba(255,255,255,.25);font-size:14px;animation:navIn .8s cubic-bezier(.18,.8,.24,1) .6s backwards}
+    @keyframes navIn{from{opacity:0;transform:translate(-50%,60px)}}
+    .nb{position:relative;width:56px;height:56px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent);background:var(--navb);transition:transform .25s ease,background .4s ease,color .4s ease}
+    .nb:hover{transform:translateY(-3px)}.nb:active{transform:scale(.92)}
+    .nb svg{width:28px;height:28px;overflow:visible;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .nb svg.search-i{fill:none;stroke-width:1.9}
+    html[data-theme="dark"] .navbar{background:rgba(0,9,34,.72)}
+    html[data-theme="dark"] .nb{background:rgba(108,162,249,.2);color:#6ca2f9}
+    html[data-theme="dark"] .nb:hover,html[data-theme="dark"] .nb.active{background:#6ca2f9;color:#000521}
+    .navbar .theme-toggle{background:var(--navb);color:var(--accent)}
+    @media(max-width:700px){#signal-deck{padding:88px 12px 24px;gap:16px}.navbar{gap:8px}.nb{width:52px;height:52px}footer{padding-bottom:104px}.footer-line{font-size:13px}}
+    @media(max-width:420px){.nb{width:52px;height:52px}.footer-line{font-size:11px}}
+    @media(max-width:360px){.nb{width:46px;height:46px}.nb svg{width:25px;height:25px}}
+    @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+
+  </style>
+</head>
+<body class="drafting-bg">
+
+  <!-- 1. CORNER TELEMETRY PILL (Top-Left) -->
+  <header class="fixed top-4 left-4 z-40 flex items-center gap-2.5">
+    <div class="chrome-pill rounded-full px-3.5 py-2 flex items-center gap-2.5">
+      <span class="w-6 h-6 rounded-full flex items-center justify-center font-display font-bold text-sm"
+            style="background:var(--c1);color:var(--fg);">
+        π
+      </span>
+      <span class="font-display font-bold tracking-tight text-sm sm:text-base leading-none">πksel</span>
+
+    </div>
+
+    <button id="theme-toggle" class="chrome-pill rounded-full w-10 h-10 flex items-center justify-center" title="Rejimi dəyiş" aria-label="Rejimi dəyiş">
+      <svg id="theme-icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+
+  <!-- 4. MAIN CANVAS: TACTILE SIGNAL DECK (Asymmetric Bento-Ribbon) -->
+  <main id="signal-deck" aria-label="πksel postları"></main>
+  <footer><div class="footer-line">Unikal İntellektual Oyunlar Platforması</div><a href="https://www.instagram.com/piksel.iok" class="footer-line footer-link" rel="noreferrer" target="_blank">©πksel intellektual oyunlar klubu</a> <a href="https://www.instagram.com/onurelzh" class="footer-line footer-link" rel="noreferrer" target="_blank">©Onur Əlizadə</a></footer>
+  <nav class="navbar" aria-label="Əsas naviqasiya">
+    <a href="/" class="nb active" aria-label="Əsas Səhifə" title="Əsas Səhifə"><svg viewBox="0 0 24 24" class="home-i" aria-hidden="true"><path d="M4 11.2 12 4.4l8 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19z" stroke-width="2.2"/></svg></a>
+    <a href="sual_axtarisi" class="nb" id="searchBtn" aria-label="Sual axtarışı" title="Sual axtarışı"><svg viewBox="0 0 24 24" class="search-i" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16"/></svg></a>
+    <a href="elaqe" class="nb" aria-label="Bizimlə Əlaqə" title="Bizimlə Əlaqə"><svg viewBox="0 0 24 24" class="phone-i" aria-hidden="true"><path d="M6.8 3.6h2.5c.5 0 .9.3 1 .8l.5 2.7c.1.4-.1.8-.4 1l-1.5 1.2a11.5 11.5 0 0 0 5.2 5.2l1.2-1.5c.3-.3.7-.5 1-.4l2.7.5c.5.1.8.5.8 1v2.5c0 1-.8 1.8-1.8 1.8C10.6 18.4 5 12.8 5 5.4c0-1 .8-1.8 1.8-1.8z" stroke-width="1.4"/></svg></a>
+    <button class="nb theme-toggle" type="button" id="nav-theme-toggle" aria-label="Gecə rejiminə keç" title="Rejimi dəyiş"><svg viewBox="0 0 32 32" aria-hidden="true" class="theme-icon" id="themeIcon"><defs><mask height="32" id="biteMask" maskUnits="userSpaceOnUse" width="32" x="0" y="0"><rect fill="#fff" height="32" width="32"/><circle cx="21" cy="11" r="7.5" fill="#000" class="bite"/></mask></defs><g class="rays"><g transform="rotate(0 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(45 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(90 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(135 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(180 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(225 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(270 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g><g transform="rotate(315 16 16)"><line class="ray" x1="16" x2="16" y1="3.5" y2="6.5"/></g></g><g mask="url(#biteMask)"><circle cx="16" cy="16" r="9" fill="currentColor" class="core"/></g></svg></button>
+  </nav>
+
+
+  <!-- 6. SPLIT-GLASS INSPECTOR DRAWER -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <aside id="inspector-drawer"
+         class="fixed top-0 right-0 h-full w-full sm:w-[440px] z-50 border-l flex flex-col"
+         style="background: var(--surface-solid); border-color: var(--line-strong); box-shadow: -18px 0 48px rgba(0,0,0,0.16);"
+         aria-label="Artefakt İnspektoru">
+    <div class="p-5 border-b flex items-center justify-between" style="border-color: var(--line);">
+      <div>
+        <div id="insp-type-badge" class="font-mono-tech text-[10px] font-bold tracking-[0.16em] uppercase opacity-70">SƏS</div>
+        <div id="insp-meta" class="font-display font-bold text-base"></div>
+      </div>
+      <button id="close-drawer-btn"
+              class="w-9 h-9 rounded-full border flex items-center justify-center hover:opacity-70 transition"
+              style="border-color: var(--line-strong);" aria-label="Bağla">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <!-- Artifact Preview -->
+      <div id="insp-content" class="space-y-3"></div>
+
+      <!-- Rubber Stamp Bar -->
+      <div class="pt-2">
+        <div class="font-mono-tech text-[10px] tracking-[0.16em] uppercase opacity-60 mb-2.5">MÖHÜR BAS (REAKSİYA)</div>
+        <div id="insp-stamps" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Echoes Thread (Stacked Index Slips) -->
+      <div class="pt-2">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase opacity-60">ƏKS-SƏDALAR (ECHOES)</span>
+          <span id="insp-echo-count" class="font-mono-tech text-[10px] opacity-60">0</span>
+        </div>
+        <div id="insp-echo-list" class="echo-line space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Inline Echo Quick-Reply -->
+    <form id="echo-form" class="p-4 border-t flex items-center gap-2" style="border-color: var(--line); background: var(--bg);">
+      <input id="echo-input" type="text" maxlength="180" placeholder="Əks-səda yaz..."
+             class="flex-1 px-3.5 py-2.5 text-sm border outline-none bg-transparent"
+             style="border-color: var(--line-strong);" required />
+      <button type="submit"
+              class="px-4 py-2.5 font-mono-tech text-xs font-bold tracking-wider uppercase transition hover:opacity-90"
+              style="background: var(--ink); color: var(--bg);">
+        GÖNDƏR
+      </button>
+    </form>
+  </aside>
+
+  <!-- Minimal Toast -->
+  <div id="toast"
+       class="fixed bottom-5 right-5 z-[60] px-4 py-2 font-mono-tech text-xs font-semibold border-2 opacity-0 pointer-events-none transition-all duration-200 translate-y-2"
+       style="background: var(--ink); color: var(--bg); border-color: var(--ink);"></div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // Constants & Azerbaijani Stamp Types
+      // ==========================================
+
+      const STAMPS = [
+        { id: "RAZIDIR",  label: "RAZIDIR",  color: "#FF4F28" },
+        { id: "ILHAM",    label: "İLHAM",    color: "#2563EB" },
+        { id: "SERT",     label: "SƏRT",     color: "#141413" },
+        { id: "SAXLAMAQ", label: "SAXLAMAQ", color: "#F59E0B" }
+      ];
+
+      // ==========================================
+      // Initial 10 Azerbaijani Artifacts
+      // ==========================================
+      let artifacts = [
+        {
+          id: "a1", type: "SES", accent: "#FF4F28", tilt: -1.4, tall: false,
+          author: "@sara.wave", time: "3 dəq əvvəl", title: "Gecə Sintezatoru #04",
+          duration: "01:42", freqLabel: "118 BPM · 432Hz",
+          text: "Bakı küləyinin səsi ilə analog pad-ları birləşdirdim. Qulaqlıqla dinləsəniz fərqi hiss edəcəksiniz.",
+          stamp: "İLHAM",
+          stamps: { RAZIDIR: 4, ILHAM: 12, SERT: 1, SAXLAMAQ: 6 },
+          echoes: [
+            { author: "@murad.audio", time: "1 dəq", text: "Bas xətti çox təmizdir, əla balans alınıb." },
+            { author: "@aylin.k", time: "indi", text: "Bu ritm işləyəndə diqqəti tam toplayır." }
+          ]
+        },
+        {
+          id: "a2", type: "VIZUAL", accent: "#2563EB", tilt: 1.8, tall: true,
+          author: "@nermin.lens", time: "11 dəq əvvəl", title: "Xəzər Üfüqü / Mavi Saat",
+          palette: "linear-gradient(155deg, #1E3A8A 0%, #2563EB 42%, #F59E0B 100%)",
+          coords: "40.369°N, 49.835°E",
+          text: "Yağışdan sonra bulvarın daşları şüşə kimi parıldayırdı. Heç bir filtr yoxdur, təmiz eksponometr.",
+          stamp: "SAXLAMAQ",
+          stamps: { RAZIDIR: 9, ILHAM: 19, SERT: 0, SAXLAMAQ: 14 },
+          echoes: [
+            { author: "@rashad", time: "7 dəq", text: "Rəng keçidi möhtəşəmdir!" }
+          ]
+        },
+        {
+          id: "a3", type: "KOD", accent: "#C8FF3E", tilt: -0.9, tall: false,
+          author: "@kamran.dev", time: "22 dəq əvvəl", title: "CSS GRID BENTO-RIBBON",
+          code: "grid-auto-flow: column;\ngrid-auto-columns: 330px;\ngap: 28px 34px;",
+          text: "Şaquli lent əvəzinə üfüqi memar masası. Həm yüngül, həm də tamamilə fərqli hissiyat verir.",
+          stamp: "SƏRT",
+          stamps: { RAZIDIR: 16, ILHAM: 8, SERT: 7, SAXLAMAQ: 11 },
+          echoes: [
+            { author: "@farid.js", time: "14 dəq", text: "Mobile fallback da çox səliqəli işləyir." }
+          ]
+        },
+        {
+          id: "a4", type: "MEKAN", accent: "#F59E0B", tilt: 1.2, tall: false,
+          author: "@tural.ui", time: "38 dəq əvvəl", title: "Gəncə · Cavad Xan Küçəsi",
+          ticketNo: "PK-020-GYD", coords: "40.6828°N, 46.3606°E",
+          text: "Axşamüstü qəhvə və eskiz dəftəri ilə açıq havada oturmaq üçün ən sakit vaxtdır.",
+          stamp: null,
+          stamps: { RAZIDIR: 5, ILHAM: 3, SERT: 0, SAXLAMAQ: 4 },
+          echoes: []
+        },
+        {
+          id: "a5", type: "SES", accent: "#2563EB", tilt: 0.9, tall: false,
+          author: "@elvin.m", time: "54 dəq əvvəl", title: "Minimal Dizayn Manifesti",
+          duration: "00:58", freqLabel: "PODCAST · 96kHz",
+          text: "Yaxşı interfeys istifadəçinin vaxtını oğurlamır — ona yaradıcı nəfəs almaq üçün yer açır.",
+          stamp: "RAZIDIR",
+          stamps: { RAZIDIR: 23, ILHAM: 15, SERT: 2, SAXLAMAQ: 9 },
+          echoes: [
+            { author: "@leyla.x", time: "31 dəq", text: "Bunu hər dizayn komandasına asmaq lazımdır." }
+          ]
+        },
+        {
+          id: "a6", type: "KOD", accent: "#FF4F28", tilt: -1.6, tall: false,
+          author: "@leyla.x", time: "1 saat əvvəl", title: "SHADER PALETİ",
+          code: "--paper: #F4F1EA;\n--ink:   #141413;\n--red:   #FF4F28;",
+          text: "İsti kağız rəngi ilə siqnal qırmızısının kontrasti gözü yormur və yüksək oxunaqlıq verir.",
+          stamp: null,
+          stamps: { RAZIDIR: 11, ILHAM: 14, SERT: 1, SAXLAMAQ: 18 },
+          echoes: []
+        },
+        {
+          id: "a7", type: "VIZUAL", accent: "#FF4F28", tilt: -1.2, tall: true,
+          author: "@rashad.art", time: "2 saat əvvəl", title: "Şəki · Şəbəkə İşığı",
+          palette: "linear-gradient(145deg, #FF4F28 0%, #F59E0B 48%, #141413 100%)",
+          coords: "41.1919°N, 47.1706°E",
+          text: "Günəş şüaları rəngli şüşələrdən keçib taxta döşəməyə geometrik naxış çəkdi.",
+          stamp: "İLHAM",
+          stamps: { RAZIDIR: 14, ILHAM: 27, SERT: 0, SAXLAMAQ: 22 },
+          echoes: [
+            { author: "@nermin.lens", time: "1 saat", text: "Şəklin işığı doğrudan da tablo kimidir." }
+          ]
+        },
+        {
+          id: "a8", type: "MEKAN", accent: "#2563EB", tilt: 1.5, tall: false,
+          author: "@nurlan.k", time: "3 saat əvvəl", title: "Bakı · İçərişəhər Kitab Köşkü",
+          ticketNo: "PK-010-BAK", coords: "40.3661°N, 49.8352°E",
+          text: "1978-ci il buraxılışlı köhnə memarlıq jurnalı tapdım. Tipoqrafiyası hələ də müasir görünür.",
+          stamp: "SAXLAMAQ",
+          stamps: { RAZIDIR: 8, ILHAM: 11, SERT: 0, SAXLAMAQ: 13 },
+          echoes: []
+        },
+        {
+          id: "a9", type: "KOD", accent: "#F59E0B", tilt: -0.7, tall: false,
+          author: "@farid.js", time: "4 saat əvvəl", title: "SÜRƏT QEYDİ",
+          code: "console.time('render');\n// 0 external images\nconsole.timeEnd('render'); // 4ms",
+          text: "Ağır şəkil faylları əvəzinə CSS gradient və SVG ilə sıfır gecikməli interfeys qurmaq olar.",
+          stamp: null,
+          stamps: { RAZIDIR: 17, ILHAM: 6, SERT: 4, SAXLAMAQ: 8 },
+          echoes: []
+        },
+        {
+          id: "a10", type: "MEKAN", accent: "#C8FF3E", tilt: -1.1, tall: false,
+          author: "@aylin.k", time: "5 saat əvvəl", title: "Gəncə · Göygöl Yolu",
+          ticketNo: "PK-022-GGL", coords: "40.4050°N, 46.3228°E",
+          text: "Dumanlı dağ havası və telefonun şəbəkəsindən uzaq 3 saat. Ən yaxşı ilham mənbəyi.",
+          stamp: "RAZIDIR",
+          stamps: { RAZIDIR: 19, ILHAM: 13, SERT: 0, SAXLAMAQ: 7 },
+          echoes: []
+        }
+      ];
+
+      // ==========================================
+      // State
+      // ==========================================
+      let playingId = null;
+      let selectedId = null;
+
+      const deckEl = document.getElementById("signal-deck");
+
+      // ==========================================
+      // Theme Toggle
+      // ==========================================
+      const themeBtn = document.getElementById("nav-theme-toggle");
+      themeBtn.addEventListener("click", () => {
+        const html = document.documentElement;
+        const isLight = html.getAttribute("data-theme") === "light";
+        html.setAttribute("data-theme", isLight ? "dark" : "light");
+      });
+
+      // ==========================================
+      // Artifact Card Renderers (4 distinct physical formats)
+      // ==========================================
+      function buildWaveform(isPlaying, accent) {
+        const heights = [38, 72, 46, 92, 60, 84, 34, 76, 52, 96, 44, 68, 36, 80, 56, 40];
+        return `
+          <div class="flex items-center gap-[4px] h-9 ${isPlaying ? "playing" : ""}" style="color: ${accent};">
+            ${heights.map((h, i) => `
+              <span class="wave-bar" style="height:${h}%; animation-delay:${(i * 0.08).toFixed(2)}s;"></span>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function renderArtifactHTML(a, isNew = false) {
+        const stampHTML = a.stamp
+          ? (() => {
+              const st = STAMPS.find(s => s.id === a.stamp || s.label === a.stamp) || { label: a.stamp, color: a.accent };
+              return `<div class="ink-stamp" style="color:${st.color === "#141413" ? "var(--ink)" : st.color};">${st.label}</div>`;
+            })()
+          : "";
+
+        const baseStyle = `transform: rotate(${a.tilt}deg);`;
+        const extraClass = `${a.tall ? "tall" : ""} ${isNew ? "artifact-new" : ""}`;
+
+        // 1. AUDIO TAPE STRIP
+        if (a.type === "SES") {
+          const isPlaying = playingId === a.id;
+          return `
+            <article class="artifact p-5 flex flex-col justify-between ${extraClass}" style="${baseStyle}" data-id="${a.id}">
+              ${stampHTML}
+              <div>
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="px-2 py-0.5 font-mono-tech text-[9px] font-bold tracking-widest uppercase border"
+                        style="border-color: ${a.accent}; color: ${a.accent};">SƏS</span>
+                  <span class="font-mono-tech text-[10px] opacity-60">${a.freqLabel || "STEREO"}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg leading-snug mb-2">${escapeHtml(a.title)}</h3>
+                <p class="text-sm leading-relaxed opacity-85 mb-4">${escapeHtml(a.text)}</p>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center gap-3 p-2.5 border" style="border-color: var(--line); background: var(--bg);">
+                  <button class="play-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition hover:scale-105"
+                          style="background: ${a.accent}; color: #FFFDF8;"
+                          data-play="${a.id}" title="Dinlə">
+                    ${isPlaying ? "❚❚" : "▶"}
+                  </button>
+                  <div class="flex-1 overflow-hidden">${buildWaveform(isPlaying, a.accent)}</div>
+                  <span class="font-mono-tech text-[10px] opacity-70">${a.duration || "01:00"}</span>
+                </div>
+                <div class="flex items-center justify-between font-mono-tech text-[10px] opacity-65">
+                  <span>${escapeHtml(a.author)}</span>
+                  <span>${a.time} · ${a.echoes.length} echo</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        // 2. POLAROID / CONTACT SHEET FRAME
+        if (a.type === "VIZUAL") {
+          return `
+            <article class="artifact p-4 flex flex-col justify-between ${extraClass}" style="${baseStyle}" data-id="${a.id}">
+              ${stampHTML}
+              <div class="relative w-full ${a.tall ? "h-64" : "h-40"} mb-3.5 overflow-hidden border"
+                   style="border-color: var(--line-strong); background: ${a.palette || "linear-gradient(135deg, #2563EB, #FF4F28)"};">
+                <span class="crop-mark crop-tl"></span>
+                <span class="crop-mark crop-tr"></span>
+                <span class="crop-mark crop-bl"></span>
+                <span class="crop-mark crop-br"></span>
+                <div class="absolute bottom-2 left-2.5 font-mono-tech text-[9px] tracking-widest text-white/90 bg-black/35 px-2 py-0.5 backdrop-blur-sm">
+                  ${a.coords || "40.68°N"}
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 font-mono-tech text-[9px] font-bold tracking-widest uppercase border"
+                        style="border-color: ${a.accent}; color: ${a.accent};">VİZUAL</span>
+                  <span class="font-mono-tech text-[10px] opacity-60">${a.time}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg leading-snug">${escapeHtml(a.title)}</h3>
+                <p class="text-sm leading-relaxed opacity-85">${escapeHtml(a.text)}</p>
+                <div class="pt-2 border-t flex items-center justify-between font-mono-tech text-[10px] opacity-65" style="border-color: var(--line);">
+                  <span>${escapeHtml(a.author)}</span>
+                  <span>${a.echoes.length} echo</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        // 3. TERMINAL / PUNCHED NOTE SLIP
+        if (a.type === "KOD") {
+          return `
+            <article class="artifact p-5 pt-3 flex flex-col justify-between ${extraClass}" style="${baseStyle}" data-id="${a.id}">
+              ${stampHTML}
+              <div>
+                <div class="punch-holes mb-3">
+                  <span class="punch-hole"></span><span class="punch-hole"></span><span class="punch-hole"></span>
+                  <span class="punch-hole"></span><span class="punch-hole"></span>
+                </div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 font-mono-tech text-[9px] font-bold tracking-widest uppercase"
+                        style="background: ${a.accent}; color: #141413;">KOD</span>
+                  <button class="copy-code-btn font-mono-tech text-[10px] underline opacity-70 hover:opacity-100" data-code="${escapeAttr(a.code || "")}">
+                    kopyala
+                  </button>
+                </div>
+                <h3 class="font-mono-tech font-bold text-sm mb-2">${escapeHtml(a.title)}</h3>
+                <pre class="font-mono-tech text-[11px] p-3 mb-3 overflow-x-auto border leading-relaxed"
+                     style="border-color: var(--line); background: var(--bg);">${escapeHtml(a.code || "// signal snippet")}</pre>
+                <p class="text-xs leading-relaxed opacity-80">${escapeHtml(a.text)}</p>
+              </div>
+              <div class="pt-3 flex items-center justify-between font-mono-tech text-[10px] opacity-65">
+                <span>${escapeHtml(a.author)}</span>
+                <span>${a.time} · ${a.echoes.length} echo</span>
+              </div>
+            </article>
+          `;
+        }
+
+        // 4. LIVE CHECK-IN TRANSIT TICKET
+        return `
+          <article class="artifact ticket-cut p-5 flex flex-col justify-between ${extraClass}" style="${baseStyle}" data-id="${a.id}">
+            ${stampHTML}
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 font-mono-tech text-[9px] font-bold tracking-widest uppercase border"
+                      style="border-color: ${a.accent}; color: var(--ink); background: ${a.accent}22;">MƏKAN</span>
+                <span class="font-mono-tech text-[10px] font-semibold opacity-70">${a.ticketNo || "PK-LIVE"}</span>
+              </div>
+              <h3 class="font-display font-bold text-lg leading-snug mb-1.5">${escapeHtml(a.title)}</h3>
+              <p class="text-sm leading-relaxed opacity-85 mb-4">${escapeHtml(a.text)}</p>
+            </div>
+            <div>
+              <div class="ticket-divider my-3"></div>
+              <div class="flex items-center justify-between font-mono-tech text-[10px]">
+                <span class="opacity-70">${a.coords || "40.68°N, 46.36°E"}</span>
+                <span class="font-semibold">${escapeHtml(a.author)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderDeck(newId = null) {
+        const list = artifacts;
+        deckEl.innerHTML = list.map(a => renderArtifactHTML(a, a.id === newId)).join("");
+
+        // Click to open inspector
+        deckEl.querySelectorAll(".artifact").forEach(el => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest(".play-btn") || e.target.closest(".copy-code-btn")) return;
+            openInspector(el.dataset.id);
+          });
+        });
+
+        // Audio toggle
+        deckEl.querySelectorAll(".play-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.play;
+            playingId = playingId === id ? null : id;
+            renderDeck();
+            if (playingId) showToast("Siqnal oxudulur...");
+          });
+        });
+
+        // Code copy
+        deckEl.querySelectorAll(".copy-code-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const code = btn.dataset.code;
+            const ta = document.createElement("textarea");
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+            showToast("Kod kopyalandı");
+          });
+        });
+      }
+
+      // ==========================================
+      // Smooth Horizontal Wheel + Drag Scroll
+      // ==========================================
+      deckEl.addEventListener("wheel", (e) => {
+        if (window.innerWidth <= 768) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          deckEl.scrollLeft += e.deltaY * 1.1;
+        }
+      }, { passive: false });
+
+      let isDragging = false;
+      let startX = 0;
+      let scrollStart = 0;
+      deckEl.addEventListener("mousedown", (e) => {
+        if (window.innerWidth <= 768) return;
+        if (e.target.closest("button")) return;
+        isDragging = true;
+        startX = e.pageX;
+        scrollStart = deckEl.scrollLeft;
+        deckEl.classList.add("grabbing");
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        deckEl.scrollLeft = scrollStart - (e.pageX - startX);
+      });
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+        deckEl.classList.remove("grabbing");
+      });
+
+      // ==========================================
+      // Split-Glass Inspector Drawer
+      // ==========================================
+      const drawer = document.getElementById("inspector-drawer");
+      const backdrop = document.getElementById("drawer-backdrop");
+
+      function openInspector(id) {
+        const a = artifacts.find(x => x.id === id);
+        if (!a) return;
+        selectedId = id;
+
+        document.getElementById("insp-type-badge").textContent = a.type;
+        document.getElementById("insp-meta").textContent = a.title;
+
+        const contentEl = document.getElementById("insp-content");
+        contentEl.innerHTML = `
+          <div class="font-mono-tech text-[11px] opacity-70">${escapeHtml(a.author)} · ${a.time}</div>
+          ${a.palette ? `<div class="h-44 border" style="border-color: var(--line-strong); background:${a.palette};"></div>` : ""}
+          ${a.code ? `<pre class="font-mono-tech text-xs p-3 border overflow-x-auto" style="border-color: var(--line-strong); background: var(--bg);">${escapeHtml(a.code)}</pre>` : ""}
+          <p class="text-sm leading-relaxed">${escapeHtml(a.text)}</p>
+        `;
+
+        renderInspectorStamps(a);
+        renderInspectorEchoes(a);
+
+        drawer.classList.add("open");
+        backdrop.classList.remove("opacity-0", "pointer-events-none");
+      }
+
+      function closeInspector() {
+        drawer.classList.remove("open");
+        backdrop.classList.add("opacity-0", "pointer-events-none");
+        selectedId = null;
+      }
+
+      function renderInspectorStamps(a) {
+        const wrap = document.getElementById("insp-stamps");
+        wrap.innerHTML = STAMPS.map(st => {
+          const active = a.stamp === st.id || a.stamp === st.label;
+          const count = a.stamps[st.id] || 0;
+          return `
+            <button type="button"
+                    class="stamp-btn px-3 py-1.5 font-mono-tech text-[10px] font-bold tracking-wider border-2 transition hover:-translate-y-0.5"
+                    style="${active
+                      ? `background:${st.color === "#141413" ? "var(--ink)" : st.color}; color:#FFFDF8; border-color:${st.color === "#141413" ? "var(--ink)" : st.color};`
+                      : `border-color:var(--line-strong); color:var(--ink);`}"
+                    data-stamp="${st.id}">
+              ${st.label} · ${count}
+            </button>
+          `;
+        }).join("");
+
+        wrap.querySelectorAll(".stamp-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const stId = btn.dataset.stamp;
+            if (a.stamp === stId) {
+              a.stamp = null;
+              a.stamps[stId] = Math.max(0, (a.stamps[stId] || 1) - 1);
+            } else {
+              a.stamp = stId;
+              a.stamps[stId] = (a.stamps[stId] || 0) + 1;
+              showToast(`Möhür vuruldu: ${STAMPS.find(s => s.id === stId).label}`);
+            }
+            renderInspectorStamps(a);
+            renderDeck();
+          });
+        });
+      }
+
+      function renderInspectorEchoes(a) {
+        const listEl = document.getElementById("insp-echo-list");
+        document.getElementById("insp-echo-count").textContent = a.echoes.length;
+        if (!a.echoes.length) {
+          listEl.innerHTML = `<div class="font-mono-tech text-xs opacity-50 py-2">Hələ əks-səda yoxdur. İlk sən yaz!</div>`;
+          return;
+        }
+        listEl.innerHTML = a.echoes.map(e => `
+          <div class="relative p-3 border" style="border-color: var(--line); background: var(--bg);">
+            <span class="echo-node-dot"></span>
+            <div class="flex items-center justify-between font-mono-tech text-[10px] opacity-65 mb-1">
+              <span class="font-bold">${escapeHtml(e.author)}</span>
+              <span>${e.time}</span>
+            </div>
+            <p class="text-xs leading-relaxed">${escapeHtml(e.text)}</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("close-drawer-btn").addEventListener("click", closeInspector);
+      backdrop.addEventListener("click", closeInspector);
+
+      document.getElementById("echo-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("echo-input");
+        const text = input.value.trim();
+        const a = artifacts.find(x => x.id === selectedId);
+        if (!text || !a) return;
+        a.echoes.push({ author: "@sen.peaksel", time: "indi", text });
+        input.value = "";
+        renderInspectorEchoes(a);
+        renderDeck();
+        showToast("Əks-səda əlavə edildi");
+      });
+
+      // Toast helper
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("opacity-0", "translate-y-2");
+        toastEl.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add("opacity-0", "translate-y-2");
+          toastEl.classList.remove("opacity-100", "translate-y-0");
+        }, 2200);
+      }
+
+      // Helpers
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      }
+      function escapeAttr(s) {
+        return String(s).replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeInspector();
+        }
+      });
+
+      // Init
+      renderDeck();
+    })();
+  </script>
+</body>
+</html>
